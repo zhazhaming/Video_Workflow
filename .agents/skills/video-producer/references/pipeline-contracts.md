@@ -3,13 +3,15 @@
 > 本文档是 skill 流程的单一事实源：目录约定、产物 JSON schema、时长/停顿公式。
 > 与 `backend/app/schemas.py`、`remotion-engine/src/dv/types.ts` 保持同步；改任何一边必须同步本文。
 
-## 1. 目录约定（仓库根 = `D:\work\Video_Workflow`）
+## 1. 目录约定（仓库根 = `D:\Work\video-workflow`）
 
 ```
 backend/
   storage/projects/<pid>/        # 项目产物（每步落盘，可追溯）
     script.json                  # ② 文案产物（ScriptDraft）
     plan.json                    # ⑤ 风格/分镜编排方案 + template 相关性判定
+    route.json                   # 路线判定（a=合成口播 / b=真人口播），route_select.py 写
+    talkinghead.json             # b 路线：素材归一化/静音收紧后的绝对时间轴（ingest_talkinghead.py 写）
     research.json | research.md  # ① 选题/调研产物（可选）
   storage/renders/<pid>/
     props.json                   # ⑥ 渲染输入（camelCase，预混后被改写）
@@ -17,7 +19,8 @@ backend/
     final.mp4                    # 交付成片
     cover.jpg                    # 封面（ffmpeg 取 8% 处帧）
 remotion-engine/
-  public/voice/projects/<pid>/   # ④ 配音：s01_0.wav... + 预混 track.wav
+  public/voice/projects/<pid>/   # ④ 配音：s01_0.wav... + 预混 track.wav（b 路线为 talk.wav）
+  public/video/projects/<pid>/   # b 路线：归一化后的真人口播 talk.mp4
   public/pic/projects/<pid>/     # 图片素材（props 引用相对 public/ 的路径）
   public/bgm/  public/sfx/       # BGM 与音效曲库
   src/gen/<pid>/SceneNN.tsx      # ⑥ 现场编写的动画场景（可选）
@@ -27,9 +30,10 @@ remotion-engine/
 
 ## 2. script.json（文案产物，ScriptDraft）
 
-**开场与片长（硬规则，2026-11-12 起）**：0–5 秒必须是「数字 → 反差 → 代价」；前 5 秒不得出现
-自我介绍、「本期/今天/大家好」、栏目名。默认 `target_seconds = 45`（30–60 区间），3 台阶 × 15 秒，
-第 10 秒前必须交付第一个完整价值。`shots` 不写固定开场白/结束语，不出现「我是阿扎」。
+**开场与片长（硬规则，2026-11-17 修订）**：0–5 秒必须是「数字 → 反差 → 代价」，第 2~3 句就给反差/代价/悬念缺口；
+前 5 秒不得出现自我介绍、「本期/今天/大家好」、栏目名。默认 `target_seconds = 60`（常规 45~75，
+硬上限 90，超过拆集），台阶数 = `clamp(round(target/15), 3, 5)`，第 10 秒前必须交付第一个完整价值。
+**时长只能因为机制讲完而停，不许为卡时长砍解释。** `shots` 不写固定开场白/结束语，不出现「我是阿扎」。
 
 ```json
 {
@@ -39,7 +43,7 @@ remotion-engine/
       "year": "年代/阶段标签，≤16字，非年代故事留空",
       "label": "本幕小标题，≤40字（建议 4~12 字）",
       "colors": ["#1a1a2e", "#16213e"],
-      "lines": [{ "text": "一句台词" }]
+      "lines": [{ "text": "一句台词", "evidence": "n1" }]
     }
   ]
 }
@@ -47,13 +51,42 @@ remotion-engine/
 
 - `colors`：该镜背景两色（hex `#RRGGBB`），默认浅色纸感（浅底深墨 + 低饱和强调色），贴合该幕情绪；不要默认深底霓虹。
 - `lines`：每幕 1~3 句（上限 8），每句 ≤20 字（写稿规则见 video-script skill）。
-- 幕数参考：`clamp(round(target_seconds / 4), 8, 16)`（45 秒 ≈ 11 幕）；纯创作短 footage 可少于此值，但每幕至少 1 句。
+- `lines[].evidence`（2026-11-22 起，可选）：research.json 节点 id，句子级事实溯源；
+  `facts_audit.py --strict` 校验——数字对不上被引用节点 = `evidence_mismatch`（strict 退出码 1）。
+- 幕数参考：`clamp(round(target_seconds / 4), 8, 16)`（60 秒 ≈ 15 幕）；纯创作短 footage 可少于此值，但每幕至少 1 句。
+  科普/讲解类不走此公式，按台阶制（台阶数 = `clamp(round(target/15), 3, 5)`，幕数 台阶数+1 ~ 台阶数×2+1）。
+
+### asset.json（真实素材登记表，批次二，2026-11-22 起）
+
+调研证据 → 可渲染素材的桥梁（`backend/tools/fetch_assets.py` 产出/校验）。节点：
+`id`（a1…）、`type`（photo|screenshot|quote|clip）、`evidence`（research 节点 id，溯源链）、
+`status`（ready|pending——ready 必须有 file，quote 必须有逐字原话）、`file`（相对
+`remotion-engine/public/`）、`source_url`/`page_url`/`license`/`creator`/`captured_at`。
+消费端：plan.json 的 `shots[].plan.visual` 直接内联 `image`（asset.file）+ `source`
+（屏上出处角标文本）+ `author`（引语说话人）——渲染端 DVVisual 的 quote/cutaway 卡
+统一带出处角标（check_visual_density V302 拦无出处素材卡；V303 查 30s 真实素材断档）。
+
+### 科普动效风格包（kits，批次四，2026-11-22 起）
+
+`remotion-engine/src/gen/kits/<kit>/`：ai-tech（TerminalWindow/FlowSteps/NodeGraph/StatLine）、
+business（LedgerBars/TimelineRail/MoneyFlow/ArchiveCard）。gen 场景优先 import kit 组件搭骨架
+（gen_scenes.py agent 提示词硬合同 2b 引导）；kit 只在 plan.template.mode 判定匹配时可用（★规则照旧）。
+`dv/visual.tsx` 的 quote/cutaway 素材卡与 kits 的素材呈现语法在两层各司其职（卡=素材上屏，kit=场景动效）。
+
+### research.json（调研证据底座，v2，2026-11-22 起）
+
+文案阶段的必需输入（video-topic 产出，`check_dossier.py` 校验）。节点：`id`（台词 evidence 引用）、
+`kind`（number≥3 / case≥1 / quote≥1 / anchor≥1）、`year/title/what/why`、`sources[]`（≥1 条带 url）、
+`quote/who`（quote 节点必填，逐字原话）、`assets[]`（素材线索，视频制作阶段消费）、顶层 `as_of`（调研日期）。
+权威校验实现：`backend/tools/check_dossier.py`；审计实现：`backend/tools/facts_audit.py`
+（k/w 后缀、中文数字、evidence 句级溯源——2026-11-22 v2）。
+文案闸门全集：critic_script → check_opening → check_tone → check_explain → check_flow → facts_audit（六个退出码全 0 才交付）。
 
 ## 3. line id 与时长/停顿公式
 
 - **line id**：`s{镜号2位}_{句序}`，如 `s01_0`、`s01_1`、`s02_0`（镜号从 01 起、句序从 0 起）。配音文件名 = `<line_id>.wav`。
 - **每句时长 durationSec**（三选一）：
-  - `tts`：`backend/tools/tts_gen.py` 实测输出，直接采用；
+  - `tts`/`clone`：`backend/tools/tts_gen.py` 实测输出（clone 为当前默认配音，走 `.env` 的 `TTS_CLONE_VOICE` 或 `--voice clone:<id>`），直接采用；
   - `custom`（自带配音）：整段口播按各幕字数占比分摊 / 分幕音频按句长占比分摊；
   - `none`（无配音）：屏显阅读速度，`max(1.4, 0.35 + 字数/3.6)` 秒。
   - 兜底：缺时长时按 `max(0.8, 字数/4.5)` 估算（中文口播约 4.5 字/秒）。
@@ -73,6 +106,8 @@ remotion-engine/
 ```json
 {
   "title": "视频标题",
+  "route": "a",
+  "composition": "DataVideo",
   "kicker": "片头标题上方小字（可省）",
   "titleCard": true,
   "grainOpacity": 0.06,
@@ -95,8 +130,15 @@ remotion-engine/
       "cameraPerLine": null,
       "grade": { "contrast": 1.05, "saturate": 1.1, "brightness": 1.03, "tintOpacity": 0.2 },
       "overlay": null, "sfxMoment": null, "atmosphere": null, "scene": null,
+      "visual": { "kind": "stat", "title": "前三家份额", "value": 90, "unit": "%", "at": 0.12, "dur": 3.2 },
+      "surface": "light",
       "grainOpacity": null
     }
+  ],
+  "header": { "series": "AI 干活", "episode": "EP.09", "tag": "#T3CODE" },
+  "chapters": [
+    { "name": "遥控器", "start": 0.0, "end": 11.97, "surface": "light" },
+    { "name": "代价", "start": 47.218, "end": 54.695, "surface": "dark" }
   ],
   "bgm": { "src": "bgm/warm_piano.mp3", "volume": 0.75, "bpm": 96, "beats": [0.0, 0.63] },
   "look": {
@@ -132,12 +174,67 @@ remotion-engine/
 | `overlay.kind`（6 种） | counter 数字(配 value/label/unit)、typewriter 打字机(≤18字)、chat 气泡(side/name/text)、stat 状态条(label/from/to/unit)、toast 告警(tone: error\|info\|success)、terminal 终端(≤4行)；全片 20%~40% 镜头有即可，相邻镜不重复 |
 | `sfxMoment`（≤3 次/片） | impact 重锤/爆点、riser 上扬/蓄力、whoosh 呼啸/速度感 |
 | `atmosphere.kind`（5 种） | none(默认)、stars、rain、dust、embers；**from_scratch 禁用 stars** |
+| `visual.kind`（6 种） | stat 数字、compare 对比条、chart 条形图、keyword 关键词、quote 引语、cutaway 图卡；`items` 用 `"标签\|数值"`，`at` 0~1，`dur` 秒 |
 | `scene.kind` | `null` 或 `gen:<pid>:<NN>`（from_scratch 禁止其他；有真实图片的镜 scene 让位给 image） |
 | `grainOpacity` | 0~0.12（纪实/回忆 0.08~0.12，干净现代 0.03~0.05；全片顶层统一） |
 | `look.preset` | paper 暖白纸感(默认)、editorial 编辑衬线、cinema 电影暗调、graphic 海报图形、dark 深色 |
 | `emphasis` | 每句 0~3 个，必须是该句台词的**连续子串**（数字/引语优先），渲染端金色高亮 |
 
 硬规则：ink 与背景对比度 ≥4.5:1；accent 低饱和印刷感（禁荧光青/霓虹紫）；相邻镜不用相同强转场、运镜不全同；第一镜转场固定 dissolve。
+
+### 路线戳与两种 props 形状（2026-11 新增）
+
+`route_select.py` 写 `backend/storage/projects/<pid>/route.json`（唯一开关），props 顶层再盖两个戳：
+`route: "a"|"b"`、`composition: "DataVideo"|"TalkVideo"`。`render_video.py --comp auto` 以 props 戳优先，
+其次 route.json，最后回落 `DataVideo`。老项目无戳 = A 路线，行为不变。
+
+**B 路线 props（`composition: "TalkVideo"`，由 `build_talk_props.py` 生成）**：
+
+```json
+{
+  "kind": "talk", "route": "b", "composition": "TalkVideo",
+  "title": "标题", "kicker": "小字", "titleCard": true,
+  "durationSec": 62.3,
+  "video": { "src": "video/projects/<pid>/talk.mp4", "fit": "cover|blur", "startSec": 0, "muted": true },
+  "narrationAudio": { "src": "voice/projects/<pid>/talk.wav", "volume": 1.0 },
+  "lines": [{ "id": "s01_0", "text": "台词", "start": 0.3, "durationSec": 2.2, "emphasis": ["关键词"] }],
+  "chapters": [{ "shot": 1, "label": "开场", "year": "", "start": 0, "end": 9.8 }],
+  "cards": [{ "kind": "stat", "start": 1.2, "end": 4.4, "title": "份额", "value": 90, "unit": "%",
+              "items": null, "from": null, "to": null }],
+  "look": { "mode": "dark", "bg": "dark", "accent": "#FFD166", "subtitleStyle": "bold" },
+  "safeScale": 0.8, "grainOpacity": 0.045,
+  "bgm": { "src": "bgm/hove.mp3", "volume": 0.42, "bpm": 101.3, "beats": [0.0, 0.59] },
+  "sfx": true
+}
+```
+
+- `lines[].start` 是**全片绝对秒**（不是镜内相对），字幕窗口 = `[start, start+durationSec]`，构建时已保证不重叠。
+- `chapters` 由 script 幕分组，`cards` 由 `plan.shots[].visual`（或旧 `overlay`）映射；同一时刻只留一张卡。
+- 视频层 `muted: true` + 整轨旁白：不要同时保留素材原声，否则双声。
+- `TalkVideo` 内部画面事件：4.5 秒推近脉冲 + 章节推进 + 卡片 + 章标；不依赖剪辑。
+
+### 系列 HUD 与章节配色（2026-11 新增）
+
+`plan.json` 顶层两个可选字段（不写 = 旧项目零变化）：
+
+```json
+{
+  "header": { "series": "AI 干活", "episode": "EP.09", "tag": "#T3CODE" },
+  "chapters": [
+    { "name": "遥控器", "shots": [1, 2], "surface": "light" },
+    { "name": "代价", "shots": [8], "surface": "dark" }
+  ],
+  "surfaceSequence": ["light", "light", "dark", "dark", "light"]
+}
+```
+
+- `chapters[].shots` 用 1 基镜号（也支持 `from`/`to`）；`surface` 缺省按 `surfaceSequence` 轮换。
+- `build_props.py` 会算章节绝对时间（吸附拍后）、逐镜写 `props.shots[].surface`，并把暗场镜的
+  `colors` 压到暗底；没被章节覆盖的镜归到前一章。
+- 引擎侧 `DVHud` 画：左上 `series` + `episode`、右上 `当前章 / 总章数 + 章名 + tag`、顶部章节刻度进度条；
+  暗场章节 HUD/字幕自动切白字，并给场景加 0.28 暗罩（不改场景源码）。
+- 现有闸门：`check_visual_density.py` 的 `purpose` 校验与句级覆盖会读 `plan.shots[].purpose` / `visual`，
+  HUD/章节不影响文案闸门。
 
 ## 5. 时间轴常量（timeline.ts ⇄ voice.py 强制同步）
 
@@ -159,6 +256,7 @@ remotion-engine/
 ```json
 {
   "template": { "mode": "from_scratch|reuse", "reason": "≤60字", "reusable": ["通用运镜词表"] },
+  "firstFrameEvent": "可选：一句话描述首帧画的是什么关系（科普/讲解类必填）",
   "look": { "...同 props.look..." },
   "safeScale": 0.8,
   "kicker": "...", "pacing": "节奏曲线一句话",

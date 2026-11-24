@@ -21,6 +21,8 @@ import { DVAtmosphere, DVGrain, DVProgress, DVVignette, DVFadeOut } from "./laye
 import { CameraWrap, TransitionIn, cameraForLine } from "./motion";
 import { DVSubtitle } from "./Subtitle";
 import { DVOverlay } from "./Overlays";
+import { DVVisual } from "./visual";
+import { DVHud } from "./hud";
 import { DVTitleCard } from "./TitleCard";
 import { GEN_SCENES } from "../gen/registry";
 
@@ -91,6 +93,24 @@ const SceneBackdrop: React.FC<{
         />
         {/* 轻压暗保证字幕可读 */}
         <AbsoluteFill style={{ background: "rgba(0,0,0,0.18)" }} />
+        {/* 批次二 M8 出处角标：真实图片必须能回答「这张图哪来的」 */}
+        {shot.source ? (
+          <div
+            style={{
+              position: "absolute",
+              right: 36,
+              bottom: 380,
+              fontSize: 20,
+              fontWeight: 600,
+              color: "rgba(255,255,255,0.82)",
+              background: "rgba(0,0,0,0.34)",
+              padding: "6px 14px",
+              borderRadius: 8,
+            }}
+          >
+            {shot.source}
+          </div>
+        ) : null}
       </AbsoluteFill>
     );
   }
@@ -138,6 +158,12 @@ const SceneView: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const scene = timeline.scenes[sceneIndex];
+  // 章节底色：light=纸感深墨，dark=暗场白字；缺省跟全局 look（旧项目零变化）。
+  const shotPaper = shot.surface === "dark" ? false : shot.surface === "light" ? true : paper;
+  const shotLook: LookSpec | null =
+    shotPaper === paper
+      ? look
+      : { ...(look ?? {}), mode: shotPaper ? "light" : "dark", bg: shotPaper ? "paper" : "dark" };
   const durFrames = Math.round(scene.dur * fps);
   const progress = clamp(frame / Math.max(1, durFrames), 0, 1);
   const enter = scene.enter;
@@ -160,6 +186,23 @@ const SceneView: React.FC<{
   const lineT = activeLine ? clamp((frame - activeLine.startF) / 9, 0, 1) : 1;
   const lineEase = lineT * lineT * (3 - 2 * lineT);
   const linePulse = 1 + 0.008 * (1 - lineEase);
+
+  // 5 秒必变（硬规则）：即使一场戏里没有新字幕，也每 5 秒给一次 0.8% 的推近脉冲。
+  // 与 DVVisual 的卡片事件互补：卡片负责信息，脉冲负责节奏。
+  const beatAge = frame % Math.max(1, Math.round(5 * fps));
+  const beatPulse = 1 + 0.008 * (1 - clamp(beatAge / 9, 0, 1));
+
+  // 画面事件卡（visual）：镜内 at/dur 决定出现窗口；缺省在镜头的 12% 处出现。
+  const visual = shot.visual;
+  const visualAt = clamp(visual?.at ?? 0.12, 0, 0.9);
+  const visualDur = clamp(
+    visual?.dur ?? Math.min(4.2, Math.max(1.2, scene.dur * 0.55)),
+    1.0,
+    Math.max(1.0, scene.dur - 0.2),
+  );
+  const visualStartF = Math.round(visualAt * durFrames);
+  const visualFrames = Math.round(visualDur * fps);
+  const visualActive = !!visual && frame >= visualStartF && frame < visualStartF + visualFrames;
 
   // 逐句时间窗（归一化到本镜），交给 gen 场景做“事件驻留”的数据游标。
   const marks = scene.lines.map((l) => ({
@@ -187,7 +230,9 @@ const SceneView: React.FC<{
     <AbsoluteFill
       style={{
         filter,
-        background: `linear-gradient(158deg, ${shot.colors[0]} 0%, ${shot.colors[1]} 100%)`,
+        background: shotPaper
+          ? `linear-gradient(158deg, ${shot.colors[0]} 0%, ${shot.colors[1]} 100%)`
+          : "linear-gradient(158deg, #0B0E14 0%, #161B26 100%)",
       }}
     >
       {/* 边框区域也吃一层同参数调色罩，避免安全画幅出现明暗接缝 */}
@@ -203,16 +248,16 @@ const SceneView: React.FC<{
         style={{
           position: "absolute",
           inset: 0,
-          transform: `scale(${linePulse})`,
+          transform: `scale(${linePulse * beatPulse})`,
           transformOrigin: "50% 50%",
         }}
       >
         <TransitionIn kind={enter} frames={overlapFrames}>
           {/* 实底放在 TransitionIn 内部：dissolve 时跟着淡入（能看见上一镜），
               slide/zoom/whip 时不透明（盖住上一镜，避免双标题重影）。 */}
-          <AbsoluteFill style={{ background: shot.colors[0] }} />
+          <AbsoluteFill style={{ background: shotPaper ? shot.colors[0] : "#0B0E14" }} />
           <CameraWrap camera={camera} progress={progress} intensity={intensity}>
-            <SceneBackdrop shot={shot} progress={progress} accent={accent} paper={paper} marks={marks} />
+            <SceneBackdrop shot={shot} progress={progress} accent={accent} paper={shotPaper} marks={marks} />
           </CameraWrap>
           {/* 调色罩 */}
           <AbsoluteFill
@@ -224,6 +269,9 @@ const SceneView: React.FC<{
           />
         </TransitionIn>
       </div>
+
+      {/* 暗场章节：压暗场景但保留字幕/标签的对比度（不改变场景组件源码） */}
+      {!shotPaper ? <AbsoluteFill style={{ background: "rgba(6,8,14,0.28)" }} /> : null}
 
       <DVAtmosphere spec={atmo} frame={frame} />
 
@@ -260,12 +308,12 @@ const SceneView: React.FC<{
           {shot.label ? (
             <span
               style={{
-                color: paper ? "rgba(20,17,15,0.9)" : "rgba(255,255,255,0.92)",
+                color: shotPaper ? "rgba(20,17,15,0.9)" : "rgba(255,255,255,0.92)",
                 fontWeight: 700,
                 fontSize: 34,
-                textShadow: paper ? "0 2px 10px rgba(244,241,232,0.9)" : "0 2px 10px rgba(0,0,0,0.6)",
+                textShadow: shotPaper ? "0 2px 10px rgba(244,241,232,0.9)" : "0 2px 10px rgba(0,0,0,0.6)",
                 // 图片镜头：标签下垫米白小板（插画顶部常是深色区域，墨字会被吃掉）
-                ...(paper && shot.image
+                ...(shotPaper && shot.image
                   ? {
                       background: "rgba(244,239,230,0.9)",
                       borderRadius: 10,
@@ -283,12 +331,24 @@ const SceneView: React.FC<{
         </div>
       )}
 
+      {/* 画面事件卡：数据/对比/关键词，压在背景之上、字幕之下 */}
+      {visualActive && visual ? (
+        <DVVisual
+          spec={visual}
+          accent={accent}
+          paper={shotPaper}
+          age={frame - visualStartF}
+          // gen 场景的标题/主体多在上半部：有 scene 时卡片下移，避免盖住场景标题
+          placement={shot.scene ? "lower" : "upper"}
+        />
+      ) : null}
+
       {/* 当前句字幕 */}
       {activeLine && (
         <DVSubtitle
           key={activeLine.line.id}
           line={activeLine.line}
-          look={look}
+          look={shotLook}
           accent={accent}
           entering={interpolate(
             frame,
@@ -297,7 +357,7 @@ const SceneView: React.FC<{
             { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
           )}
           age={frame - activeLine.startF}
-          plate={!!shot.image}
+          plate={!!shot.image && shotPaper}
         />
       )}
       </AbsoluteFill>
@@ -326,6 +386,10 @@ export const DataVideo: React.FC<RenderProps> = () => {
   const intro = props.titleCard !== false;
   // 安全画幅（抖音全屏 cover 会裁左右约 13%）：0.6~1，1 = 旧行为。
   const safe = clamp(props.safeScale ?? 1, 0.6, 1);
+  // HUD 跟随当前章节底色：暗场章节用白字，否则沿用全局 look（旧项目无 chapters 时不变）。
+  const now = frame / fps;
+  const curChapter = (props.chapters ?? []).find((c) => now >= c.start && now < c.end);
+  const hudPaper = curChapter?.surface ? curChapter.surface !== "dark" : paper;
 
   return (
     <AbsoluteFill style={{ background: paper ? "#f4efe6" : "#0b0b10", fontFamily: FONT_STACK }}>
@@ -449,6 +513,21 @@ export const DataVideo: React.FC<RenderProps> = () => {
             );
           })
         : null}
+
+      {/* 系列 HUD：栏目/集数 + 章节计数 + 顶部章节进度（plan.header 驱动） */}
+      {props.header ? (
+        <AbsoluteFill style={{ transform: `scale(${safe})`, transformOrigin: "50% 50%" }}>
+          <DVHud
+            header={props.header}
+            chapters={props.chapters}
+            frame={frame}
+            fps={fps}
+            durationInFrames={durationInFrames}
+            accent={accent}
+            paper={hudPaper}
+          />
+        </AbsoluteFill>
+      ) : null}
 
       {/* 片头标题序列（同样套安全画幅，片头底色与纸色一致，缩放后无接缝） */}
       {intro ? (

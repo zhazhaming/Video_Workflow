@@ -21,6 +21,21 @@
    默认提案仍按 style-rules.md 至少两个浅色方案。
 5. **确定性**：所有随机（网点、笔触、抖动、粒子）用 `src/dv/atmosphere.ts` 的 `rand`，保证可复现。
 
+## 科普动效风格包（kits，2026-11-22 起）
+
+栏目 → kit 映射（gen 场景优先 import kit 组件搭骨架，只手搓 kit 覆盖不了的层）：
+
+| 栏目 | kit | 组件 | 素材呈现语法 |
+|---|---|---|---|
+| ai干活 | `src/gen/kits/ai-tech` | TerminalWindow（终端打字）/ FlowSteps（三步机制）/ NodeGraph（连接拓扑）/ StatLine（大数字+口径） | 截图=白底浏览器框+出处角标；引语=等宽+左竖线+说话人右对齐；数据=等宽 tabular-nums |
+| 公司大赏 | `src/gen/kits/business` | LedgerBars（柱状对比）/ TimelineRail（时间轴推演）/ MoneyFlow（资金流向）/ ArchiveCard（档案纸卡） | 公告截图=白纸框+红档案条+出处角标；引语=印刷体落款右对齐；数据必须带口径行 |
+
+- 用法见各 kit 的 README.md；gen_scenes.py 的 agent 提示词已引导优先复用（硬合同 2b）。
+- **模板相关性规则照常适用**：kit 只在 `plan.template.mode` 判定匹配时可用，判定落库可查；
+  栏目不匹配（如公司大赏误用 ai-tech 的终端隐喻）→ 换包或 from_scratch。
+- 真实素材卡（quote/cutaway）由 `dv/visual.tsx` 统一渲染（批次二），kit 负责的是 gen 场景层；
+  挂素材卡的镜头，gen 场景做背景氛围层让位。
+
 ## 选择决策表（题材气质 → 首选/备选）
 
 | 题材气质 | 首选 | 备选 |

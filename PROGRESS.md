@@ -966,3 +966,283 @@ headless 默认、16 种错误码且仅 `disposition.retry=safe` 可重试。
 - 修链路 bug：premix 的 Pydantic 往返会丢弃未知字段 → RenderProps 增加
   `scene_starts`（sceneStarts）可选字段并同步 pipeline-contracts.md，
   build→premix 全链路保留（qa_report/卡点对齐消费）。
+
+## 二十一、2026-11-16 《16.5k星OpenMausBot，抢了小龙虾饭碗》v5.2 交付（ai干活 · 竖屏口播）
+
+> 项目 `openmausbot-vibe`；判定 `reuse`（复用本项目已有 gen 场景，按新 11 幕重排）。
+> 结构按 2026-11-12 硬规则：首帧即画面事件（titleCard=false）、数字→反差→代价开场、3 台阶。
+
+### 成片
+
+| 项 | 值 |
+|---|---|
+| 成片 | `backend/storage/renders/openmausbot-vibe/final.mp4`（56.34s / 1080×1920@30 / 10.8MB / h264+aac） |
+| 封面 | 同目录 `cover.jpg` 1080×1920、`cover_v.jpg` 1080×1440、`cover_h.jpg` 1280×720（按新成片重抽） |
+| 结构 | 11 幕 19 句：16.5k星 → 抢饭碗/多花钱 → Maus是谁 → 免费边界（软件免费、token 照花钱）→ 云电脑 → 定时/邮件 → 500 应用 → 再看龙虾 → 管家vs团队 → 怎么选 → 灵魂一问 |
+| BGM | `bgm/hove.mp3`（101.3 BPM），`safeScale 0.8`，抖音 802×1920 裁切模拟无切字 |
+
+### 本轮修正
+
+1. **删除「订阅白嫖」错误说法**：软件本身免费开源，但模型调用仍消耗 token/已有订阅——
+   省的是软件钱不是 AI 钱；口播、字幕、发布文案、research 同步。
+2. **云电脑费用**：Boat 试用期后收费，本机跑仍免费（README 复核）。
+3. **补 5 个 gen 场景 08–12**：原先 scene=null 的 5 幕（算笔账/免费边界/应用生态/怎么选/灵魂一问）
+   改为代码动画，全片 11 幕都有主体，不再整屏白纸。
+4. `build_config` 显式写 `title_card=false` + `intro_frames=0`，不再组装后手改 props。
+
+### 验收
+
+- 闸门：`check_opening` pass；`check_tone --strict` pass（18/19 句重写后无 AI 味命中）；
+  `facts_audit` 0 条断言（**已知缺口**：`16.5k` 与中文数字「一万六千五百」不被识别，
+  建议补 k/万/亿换算解析，否则 16.5k 这类核心数字等于没审）。
+- 机检 `qa_report.json`：**pass** —— 10/10 切镜落拍、0 黑帧、0 段 >0.6s 静音、
+  响度 mean −16.6dB / max −0.9dB、时长 56.34s。
+- 视觉 `acceptance.json`：**pass** —— 6 帧（含 802×1920 裁切模拟）一次性目检，无切字/无留空。
+- 发布：`publish_copy.json` 与 script hash 一致（`e8acf7ee2a37`），文案取自 `meta.publish`
+  （标题/简介/6 个话题）；元数据在 `meta.json`。
+
+### 排障与教训
+
+- **v5.1 成片比预混轨短 3.8s**：23:59 那版 final.mp4 只有 53.48s，而同批 `track.wav` 57.32s
+  （预混 = 画面时长 + 1s 缓冲），整片收尾会被截断；v5.2 重做后 56.34s = 57.32 − 1s，对上了。
+  **发布前必须核对 `final.mp4` 时长 ≈ `track.wav` − 1s**。
+- **props 与引擎时间轴漂移**：旧 props 的 `sceneStarts` 用等距拍网格、渲染却吸附实测 hove 拍，
+  qa_report 判 0/10 落拍（假象 + 真偏移混在一起）；v5.2 重建 props 后 `sceneStarts` 与
+  `bgm.beats` 同网格，10/10 落拍。
+- **Windows 权限**：`storage/projects|renders/openmausbot-vibe` 两个目录缺 WRITE_OWNER，
+  用 `diagnose-windows-sandbox-acl` 修复（备份与回滚命令在 `tmp/acl-recovery/`）；
+  修复后非沙箱写入正常，但本会话沙箱内写入仍被拒，相关写入以 full access 执行。
+
+## 二十二、2026-11-16/17 《T3 Code：9 个月 6 万星的 AI 编程遥控器》交付（ai干活 · 51.2s）
+
+> 项目 `t3code-2026`（GitHub pingdotgg/t3code 科普 + vibe 小曲 BGM）；判定 `from_scratch`
+> （现场编写 12 个工程图纸 gen 场景，无模板意象）。上一轮停在 preview，本轮补齐闸门、重配、
+> 重渲与验收；**第二轮按 video-script skill 把文案整体重写**（见「文案重写」）。
+
+### 成片
+
+| 项 | 值 |
+|---|---|
+| 成片 | `backend/storage/renders/t3code-2026/final.mp4`（51.2s / 1080×1920@30 / 31.2MB / h264+aac） |
+| 封面 | 同目录 `cover.jpg` 1080×1920、`cover_v` 1080×1440、`cover_h` 1280×720 |
+| 结构 | 11 幕 15 句：9个月60875星/一天217颗 → 不卖AI用量/会员自备 → 遥控器定义 → 地铁点一句继续跑 → 到家已干完 → 不绑死模型 → 一个任务一个工位 → 默认全放开权限 → 主机常开/新手玩脱 → AI再强也缺个派活的 → 二选一收尾 |
+| BGM | `bgm/vibe_we_never.mp3`（vibe 小曲，112.3 BPM 实测 beats），track 52.19s = 51.2 + 1s 缓冲 |
+
+### 文案重写（2026-11-17，按 video-script skill）
+
+- 触发：用户指出「没用今天改的 skill，文案依旧一塌糊涂」——首版确实只跑了闸门（check_tone），
+  没有按 `script-rules.md` 的用户中心规则写稿。
+- 重写要点：**术语讲人话**（token→AI 用量、订阅→会员、worktree→工位）、
+  **数字带换算**（60875 星 → 一天 217 颗，换算写进 research.json 可溯源）、
+  **两处生活化比方**（AI 编程遥控器 / 一个任务一个工位）、
+  **一句判断 + 二选一收尾**（AI 再强也缺个派活的；要自由就自己搭，要省心就用现成的）。
+- 同时修掉一处画面缺陷：镜标签与 gen 场景自带标题重叠（「9个月6万星」压在 OPEN SOURCE DOSSIER 上），
+  已清空 `label` 重渲。
+
+### 验收
+
+- 机检 `qa_report.json`：**pass** —— 10/10 切镜落拍、0 黑帧、0 段 >0.6s 静音、
+  mean −16.7dB / max −1.2dB、时长 51.2s。
+- 视觉 `acceptance.json`：**pass** —— 6 帧（含 802×1920 裁切模拟）目检，无切字、无留空、无标签重叠。
+- 发布：`meta.json` 补齐 `problem/value/opening_device`（信息差 / 三个一 / 结果前置），
+  `publish_copy.json` 与 script hash 一致（`479ec0a1bed5`），结尾为二选一判断句。
+
+### 坑
+
+- `tts_gen.py` 只把 durations 打到 stdout，不落盘：必须自己写 `durations.json`，
+  且**不能用 PowerShell `Set-Content -Encoding utf8`**（PS 5.1 会写 BOM，`build_props.py`
+  读 `utf-8` 直接 `JSONDecodeError: Unexpected UTF-8 BOM`）；`Tee-Object/Out-File` 同样带 BOM，
+  用 `utf-8-sig` 读。
+- 渲染在受限沙箱下 `spawn EPERM`（Remotion 拉 Chromium 子进程被拒），需 full access 执行。
+- gen 场景自带页眉文字时，`script.json` 的 `label` 必须留空，否则镜标签会压上去。
+
+## 二十三、2026-11-18 渲染提速（P0：最小注册表 / 批量抽帧 / 增量 tsc / TTS 缓存 / 预混直读）
+
+> 触发：用户反馈“做视频经常等”，要求提速但**不得损失质量**。
+> 原则：只消除重复编译与重复进程，不改组件源码、不改渲染参数、不改时间轴。
+
+### 改了什么
+
+- **渲染前最小注册表**（`app/services/scene_registry.py` + `renderer.py`）：`registry.ts` 从
+  292 条静态 import（290 个历史场景）收窄到本片实际引用的场景（典型 12~18 个）。
+  `gen_scenes.validate_scenes` 用同一份最小集跑 tsc；Studio 全量用
+  `python backend/tools/gen_registry.py --all` 还原。
+- **批量抽帧 worker**（`remotion-engine/scripts/render-batch.mjs`）：bundle 一次 + 复用
+  headless 浏览器连续渲多帧；gen 校验从“每帧一次 npx remotion still”改为整批一次。
+  实测单帧 9s → 0.75s（缓存热启动），28 帧校验约 4 分钟 → 约 30s。
+- **tsc 本地增量**：`node node_modules/typescript/bin/tsc -p tsconfig.active.json --incremental`，
+  替代 `npx -y -p typescript@5.3.3`（不再联网、不再和项目 TS 版本不一致）。全量 14.0s → 增量 2.5s。
+- **TTS 内容缓存 + 并发**（`voice_clone.py`）：key = 文本/音色/模型/语速/音高/指令，
+  只重录改动句；默认 4 路并发。改一句从 55s → 秒级；不再 `rmtree` 整个配音目录。
+- **预混直读 wav**（`voice.py`）：44.1k/mono/s16 直接 `wave` 解码，去掉每句一个 ffmpeg；
+  其他格式仍走 ffmpeg 兜底。
+- **改稿工具**：`render_video.py` 新增 `--stills`（一次多帧）、`--shot N`（只渲第 N 镜）、
+  `--draft`（半分辨率草稿，仅预览；交付仍用正式参数）。
+
+### 质量一致性（红线）验证
+
+- 同一 props、同一帧（t3code-2026 frame 180）：最小注册表 vs 全量注册表，
+  **PNG md5 相同、差异像素 0**（`tools/verify_render_parity.py`）。
+- 同一 props、frames 0-29（含音轨）：两次渲染的 **mp4 字节完全相同**
+  （MD5 `10F156062D8101FAC0932136FFD20F7B`）。
+- 批量抽帧 worker 与 CLI still：同一帧 **PNG md5 相同**
+  （`5BEB50AFD8F1830DD2F399E71EDA6F79`；worker 不传 `--gl` 才能与 CLI 对齐）。
+- 预混 wav 直读与 ffmpeg 解码逐样本一致（单测）；TTS 缓存命中复用同一份成品 wav（单测）。
+- 全量后端测试 407 passed。
+
+## 二十四、2026-11-22 批次一：文案地基（调研证据硬阶段 + 证据句级溯源 + 逻辑链/审稿人闸门）
+
+> 目标：治「文案太干」——数据没摸透、逻辑不通顺、思维跳跃、上下文不连贯。
+> 验证协议（用户定）：每批次完成后与历史 5 条视频同题对比（机械指标 + 盲评），
+> 无优化→二次改进→仍无效→回退本批次。
+
+### 新增闸门与工具（backend/tools/）
+
+- **check_dossier.py**：调研证据闸门。research.json 升级 v2（节点 ≥8，必带 id/kind，
+  kind 四类硬线：number≥3 / case≥1 / quote≥1 / anchor≥1，每节点带 url 出处 + as_of 调研日期；
+  quote 必须逐字原话+who）。`--mechanism` 时校验机制卡里每个数字都能在 research 正文找到
+  ——「机制卡不写资料外的事实与数字」从约定变成机器校验。
+- **check_flow.py**：逻辑链闸门（M3）。LLM 判读相邻句承接/新概念无铺垫/顺序混乱，
+  judge 失败重试一次后硬拦；确定性预检：逐字重复句、弱衔接（无共享词块且无连接词）。
+- **critic_script.py**：审稿人（M4）。五维 rubric（具体度/逻辑/口语/价值/开场）打分，
+  总分 <18 或任一维度 ≤2 不通过；只批判不改稿，改稿归写稿 agent。
+- **judge_client.py**：共享 judge 客户端。推理模型 reasoning 会耗尽 max_tokens 导致
+  content 为空——默认 4000 且空内容自动加倍重试一次（所有 judge 类闸门共用）。
+- **facts_audit v2**：k/K/w 计数后缀（16.5k 此前被当型号整条跳过——已记录的盲区）、
+  中文数字（二十万/三点五亿）、**句子级 evidence 溯源**：台词 evidence 指向 research 节点 id，
+  数字对不上被引用节点 = evidence_mismatch（比 unverifiable 更重）；叙述句按 n-gram 内容核对。
+- **eval_copy_compare.py**：统一测量标尺。机械指标（数字句占比/锚定跟随率/因果率/
+  实体密度/证据覆盖率）+ 新旧稿匿名盲评（judge 不知道谁是新稿）。
+- **check_explain v2**：数字裸奔收紧（±2 句内必须解释/换算/锚定词；年份与型号数字豁免）、
+  复述测试增加步骤顺序校验、**API 失败不再降级为警告**（重试一次后硬拦，--offline 仅调试）。
+
+### 契约与 skill 接线
+
+- `Line.evidence` 字段（schemas.py + script-schema.md + pipeline-contracts.md §2/§research.json）。
+- video-topic：调研从「可选」变硬阶段（第 4 步改写 + 新增「调研硬阶段」节）。
+- video-script：research.json 必需、事实句必标 evidence、闸门清单从 3 个扩到 6 个
+  （critic → opening → tone → explain → flow → facts_audit）、自检清单同步。
+- video-production/acceptance.md：补三个新闸门为硬闸门。
+- script-rules.md：事实纪律改为「research.json 是必需输入」+ 新增引语出口规则
+  （台词转述 + 画面引用卡，与 check_tone 引号禁令配合）。
+
+### 批次一验证（历史 5 条同题重做：firecrawl / alibaba / tencent / t3code / openmausbot）
+
+- 产物：每项目 research.v2.json（过 check_dossier）+ mechanism.v2.json + script.v2.json
+  （六闸门退出码全 0）+ 各闸门 .v2.json 快照；历史产物零覆盖。
+- 机械指标（旧→新）：锚定跟随率 0.36/0.67/0.0 → 1.0（alibaba/tencent/openmausbot）；
+  证据覆盖率 0 → 0.44~0.59；openmausbot 因果率 0.05 → 0.32、数字句占比 0.05 → 0.12。
+- **盲评总比分：新稿 4 : 旧稿 1**；开场 5:0、价值 4:1、口语 4:1、具体度 3:2、逻辑 3:2。
+  唯一败场 alibaba（judge 评语：减员→搬去算力承接略跳）记入改进 backlog。
+- 批判循环实测：openmausbot 审稿分 15 → 16 → 18（三轮），t3code 19→16→19（judge 方差 ±3，
+  阈值判定在边缘稿上会抖动——已在报告标注，必要时引入双评审取均值）。
+- 过程中发现并修复的真 bug：①`16.5k stars` 归一化后 k 与 stars 粘连被当型号跳过（旧盲区根因）；
+  ②大写 W=瓦特不能按「万」换算；③check_explain 的 DIGIT_RE 会把「T3」的 3 当事实断言；
+  ④load_shots 丢 evidence 字段导致证据覆盖率恒 0；⑤judge 类调用 reasoning 耗尽 max_tokens。
+- 后端测试 453 passed（新增 test_check_dossier / test_check_flow / test_facts_audit_v2）。
+
+## 二十五、2026-11-22 批次二：真实素材管线与出处闭环（M6-M9）
+
+> 目标：科普口播「高真实性」——真实案例/截图/引语上屏，且每张素材卡都能回答「哪来的」。
+
+### 新增
+
+- **fetch_assets.py**（M6）：调研证据 → asset.json。quote 节点 → 引用卡素材（逐字原话+who+来源）；
+  节点 assets 线索（screenshot:/photo: 前缀）→ 登记待抓；--auto-search 走 pic_search
+  （Openverse/Wikimedia 只取可再分发许可）；--screenshot 手动登记；--check 校验
+  （id 唯一、evidence 必须指向真实调研节点、ready 必须有 file、来源页必填）。
+- **真实素材卡渲染**（M7）：DVVisual 新增两个分支——quote=引号排版+作者+来源角标，
+  cutaway=带框照片/截图卡+出处角标；lower 位（与 gen 场景同镜）自动紧凑变体（图 240px）不压字幕。
+  VisualSpec/TalkCard 新增 image/source/author/label 字段（schemas.py + dv/types.ts 同步）。
+- **出处闭环**（M8）：license/来源页从 asset.json → plan.visual.source → props → 屏上角标；
+  全幅真实图片镜（shot.image+shot.source）也有底部出处角标。
+- **密度闸门扩容**（M9）：check_visual_density 新增 V301（素材卡缺正文/缺图）、
+  V302（素材卡缺出处——无出处的引用等于编造，strict 拦）、V303（真实素材断档 >30s 警告/strict 拦）、
+  stats.material_shots。素材镜口径 = 带说话人/出处的 quote + 带图带出处的 cutaway + 全幅真实图镜。
+- **build_props.py** 新增 --plan/--script/--out 参数（验证与改稿预览不覆盖正式产物）。
+- build_talk_props.py：VALID_CARD_KINDS 加 cutaway；TalkCard 透传 image/source/author/label（B 路线同享素材卡）。
+
+### 批次二验证（历史 5 条同题）
+
+- 真实素材采集：浏览器实测截图 6 张（firecrawl 官网定价页/GitHub 仓库页 ×3/阿里官方业绩公告页/
+  腾讯官方业绩公告 PDF 首页）+ 逐字引语卡 5 条（吴泳铭/马化腾/Theo/官方 README ×2），
+  全部登记进 asset.json（来源 URL+license+captured_at）。
+- 旧→新：真实素材镜 **0 → 2.2/片**（平均），素材卡出处上屏率 **0 → 100%**，V301/V302 全 0。
+- 渲染验收（stills 逐张目检）：cutaway 紧凑卡不压字幕、引语卡（中英文）排版正常、出处角标可读——
+  firecrawl f0022/f1419/f1731、alibaba f0022/f1470、tencent f0685/f1495、t3code f0050/f1726、
+  openmausbot f0631/f1339 全过。
+- 已知边界：①V303（30s 断档）在旧 TTS 时长错配下会误报——素材排布需在真实配音时长后由
+  风格阶段终排；②visual-judge 供应商本次不可用，验收为主 agent 目检（11 张全过）。
+- 引擎 tsc 通过；密度/props/schemas 相关 26 测试全绿。
+
+## 二十六、2026-11-22 批次四：科普动效风格包（M14-M16）
+
+> 目标：不同科普视频有专属动效语法，且作为技能包服务现有 A 路线制作（不依赖数字人路线）。
+
+### 新增
+
+- **kits 机制**（M14）：`remotion-engine/src/gen/kits/<kit>/`（components.tsx + index.ts + README.md）。
+  gen_scenes.py 的 agent 提示词新增硬合同 2b：ai干活 → kit:ai-tech、公司大赏 → kit:business，
+  场景优先 import kit 组件搭骨架、只手搓 kit 覆盖不了的层；挂真实素材卡的镜头，场景做氛围层让位。
+- **首批两包**（M15）：
+  - kit:ai-tech：TerminalWindow（终端打字）/ FlowSteps（三步机制依次点亮）/ NodeGraph（连接拓扑+流动点）/ StatLine（大数字+口径）。
+  - kit:business：LedgerBars（柱状逐柱升起）/ TimelineRail（时间轴推演）/ MoneyFlow（资金流向）/ ArchiveCard（档案纸卡：红头条+落款+出处）。
+  - 两包均吃 GenSceneProps 的 c1/c2/accent（纸感浅底），自带素材呈现语法（README + 组件头注释）。
+- **风格接入**（M16）：style-library.md 新增「科普动效风格包」节（栏目→kit 映射表+素材呈现语法+模板相关性约束）；
+  video-style SKILL 流程新增第 4 步（挑包 + 规划真实素材镜，每 30s ≥1 个、每卡必带 source）；
+  pipeline-contracts.md 补 asset.json 与 kits 契约。
+
+### 批次四验证
+
+- 两个 kit 组合 demo 场景（gen:kits-demo:01/02）注册渲染，stills 目检：
+  AI 包（终端打字+三步流程+拓扑按时序出现）、商业包（柱状逐柱升起+资金流向+档案卡渐入）全部正确；
+  `npx tsc --noEmit` 通过；全量注册表已恢复（gen_registry.py --all）。
+- 复用率的真实验证在下一部真实片子里进行：gen_scenes 提示词已自动生效，届时对比
+  kit 组合 vs 纯手写的场景开发时长与视觉一致性（A/B 记录进 PROGRESS）。
+
+## 二十七、2026-11-22 final_v2：firecrawl-2026 用新管线全流程重剪
+
+> 第一条用「批次一~四新管线」走完生产全链的片子：调研 v2 → 机制卡 → 六闸门 →
+> 真实素材卡 → TTS → 预混 → 密度 strict → 正式渲染。
+
+- **script.v2 重排 9 幕**（每幕 ≤2 句 ≈≤35 字）：解决台阶制（60s→5~9 幕）与
+  V102（单镜 >8s 硬线）的冲突——3 句长镜必超 8s，重排后六闸门全绿（复述 3/3、
+  flow 4/5、critic 18）。机制卡 keywords 在合并短句时逐项核对（浏览器/渲染/正文/洗/喂/拦）。
+- **素材卡时序终排**：真实 TTS 时长后 V303（30s 断档）精确到 0.1s——定价卡从 S8 挪 S7、
+  at 调 0.05/0.12，三处素材（S1 仓库截图 / S4 官方 README 引语 / S7 定价页截图）断档全部 ≤23s。
+- **TTS/预混**：tts_gen --script script.v2.json（克隆音色 Bella，内容缓存命中旧句）；
+  premix_track 出 track.wav（-14 LUFS）；旧配音/时长已备份（*.bak-v1，缓存可复现）。
+- **渲染 OOM 修复（沉淀为参数）**：默认并发下 Chrome 截图任务两次 OOM（274/1344 帧），
+  renderer.render_video + render_video.py 新增 --concurrency 透传，--concurrency 2 一次通过。
+- **产物**：`storage/renders/firecrawl-2026/final_v2.mp4`（35MB，~68s，1080×1920/30fps）。
+- **验收**：qa_report verdict=pass（issues 空，8/8 切镜全部落拍）；acceptance_frames 抖音
+  802×1920 裁切模拟无切字；成片抽帧目检——S1 真实仓库截图卡、S4 官方 README 引语卡（带来源角标）、
+  S7 定价页截图卡（带来源角标）、S9 判断句+keyword 卡全部正确，深色章节配色轮换生效。
+
+### 二十八（补）、2026-11-22 code-review P1 修复（3 项）
+
+- **daily.verify_facts 认 research.v2.json**：优先取 v2（skill 新路径），缺失回落 v1；
+  evidence_mismatch（引错证据节点）与 unverifiable 同级拦截，返修原因带「引错节点」提示
+  （此前 daily 只认 v1 且放行引错节点的脚本）。
+- **check_visual_density V301/V302 改为 strict 拦截**：无出处/无正文的素材卡在 strict 下
+  从 warning 升为 error——兑现 acceptance.md「strict 拦」的承诺（实测构造缺出处 quote 卡
+  strict 退出码 1）。V303（30s 断档）本来就是 strict 拦，未动。
+- 回归测试：test_verify_facts_gate 断言更新 + 新增 test_verify_facts_v2_preferred_and_mismatch；
+  全量 454 passed。
+
+## 2026-11-22 隧道常驻化：tunnel_guard.bat 嵌入 launch.bat（第 4 步）
+
+- **背景**：远程访问（服务器 :8090 → 本机 :5173）此前靠 remote_tunnel.py 手动前台跑，
+  关窗/重启即断且无守护（watchdog.bat 只看守后端）。服务器侧 GatewayPorts/安全组一直正常，
+  断的都是本地隧道进程。
+- **新增 `tunnel_guard.bat`**：外层守护——本地前端 :5173 在线才拉起 remote_tunnel.py
+  （python 工具内层自带 ssh 断线 5s 重连），进程死了 10s 重拉；启动时清掉持有 :8090
+  remote-bind 的陈旧 ssh（否则新 bind 永远失败）；日志 `backend/storage/logs/tunnel.log`。
+- **launch.bat 嵌入 [4/4]**，头尾 echo 更新；**stop.bat** 同步清隧道 ssh（只匹配命令行含
+  :8090 的 ssh.exe，不误伤其他 ssh）。
+- **两个 bat 实战坑**（都当场踩到）：① echo/REM 文本里的 `->` 会被 cmd 当重定向符，
+  日志行被截断、目标变非法文件名——一律用 `to`；② **裸 `curl` 在 dev-shell PATH 下解析到
+  MSYS GNU curl，一调用整个 batch 直接终止**（结构测试钉死在 curl 行；仓库根的 `nul`
+  残留文件即 MSYS curl `-o nul` 所留）——probe 必须写 `%SystemRoot%\System32\curl.exe`
+  （watchdog.bat 对 timeout.exe 的既有约定同样适用）。
+- 实测：远程页面 200 / /api 代理 200。安全提醒不变：该地址无鉴权，建议尽快套 Basic Auth。

@@ -10,15 +10,27 @@ description: 短视频制作与渲染出片。用户要渲染、出片、成片�
 ## 前置检查
 
 1. `backend/storage/projects/<pid>/script.json` 存在且合法（schema 见 `video-script` 的 script-schema）。
-2. 若 `plan.json` 不存在（没走 video-style 阶段）：先做**模板相关性判定**（总入口 ★规则），然后自己完成逐镜编排（camera/transition/grade/overlay...，规范见 `references/engine-contract.md` §枚举），落 `plan.json`。
-3. 明确配音模式（三选一，与用户确认或按默认 `tts`）：`tts`（edge-tts）/ `custom`（用户提供音频）/ `none`（纯字幕+音乐）。
+2. **科普/讲解类先确认机制卡**：`backend/storage/projects/<pid>/mechanism.json` 必须存在且字段完整（现象/反直觉/3 步因果/为什么难/代价/类比），台词只能引用卡内内容。没写机制卡 → 退回 `video-script` 先写卡再写词，**不许在制作阶段补台词**；拍板前跑 `check_explain.py`（含复述测试）确认讲得清（硬闸门见 `references/acceptance.md`）。
+3. 若 `plan.json` 不存在（没走 video-style 阶段）：先做**模板相关性判定**（总入口 ★规则），然后自己完成逐镜编排（camera/transition/grade/overlay...，规范见 `references/engine-contract.md` §枚举），落 `plan.json`；首镜必须满足「首帧画面事件」（0–2 秒），`plan.json` 写 `firstFrameEvent`。
+4. 明确配音模式（四选一，默认走 `backend/.env` 的 `TTS_CLONE_VOICE` 即 clone=Bella，不再逐次确认；用户点名才切）：`clone`（默认，CosyVoice v2 预置 loongbella_v2，不传 `--voice` 自动生效，详见 `video-voiceover`）/ `tts`（edge-tts 备选）/ `custom`（用户提供音频）/ `none`（纯字幕+音乐）。
+5. **先定路线**：`python -X utf8 backend/tools/route_select.py --project <pid>`（写 `route.json`，规则见总入口 `references/routes.md`）。只有 script.json → A（`DataVideo`）；有真人素材 → B（`TalkVideo`）。路线是 props 形状与合成 id 的开关，不许绕过。
 
-## 制作流程
+> **A 路线（合成口播）**：走下面第 1~6 步；每镜必须有 `visual`（stat/compare/chart/keyword），交付前跑
+> `python -X utf8 backend/tools/check_visual_density.py --script ... --strict`（5 秒必变；单镜 >8s 直接失败；
+> 每条字幕必须有句级画面目标，`purpose` 与控件不匹配也失败）。
+>
+> **B 路线（真人口播）**：跳过 TTS 与预混，命令换成
+> `ingest_talkinghead.py --project <pid> --video <素材> [--tighten]` →
+> `build_talk_props.py --project <pid>` → `render_video.py --comp auto`。
+> 字幕由真实音频驱动，不要另外跑 `tts_gen.py` / `premix_track.py`；细节见 `references/routes.md` §4。
 
-### 第 1 步 · 配音落地（tts 模式）
+## 制作流程（A 路线）
+
+### 第 1 步 · 配音落地（默认 clone，细节见 `video-voiceover`）
 
 ```bash
-cd backend && python tools/tts_gen.py --pid <pid> --script storage/projects/<pid>/script.json
+cd backend && python tools/tts_gen.py --pid <pid> --script storage/projects/<pid>/script.json --rate "+8%"
+# 不传 --voice 即走 .env 的 TTS_CLONE_VOICE（默认 Bella=loongbella_v2）；换 edge-tts 备选加 --voice zh-CN-YunjianNeural
 ```
 
 输出 JSON 的 `durations`（`{line_id: 秒}`）直接用于 props。`custom` 模式：把用户音频放到 `public/voice/projects/<pid>/`，按字数占比分摊每句 durationSec（整段）或按句长占比（分幕）。`none` 模式：`durationSec = max(1.4, 0.35 + 字数/3.6)`，不写 audio 字段。
@@ -29,7 +41,7 @@ cd backend && python tools/tts_gen.py --pid <pid> --script storage/projects/<pid
 - 逐句：`id`/`text`/`durationSec`（TTS 实测）/`audio`（`voice/projects/<pid>/<lid>.wav`）/`pauseAfter`（标点表）/`emphasis`（plan 的关键词过滤为台词子串，兜底用数字/引语）。
 - 逐镜：colors/image/scene/camera/enterTransition/grade/overlay/sfxMoment/atmosphere 来自 plan.json（映射规则见总入口 `pipeline-contracts.md` §6）。
 - 顶层：title/kicker/look/grainOpacity（各镜 grain 的均值）/bgm（有 BGM 时带 `beats` 数组）/**`safeScale`（默认 0.8，抖音安全画幅；来自 `build_config.json` 的 `safe_scale`，缺省回落 `plan.json.safeScale`）**。
-- 首镜 `enterTransition` 固定 `dissolve`；from_scratch 项目 `scene` 只允许 null 或 `gen:<pid>:<NN>`、atmosphere 禁 `stars`。
+- 首镜 `enterTransition` 固定 `dissolve`；首帧必须是画面事件（关系可视化，见 `plan.json.firstFrameEvent`），禁止纯渐变底 + 大字标题；from_scratch 项目 `scene` 只允许 null 或 `gen:<pid>:<NN>`、atmosphere 禁 `stars`。
 - 用 `build_props.py --project <pid>` 组装时，`build_config.json` 里写 `"safe_scale": 0.8`（默认预设，见 `references/platform-presets.md`）。
 
 ### 第 3 步 · 整轨预混（tts/custom 逐句音频时必须）
@@ -49,15 +61,24 @@ cd backend && python tools/premix_track.py --pid <pid> --props storage/renders/<
 
 ```bash
 cd backend
-# ① 抽帧快检（可选但推荐，比渲染快得多）
+# ① 抽帧快检（可选但推荐，比渲染快得多；多帧一次进程，bundle/浏览器复用）
 python tools/render_video.py --props storage/renders/<pid>/props.json --out storage/renders/<pid>/check.png --still 180
+python tools/render_video.py --props storage/renders/<pid>/props.json --out-dir storage/renders/<pid>/stills --stills 72,180,300
 # ② 前 10 秒预览，给用户过目
 python tools/render_video.py --props storage/renders/<pid>/props.json --out storage/renders/<pid>/preview.mp4 --frames 0-299
-# ③ 用户确认后渲整片
+# ②b 只改了一个镜头：只渲该镜窗口（几秒出结果，别等整片）
+python tools/render_video.py --props storage/renders/<pid>/props.json --out storage/renders/<pid>/shot5.mp4 --shot 5
+# ②c 改稿期看整片节奏：半分辨率草稿（仅预览，交付必须重渲正式版）
+python tools/render_video.py --props storage/renders/<pid>/props.json --out storage/renders/<pid>/draft.mp4 --draft
+# ③ 用户确认后渲整片（正式参数，与历史成片逐帧一致）
 python tools/render_video.py --props storage/renders/<pid>/props.json --out storage/renders/<pid>/final.mp4
 ```
 
 preview/final 之间**必须**等用户确认（避免整段废片）。预览不合格 → 改 props/场景 → 重跑预混与预览。
+
+> **注册表自动收窄**：每次渲染前 `renderer` 会把 `src/gen/registry.ts` 改成本片 props 实际引用的场景
+> （只影响编译范围，不改组件代码；一致性由 `tools/verify_render_parity.py` 验证）。Studio 要全量场景时跑
+> `python backend/tools/gen_registry.py --all`。
 
 ### 第 6 步 · 验收
 
@@ -80,7 +101,7 @@ cd backend && python -X utf8 tools/facts_audit.py \
 1. 看 stdout JSON 的 `tail`（渲染日志最后 15 行）；
 2. props 路径错误（必须相对 `public/`）→ 修 props；
 3. tsc 类型错（有 gen 场景时）→ 修场景或临时删该场景文件重写 registry；
-4. `npx remotion` 报 composition 找不到 → 确认在 `remotion-engine/` 下、comp 名为 `DataVideo`/`MotionShow`。
+4. `npx remotion` 报 composition 找不到 → 确认在 `remotion-engine/` 下、comp 名为 `DataVideo`/`TalkVideo`/`MotionShow`；优先用 `--comp auto`（按 props.composition / route.json 解析）。
 
 ## 环境注意
 

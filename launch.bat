@@ -7,6 +7,7 @@ echo   Video Workflow - one-click launcher
 echo ============================================
 echo Backend : http://localhost:8000
 echo Frontend: http://localhost:5173
+echo Remote  : http://120.78.1.49:8090/?tab=pipeline (SSH tunnel)
 echo.
 
 if not exist "backend\app\main.py" (
@@ -45,10 +46,16 @@ echo [2/3] Starting frontend in a new window...
 cd /d "%~dp0frontend"
 start "video-workflow-frontend" cmd /k "npm run dev"
 
-echo [3/3] Starting backend watchdog in a new window...
+echo [3/4] Starting backend watchdog in a new window...
 REM Watchdog probes /api/health every 60s and auto-restarts the backend if it
 REM dies (the daily pipeline depends on a resident backend).
 start "video-workflow-watchdog" cmd /k "%~dp0watchdog.bat"
+
+echo [4/4] Starting remote tunnel guard in a new window...
+REM Keeps the SSH reverse tunnel alive: server :8090 to local :5173 frontend,
+REM /api proxied to the local 8000 backend (see tunnel_guard.bat). The guard
+REM waits for the frontend before dialing and restarts the tunnel if it dies.
+start "video-workflow-tunnel" cmd /k "%~dp0tunnel_guard.bat"
 
 echo Waiting for services...
 ping -n 6 127.0.0.1 >nul
@@ -56,7 +63,7 @@ start "" "http://localhost:5173"
 
 echo.
 echo Done. Browser will open http://localhost:5173
-echo To stop: run stop.bat or close the three service windows (backend/frontend/watchdog).
+echo To stop: run stop.bat or close the four service windows (backend/frontend/watchdog/tunnel).
 ping -n 4 127.0.0.1 >nul
 
 REM ---- Optional: auto-start on boot / scheduled fallback (run once by hand if needed) ----

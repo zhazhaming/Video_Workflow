@@ -5,20 +5,57 @@ description: 短视频配音。用户要配音、TTS、换音色、调语速、�
 
 # video-voiceover：配音
 
-配音三选一（与用户确认，默认 tts）：`tts`（edge-tts 逐句合成）/ `custom`（自带音频）/ `none`（纯字幕+音乐）。
+配音默认走 **clone 模式（Bella 新闻播报）**，无需用户确认音色；仅当用户点名其他风格时切换。
+
+**默认音色（2026-11-15 用户选定）**：`loongbella_v2`（CosyVoice v2 预置·新闻播报女声，高能量资讯解说风）。
+配置在 `backend/.env`：`TTS_CLONE_VOICE=loongbella_v2` + `TTS_CLONE_MODEL=cosyvoice-v2`——
+`tts_gen.py` **不传 `--voice` 即自动用它**。语速默认 `--rate "+8%"`（≈6.2 字/秒，抖音资讯解说密度；
+healing 类可降回 +0%~+4%）。成本约 2 分钱/天（日更）。
+
+**情绪起伏是硬要求**（用户明确要求音调情感顿挫，参考抖音 AI 资讯解说节奏）：
+1. **写稿层面**：钩子句用「！」、转折用「？」——工具按句尾标点自动微调音高（问句 +2%、感叹 +1%）。
+2. **逐镜情绪指令**（仅 qwen-audio-3.1-tts 系音色支持）：项目目录放 `voice_direction.json`
+   （`{"1": "兴奋惊讶，语速稍快，重音强调数字", ...}` 键为镜序号），`voice_clone.py` 自动注入。
+   CosyVoice 预置音色（含 Bella）不吃指令，靠其自带播报表现力 + 标点起伏。
+3. **发音映射**：专有名词读音错误时往 `voice_clone.py` 的 `_SPOKEN_SUBS` 加映射
+   （合成读音替换、字幕保持原文；已有 `JSON→杰森`、`diff→迪夫`）。
 
 ## 流程
 
-### tts 模式
+### tts 模式（edge-tts，备选）
 
 ```bash
 cd backend && python tools/tts_gen.py --pid <pid> --script storage/projects/<pid>/script.json \
-  [--voice zh-CN-YunjianNeural] [--rate "+6%"]
+  --voice zh-CN-YunjianNeural [--rate "+6%"]
 ```
 
-- 音色候选（试听靠后端 `GET /api/voice/samples` 或直接合成后听）：`zh-CN-YunjianNeural`（男·沉稳磁性，默认）、`zh-CN-YunyangNeural`（男·新闻）、`zh-CN-XiaoxiaoNeural`（女·活泼）、`zh-CN-XiaoyiNeural`（女·温柔）。语速默认 `+6%`（短视频节奏），healing 语气可 `+0%`。
+- **备选方案**：默认音色不可用时（如百炼额度/网络异常）的回退。音色候选：`zh-CN-YunjianNeural`（男·沉稳）、`zh-CN-XiaoxiaoNeural`（女·活泼）、`zh-CN-XiaoyiNeural`（女·温柔）、`zh-CN-YunyangNeural`（男·新闻）。
 - 输出 stdout JSON 的 `durations`（`{line_id: 秒}`）是**下游 props 的权威时长**，直接采用。
 - 工具内部已完成（voice.py）：同场整段合成+词边界切句（保留语调上下文，失败回退逐句）→ 裁静音（头留 30ms/尾留 120ms）→ 轻压缩 + highpass 75Hz + loudnorm **-13 LUFS**（Remotion 精简版 ffmpeg 缺滤子时三级降级，保证必有真 wav）。
+
+### clone 模式（Bella 默认；也支持自有声音克隆）
+
+前提：`backend/.env` 已配 `DASHSCOPE_API_KEY` + `TTS_CLONE_VOICE` + `TTS_CLONE_MODEL`（均已配好）。
+
+```bash
+# 默认（Bella 新闻播报）——不传 --voice 即可：
+cd backend && python tools/tts_gen.py --pid <pid> --script storage/projects/<pid>/script.json --rate "+8%"
+# 显式换音色（预置或复刻音色均可，须与 --clone-model 匹配）：
+python tools/tts_gen.py --pid <pid> --script storage/projects/<pid>/script.json \
+  --voice clone:<voice_id> --clone-model cosyvoice-v2
+# 单句试听（复刻音色）：storage/voice_clone/try_<voice_id>.wav
+python tools/clone_voice.py --try <voice_id>
+```
+
+- 复刻新声音（自有声音）：`tools/clone_voice.py --check <录音>` → 体验中心网页上传或
+  `--audio-url <公网直链>` 复刻（**参考音频质量差会把伪响烙进音色（电流声）**，务必用无损降噪 WAV，
+  清洗脚本见 `storage/voice_clone/_clean_ref.py`）。
+- 无 WordBoundary → 逐句直合、句间语调独立；问句/感叹句按标点自动微调 pitch（情绪起伏的兜底）。
+- 裁静音/响度/实测时长与 tts 模式一致；`--rate` 用法相同（内部映射为 0.5~2.0 倍数）。
+- **只重录改动句**：成品 wav 按 `文本/音色/模型/语速/音高/指令` 做内容寻址缓存
+  （`backend/storage/tts_cache/<pid>/`），没改的句子直接复用；未命中句默认 4 路并发
+  （`TTS_CONCURRENCY` 可调）。缓存的是裁剪+响度归一后的成品，命中即字节级复用，时长不变。
+- 语速不合适优先调 `--rate`（±2% 一档）重跑。
 
 ### custom 模式
 

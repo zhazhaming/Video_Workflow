@@ -16,7 +16,7 @@ from pathlib import Path
 
 from ..config import REMOTION_DIR, RENDERS_DIR
 from ..schemas import RenderProps, RenderShot, ScriptDraft, SceneSpec, TimedLine
-from . import director, llm, renderer
+from . import director, llm, renderer, scene_registry
 
 GEN_DIR = REMOTION_DIR / "src" / "gen"
 TSC_TIMEOUT = 300
@@ -191,7 +191,14 @@ def build_agent_prompt(
    类型从 "../types" import {{ GenSceneProps }}；确定性随机 import {{ rand }} from "../../dv/atmosphere"
 2. Props 语义：p=本镜进度 0~1（全部动画由 p 驱动，渲染是确定性的）；c1/c2=调色板两色（大面积铺陈）；
    accent=强调色（高亮/发光点缀）；speed=0.5~2 速度微调；seed=确定性随机种子（随机只准用 rand(seed+k) 家族）
-3. 画布固定 1080×1920；严禁：Math.random、Date.now、外部网络/图片资源、画面内出现任何文字
+2b. 优先复用风格包组件（2026-11-22 起）：ai干活 → src/gen/kits/ai-tech
+   （TerminalWindow/FlowSteps/NodeGraph/StatLine）；公司大赏 → src/gen/kits/business
+   （LedgerBars/TimelineRail/MoneyFlow/ArchiveCard）。先 import kit 组件搭骨架（用法见 kit 的 README），
+   只把 kit 覆盖不了的层（背景氛围/前景点缀）现场写；kit 组件允许自带文字标签（步骤名/数据/节点名）。
+   若本镜挂了真实素材卡（plan.visual 为 cutaway/quote），场景做背景氛围层给素材卡让位，
+   主体重心放画面中下部。
+3. 画布固定 1080×1920；严禁：Math.random、Date.now、外部网络/图片资源；画面内除 kit 组件与
+   _lib 排版组件的标签外，不出现其他文字
 4. 动效要有起承转合（入场→展开→收束），p 的前 15% 做入场、后 12% 做收束；至少一个"标志性瞬间"；
    禁止整段匀速循环；禁止紫色渐变与深色底霓虹灯管风格
 5. 画面必须丰满有层次：至少 3 层视觉结构（背景氛围层 / 中景主体层 / 前景点缀层），
@@ -253,11 +260,36 @@ def _run_agent(prompt: str, update) -> None:
 # ---------- 校验闸门 ----------
 
 def _tsc_check() -> tuple[bool, str]:
-    proc = subprocess.run(
-        "npx -y -p typescript@5.3.3 tsc --noEmit",
-        cwd=str(REMOTION_DIR), shell=True, capture_output=True, text=True,
-        encoding="utf-8", errors="replace", timeout=TSC_TIMEOUT,
-    )
+    """本片作用域的增量类型检查（不再全量编译 290 个历史场景，也不再联网装 tsc）。
+
+    作用域来自 registry.ts 当前实际 import 的 pid：validate_scenes 已把它写成“本批场景”。
+    首次建 .tsbuildinfo 约 2~3s，之后约 1s（旧实现 npx -y -p typescript@5.3.3 每次 14s+ 且依赖 npm）。
+    """
+    try:
+        tsconfig = scene_registry.write_active_tsconfig(
+            scene_registry.active_pids(GEN_DIR), REMOTION_DIR
+        )
+        cache_dir = REMOTION_DIR / ".cache"
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cmd = scene_registry.tsc_command(REMOTION_DIR) + [
+            "-p", str(tsconfig), "--noEmit", "--incremental",
+            "--tsBuildInfoFile", str(cache_dir / "tsc-active.tsbuildinfo"),
+        ]
+    except Exception as e:  # noqa: BLE001 — 环境问题给出可读错误，不抛出
+        return False, f"tsc 启动失败：{e}"
+    try:
+        proc = subprocess.run(
+            cmd,
+            cwd=str(REMOTION_DIR),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=TSC_TIMEOUT,
+            shell=False,
+        )
+    except (OSError, subprocess.SubprocessError) as e:
+        return False, f"tsc 执行失败：{e}"
     out = (proc.stdout or "") + (proc.stderr or "")
     return proc.returncode == 0, out[-2500:]
 
@@ -279,35 +311,24 @@ def _disk_slugs() -> dict[str, list[str]]:
 
 
 def write_registry(pid: str, slugs: list[str]) -> None:
-    """按通过校验的组件重写注册表（只引用确定存在的文件，保证 tsc 不因缺文件而挂）。
+    """按通过校验的组件重写注册表（合并磁盘上所有项目，Studio/调试用）。
 
-    合并磁盘上所有项目的场景——A 项目重写时不得抹掉 B 项目；组件名带 pid 前缀防撞名。
+    只引用确定存在的文件，保证 tsc 不因缺文件而挂；渲染入口会用
+    scene_registry.ensure_for_props 再收窄到本片场景（全量 registry 会让每次渲染
+    都编译所有历史项目的场景）。
     """
-    merged = {p: list(s) for p, s in _disk_slugs().items()}
+    merged = {
+        p: [f"gen:{p}:{n:02d}" for n in nums]
+        for p, nums in scene_registry.scenes_on_disk(GEN_DIR).items()
+    }
     merged[pid] = sorted(set(slugs))
-    imports: list[str] = []
-    body: list[str] = []
-    for p, sl in merged.items():
-        for slug in sl:
-            nn = slug.split(":")[-1]
-            # TS 标识符不允许连字符：pid 里的非字母数字统一转下划线
-            comp = "Scene_" + re.sub(r"[^A-Za-z0-9_]", "_", p) + f"_{nn}"
-            imports.append(f'import {comp} from "./{p}/Scene{nn}";')
-            body.append(f'  "{slug}": {comp},')
-    content = (
-        "// AI 现场编写场景注册表（由后端 gen_scenes 服务自动重写，勿手改）\n"
-        'import type { GenSceneComponent } from "./types";\n'
-        + ("\n".join(imports) + "\n" if imports else "")
-        + "export const GEN_SCENES: Record<string, GenSceneComponent> = {\n"
-        + ("\n".join(body) + "\n" if body else "")
-        + "};\n"
+    scene_registry.write_registry_ts(
+        GEN_DIR, [s for group in merged.values() for s in group]
     )
-    GEN_DIR.mkdir(parents=True, exist_ok=True)
-    (GEN_DIR / "registry.ts").write_text(content, encoding="utf-8")
 
 
-def _still_check(pid: str, slug: str, look: dict) -> tuple[bool, str]:
-    """用单镜 props 渲 2 帧 still 验证组件真实可渲染。"""
+def _check_props(pid: str, slug: str, look: dict) -> Path:
+    """单个场景校验用的 1 镜 1 句 props（落 renders/<pid>/）。"""
     palette = tuple((look.get("palette") or ["#141b3a", "#2a3a6a"])[:2])
     accent = look.get("accent") or "#FFD166"
     scene = {"kind": slug, "palette": list(palette), "accent": accent}
@@ -329,30 +350,69 @@ def _still_check(pid: str, slug: str, look: dict) -> tuple[bool, str]:
     render_dir.mkdir(parents=True, exist_ok=True)
     props_path = render_dir / f"gen_check_{slug.replace(':', '_')}.json"
     props_path.write_text(props.to_props_json(), encoding="utf-8")
-    for frame in STILL_FRAMES:
-        out = render_dir / f"gen_check_{slug.replace(':', '_')}_{frame}.png"
-        rc = renderer.render_still(props_path, frame, out, render_dir / "gen_still.log")
-        if rc != 0 or not out.exists() or out.stat().st_size < MIN_STILL_BYTES:
-            log = renderer.tail_log(render_dir / "gen_still.log", 8)
-            return False, f"still 帧 {frame} 渲染失败（rc={rc}）{log[:200]}"
-    return True, ""
+    return props_path
+
+
+def _still_checks(pid: str, slugs: list[str], look: dict) -> tuple[list[str], dict[str, str]]:
+    """一批场景的 still 校验：一次 Node 进程 bundle 一次、复用浏览器连续抽帧。
+
+    旧实现每帧一次 `npx remotion still`（重新 bundle + 新 Chrome），单帧约 9s；
+    14 个场景 ×2 帧要 4 分钟以上。这里同一批 28 帧通常 40~60s。
+    """
+    render_dir = RENDERS_DIR / pid
+    render_dir.mkdir(parents=True, exist_ok=True)
+    errors: dict[str, str] = {}
+    items: list[dict] = []
+    outputs: dict[str, list[tuple[int, Path]]] = {}
+
+    for slug in slugs:
+        parsed = scene_registry.parse_slug(slug)
+        if not parsed:
+            errors[slug] = f"非法场景 slug：{slug}"
+            continue
+        _, nn = parsed
+        if not (GEN_DIR / pid / f"Scene{nn:02d}.tsx").exists():
+            # 缺文件时引擎会回退渐变底，抽帧会“假通过”，必须在这里拦下
+            errors[slug] = f"场景文件不存在：src/gen/{pid}/Scene{nn:02d}.tsx"
+            continue
+        props_path = _check_props(pid, slug, look)
+        pairs: list[tuple[int, Path]] = []
+        for frame in STILL_FRAMES:
+            out = render_dir / f"gen_check_{slug.replace(':', '_')}_{frame}.png"
+            out.unlink(missing_ok=True)  # 清旧图：避免上一轮的成功图掩盖本轮失败
+            pairs.append((frame, out))
+        items.append({"props": props_path, "frames": pairs, "composition": "DataVideo"})
+        outputs[slug] = pairs
+
+    if items:
+        log_path = render_dir / "gen_stills.log"
+        rc = renderer.render_stills_batch(items, log_path)
+        log = renderer.tail_log(log_path, 12) if rc != 0 else ""
+        for slug, pairs in outputs.items():
+            bad = [f for f, o in pairs if not o.exists() or o.stat().st_size < MIN_STILL_BYTES]
+            if bad:
+                errors[slug] = f"still 帧 {bad} 渲染失败（rc={rc}）{log[:200]}"
+
+    passed = [s for s in slugs if s not in errors]
+    return passed, errors
+
+
+def _still_check(pid: str, slug: str, look: dict) -> tuple[bool, str]:
+    """单场景 still 校验（兼容旧调用）；批量路径用 _still_checks。"""
+    passed, errors = _still_checks(pid, [slug], look)
+    return (slug in passed, errors.get(slug, ""))
 
 
 def validate_scenes(pid: str, slugs: list[str], look: dict) -> tuple[list[str], dict[str, str]]:
-    """tsc + 逐场景 still；返回 (通过列表, {未通过slug: 错误})。"""
-    write_registry(pid, slugs)
+    """tsc（本片作用域增量）+ 批量 still；返回 (通过列表, {未通过slug: 错误})。"""
+    # 只把本项目场景放进 registry：tsc 与 bundle 都不再为 290 个历史场景付费
+    scene_registry.write_registry_ts(
+        GEN_DIR, scene_registry.slugs_for_pids({pid}, GEN_DIR)
+    )
     ok, tsc_out = _tsc_check()
-    errors: dict[str, str] = {}
     if not ok:
         return [], {s: f"tsc 失败：{tsc_out[-400:]}" for s in slugs}
-    passed = []
-    for slug in slugs:
-        good, err = _still_check(pid, slug, look)
-        if good:
-            passed.append(slug)
-        else:
-            errors[slug] = err
-    return passed, errors
+    return _still_checks(pid, slugs, look)
 
 
 # ---------- 方案落库 ----------

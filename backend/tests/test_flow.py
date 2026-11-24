@@ -160,6 +160,26 @@ def test_render_video_composition_kwarg(tmp_path, monkeypatch):
     assert "MotionShow" in captured["cmd"]
 
 
+def test_render_video_draft_is_opt_in(tmp_path, monkeypatch):
+    captured = {}
+
+    def fake_run(cmd, **kw):
+        captured["cmd"] = cmd
+
+        class R:
+            returncode = 0
+
+        return R()
+
+    monkeypatch.setattr(renderer.subprocess, "run", fake_run)
+    renderer.render_video(tmp_path / "p.json", tmp_path / "o.mp4", tmp_path / "l.log")
+    assert "--scale" not in captured["cmd"] and "--crf" not in captured["cmd"]
+    renderer.render_video(
+        tmp_path / "p.json", tmp_path / "o2.mp4", tmp_path / "l2.log", draft=True
+    )
+    assert "--scale=0.5" in captured["cmd"] and "--crf=26" in captured["cmd"]
+
+
 def test_safe_composition_rejects_injection():
     assert renderer._safe_composition("DataVideo; rm -rf") == "DataVideormrf"
     assert renderer._safe_composition(None) == "DataVideo"

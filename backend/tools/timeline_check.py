@@ -34,7 +34,12 @@ def snap(t, beats, tol=0.35):
 def build(props):
     beats = (props.get("bgm") or {}).get("beats") or []
     intro_frames = 0 if props.get("titleCard") is False else INTRO_FRAMES
-    offset = snap(max(2.0, max(0.0, (intro_frames - 15) / FPS)), beats, 0.45)
+    # 与 timeline.ts 同步：无片头卡（titleCard=False）时 offset=0，整轨与画面都从 0 展开
+    offset = (
+        0.0
+        if intro_frames == 0
+        else snap(max(2.0, max(0.0, (intro_frames - 15) / FPS)), beats, 0.45)
+    )
 
     unsnapped, durs, scene_lines = [], [], []
     cursor = 0.0

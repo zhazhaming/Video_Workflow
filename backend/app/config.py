@@ -96,6 +96,16 @@ PROMPTS_CONFIG = Path(os.getenv("PROMPTS_CONFIG") or (BACKEND_DIR / "prompts.jso
 TTS_VOICE = os.getenv("TTS_VOICE", "zh-CN-YunjianNeural")
 TTS_RATE = os.getenv("TTS_RATE", "+6%")
 
+# 克隆/预置音色配音（阿里云百炼）。
+# 默认音色：Bella 新闻播报（cosyvoice-v2 预置 loongbella_v2，2026-11-15 用户选定）——
+# tts_gen 不传 --voice 时自动走克隆链路使用 TTS_CLONE_VOICE。
+# 复刻音色绑定创建时的 target_model，合成必须用同一模型；free-style 情绪指令仅
+# qwen-audio-3.1-tts 系支持（voice_direction.json 逐镜指令）。
+DASHSCOPE_API_KEY = os.getenv("DASHSCOPE_API_KEY", "")
+DASHSCOPE_WORKSPACE_ID = os.getenv("DASHSCOPE_WORKSPACE_ID", "")
+TTS_CLONE_MODEL = os.getenv("TTS_CLONE_MODEL", "cosyvoice-v2")
+TTS_CLONE_VOICE = os.getenv("TTS_CLONE_VOICE", "loongbella_v2")
+
 RENDER_TIMEOUT_SECONDS = int(os.getenv("RENDER_TIMEOUT_SECONDS", "1800"))
 
 # ComfyUI 文生图（局域网 3060 机器，SDXL 系；中文提示词由 LLM 翻成英文后提交）

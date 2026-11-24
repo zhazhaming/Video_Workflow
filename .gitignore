@@ -6,6 +6,8 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 remotion-engine/node_modules/
+remotion-engine/tsconfig.active.json
+remotion-engine/.cache/
 # 渲染运行时产物（按项目生成的配音/图片，不进版本库）
 remotion-engine/public/voice/
 remotion-engine/public/pic/
@@ -68,3 +70,6 @@ backend/tools/_tmp_patch_registry.py
 /nul
 # public 下下划线开头的临时调试页
 remotion-engine/public/_*.html
+
+# 会话临时脚本与对比产物（不入库）
+/.tmp/

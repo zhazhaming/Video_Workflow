@@ -172,9 +172,9 @@ def _write_project_files(pid: str, script_text: str, research: dict) -> None:
 def test_verify_facts_gate(pipe_env):
     pid = "hot-facts-1"
     _write_project_files(pid, "市场规模 4500 亿美元", None)
-    # research.json 缺失 → 闸门失败
+    # research.json / research.v2.json 均缺失 → 闸门失败
     ok, reason, items = dl.verify_facts(pid)
-    assert not ok and "research.json 缺失" in reason and not items
+    assert not ok and "research.v2.json 均缺失" in reason and not items
     # research 无该数字 → unverifiable 且带明细
     _write_project_files(pid, "市场规模 4500 亿美元", {
         "topic": "t", "nodes": [{"year": "", "title": "", "what": "市场规模很大",
@@ -190,6 +190,41 @@ def test_verify_facts_gate(pipe_env):
     audit = json.loads((dl.PROJECTS_DIR / pid / "facts_audit.json").read_text(encoding="utf-8"))
     assert audit["summary"]["unverifiable"] == 0
     assert audit["items"][0]["source_url"] == "https://e.com"
+
+
+def test_verify_facts_v2_preferred_and_mismatch(pipe_env):
+    """v2 research 优先被采用；evidence_mismatch 与 unverifiable 同级拦截（2026-11-22 修复）。"""
+    pid = "hot-facts-v2"
+    pdir = dl.PROJECTS_DIR / pid
+    pdir.mkdir(parents=True, exist_ok=True)
+    (pdir / "script.json").write_text(json.dumps(
+        {"title": "t", "shots": [{"lines": [
+            {"text": "用户突破 3 亿"},
+        ]}]}, ensure_ascii=False), encoding="utf-8")
+    # 同时落 v1（无该数字）与 v2（有该数字）：v2 优先，不应被 v1 误导
+    (pdir / "research.json").write_text(json.dumps(
+        {"topic": "t", "nodes": [{"year": "", "title": "", "what": "没有这个数字",
+                                  "sources": [{"title": "s", "url": "https://a"}]}]}, ensure_ascii=False),
+        encoding="utf-8")
+    (pdir / "research.v2.json").write_text(json.dumps(
+        {"topic": "t", "as_of": "2026-11-22", "nodes": [
+            {"id": "n2", "kind": "number", "year": "", "title": "用户", "what": "用户突破 3 亿",
+             "sources": [{"title": "s", "url": "https://b"}]}]}, ensure_ascii=False),
+        encoding="utf-8")
+    ok, reason, items = dl.verify_facts(pid)
+    assert ok and reason == "" and not items
+    audit = json.loads((pdir / "facts_audit.json").read_text(encoding="utf-8"))
+    assert audit["summary"]["unverifiable"] == 0
+
+    # evidence 引到不存在的节点 n9 → evidence_mismatch，daily 闸门同样拦截
+    (pdir / "script.json").write_text(json.dumps(
+        {"title": "t", "shots": [{"lines": [
+            {"text": "用户突破 5 亿", "evidence": "n2"},
+        ]}]}, ensure_ascii=False), encoding="utf-8")
+    ok, reason, items = dl.verify_facts(pid)
+    assert not ok and items and "5亿" in reason
+    assert any(it["status"] == "evidence_mismatch" for it in items)
+    assert "引错节点" in reason
 
 
 def _facts_agent_factory(calls: dict, good_after: int):

@@ -1,111 +1,99 @@
 # -*- coding: utf-8 -*-
-"""精确复刻 remotion-engine/src/DataVideo.tsx 的 buildTimeline 时间轴（含节拍吸附），
-输出每镜在成片中的 [start,end] 秒区间，供抽帧验收使用。
+"""精确复刻 remotion-engine/src/dv/timeline.ts 的 buildDataVideoTimeline（含节拍吸附），
+输出每镜在成片中的 [start,end] 秒区间，供 acceptance_frames 抽帧验收使用。
+
+同步义务（AGENTS.md）：timeline.ts / app/services/voice.py / 本文件（与 timeline_check.py）
+任何一边改动必须同步另外几边。2026-11-15 对齐当前常量并补上 titleCard=False → offset=0
+（无片头卡时整轨与画面都从 0 展开，首镜即画面事件）。
+
 用法: python tools/shot_timeline.py <props.json>
 """
 import json
 import sys
 
 FPS = 30
-LEAD, GAP, DEFAULT_TAIL = 0.7, 0.35, 0.6
-INTRO_SEC, INTRO_FADE, END_HOLD = 2.2, 15, 15
-VALID = {"dissolve", "whip", "zoom", "flash", "cut", "glitch", "slide"}
-OVERLAP = {"whip": 11, "zoom": 13, "flash": 7, "cut": 3, "glitch": 10, "slide": 12}
+INTRO_FRAMES = 48
+TRACK_LEAD, TRACK_TAIL, TRACK_GAP, TRACK_PAUSE_BONUS = 0.45, 0.4, 0.22, 0.12
+OVERLAP = {"whip": 11, "zoom": 13, "flash": 7, "cut": 3, "glitch": 10, "slide": 12, "dissolve": 16}
+END_HOLD = 1.0  # durationSec 里的收尾留白（timeline.ts: offset + bodySec + 1.0）
 
 
 def snap(t, beats, tol=0.35):
     if not beats:
         return t
-    best, bd = t, tol
+    best, bd = t, 1e9
     for b in beats:
         d = abs(b - t)
         if d < bd:
             bd, best = d, b
-    return best
-
-
-def overlap_for(k):
-    return OVERLAP.get(k, 16)
+    return best if bd <= tol else t
 
 
 def build(props):
-    """计算每镜全局秒区间（与 DataVideo.tsx buildTimeline 对齐）。
+    """计算每镜全局秒区间（与 timeline.ts buildDataVideoTimeline 逐帧对齐）。
 
     返回 (shots, offset_sec, end_sec)：
-    shots = [{"start","end","mid","kind"}]（含片头 offset 的全局秒）；
-    end_sec ≈ 最后一镜结束 + 尾部停留（video_end 参考值）。
+    shots = [{"start","end","mid","kind"}]（全局秒，含 offset）；
+    end_sec ≈ 成片总时长（offset + 末镜结束 + 1.0 收尾）。
     """
     shots = props["shots"]
     beats = (props.get("bgm") or {}).get("beats") or []
 
-    # buildLayout
-    layout, cursor = [], 0.0
+    intro_frames = 0 if props.get("titleCard") is False else INTRO_FRAMES
+    # 与 timeline.ts 一致：无片头卡时 offset=0（画面与整轨配音都从 0 展开）
+    offset = (
+        0.0
+        if intro_frames == 0
+        else snap(max(2.0, max(0.0, (intro_frames - 15) / FPS)), beats, 0.45)
+    )
+
+    # 镜内布局（TRACK_LEAD 起步；句间 pauseAfter + TRACK_PAUSE_BONUS，末句不加）
+    durs, unsnapped, scene_lines = [], [], []
+    cursor = 0.0
     for s in shots:
-        t = LEAD
-        spans = []
-        for i, l in enumerate(s["lines"]):
-            st = t
+        lines, t = [], TRACK_LEAD
+        for i, l in enumerate(s.get("lines") or []):
             dur = max(0.3, l.get("durationSec") or 1.5)
-            pause = 0 if i == len(s["lines"]) - 1 else l.get("pauseAfter", GAP)
+            is_last = i == len(s["lines"]) - 1
+            pause = 0 if is_last else (l.get("pauseAfter") if l.get("pauseAfter") is not None else TRACK_GAP) + TRACK_PAUSE_BONUS
+            lines.append({"start": t, "dur": dur})
             t += dur + pause
-            spans.append((st, st + dur))
-        durs = t + (s.get("tail") or DEFAULT_TAIL)
-        layout.append({"start": cursor, "dur": durs, "spans": spans})
-        cursor += durs
+        d = t + (s.get("tail") or TRACK_TAIL)
+        scene_lines.append(lines)
+        durs.append(d)
+        unsnapped.append(cursor)
+        cursor += d
 
-    intro_frames = INTRO_SEC * FPS if props.get("titleCard") is not False else 0
-    base_off = max(0.0, intro_frames - INTRO_FADE) / FPS
-    offset = round(max(2.0, snap(base_off, beats, 0.45)) * FPS)
-
-    starts = [0.0] + [snap(l["start"], beats) for l in layout[1:]]
-    for i in range(1, len(starts)):
-        starts[i] = max(starts[i], starts[i - 1] + 0.6)
-
-    # enters：显式指定优先，否则按下一镜台词语气（与 TS pickTransition 一致）
-    enters = ["dissolve"]
-    for i in range(1, len(shots)):
-        d = shots[i].get("enterTransition")
-        if d in VALID:
-            enters.append(d)
-            continue
-        text = "".join(l["text"] for l in shots[i]["lines"])
-        if "！" in text or "!" in text:
-            t = "whip"
-        elif "？" in text or "?" in text:
-            t = "zoom"
-        elif i % 7 == 3:
-            t = "flash"
-        elif i % 4 == 2:
-            t = "cut"
-        else:
-            t = "dissolve"
-        if t == enters[i - 1] and t != "dissolve":
-            t = "dissolve"
-        enters.append(t)
-
-    n = len(layout)
-    durs = []
-    for i, l in enumerate(layout):
-        content_end = l["spans"][-1][1] if l["spans"] else 0
-        if i == n - 1:
-            durs.append(l["dur"])
-        else:
-            durs.append(max(content_end + 0.12, starts[i + 1] - starts[i] + overlap_for(enters[i + 1]) / FPS))
+    # 切镜起点：保底（不侵入上一镜）→ 吸附 → 保底后下一拍（与 timeline.ts 完全一致）
+    starts = [0.0]
+    for i in range(1, len(durs)):
+        enter = (shots[i].get("enterTransition") or "dissolve")
+        ov = (OVERLAP.get(enter) or 16) / FPS
+        guard = starts[i - 1] + durs[i - 1] - ov + 0.3
+        raw = max(unsnapped[i], guard, starts[i - 1] + 0.6)
+        snapped = snap(raw, beats)
+        if snapped < guard:
+            later = next((b for b in beats if b >= guard), None)
+            snapped = later if later is not None else raw
+        starts.append(snapped)
 
     out = []
-    total = None
-    for i in range(n):
-        frm = offset + round(starts[i] * FPS)
-        dur = round(durs[i] * FPS)
-        kind = (shots[i].get("scene") or {}).get("kind")
+    for i, s in enumerate(shots):
+        start = offset + starts[i]
+        dur = durs[i]
+        next_start = offset + starts[i + 1] if i + 1 < len(starts) else None
+        # 本镜画面至少活到下一镜完成入场（引擎会延长 Sequence，取交集防越界）
+        end = min(start + dur, next_start) if next_start is not None else start + dur
+        kind = (s.get("scene") or {}).get("kind")
         out.append({
-            "start": frm / FPS,
-            "end": (frm + dur) / FPS,
-            "mid": (frm + dur / 2) / FPS,
+            "start": round(start, 4),
+            "end": round(end, 4),
+            "mid": round((start + end) / 2, 4),
             "kind": kind,
         })
-        total = frm + dur
-    return out, offset / FPS, (total + END_HOLD) / FPS
+
+    body_end = offset + starts[-1] + durs[-1]
+    return out, offset, round(body_end + END_HOLD, 4)
 
 
 def main(path):

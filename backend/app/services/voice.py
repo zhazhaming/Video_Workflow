@@ -522,8 +522,22 @@ def _track_snap(t: float, beats: list[float], tol: float = 0.35) -> float:
 def _track_decode(path: Path) -> np.ndarray:
     """解码任意音频为 44.1k mono float64（-1..1）。
 
-    捆绑版 ffmpeg 不带 s16le 裸流 muxer，落到临时 wav 再读。
+    逐句 wav 由 trim_and_normalize 统一输出 44.1k/mono/s16，可直接用 wave 读，
+    省掉每句一个 ffmpeg 进程（20~40 句 = 20~40 次进程创建）；其他格式仍走 ffmpeg。
     """
+    try:
+        with wave.open(str(path), "rb") as w:
+            if (
+                w.getframerate() == _TRACK_SR
+                and w.getnchannels() == 1
+                and w.getsampwidth() == 2
+                and w.getcomptype() == "NONE"
+            ):
+                raw = w.readframes(w.getnframes())
+                return np.frombuffer(raw, dtype=np.int16).astype(np.float64) / 32768.0
+    except (wave.Error, EOFError):
+        pass
+
     tmp = path.with_suffix(".dec.wav")
     proc = subprocess.run(
         [str(FFMPEG_BIN), "-y", "-v", "error", "-i", str(path), "-ac", "1", "-ar",

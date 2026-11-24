@@ -107,19 +107,21 @@ def test_validate_scenes_mixed(gen_env, monkeypatch):
     monkeypatch.setattr(gen_scenes, "_tsc_check", lambda: (True, ""))
     calls = []
 
-    def fake_still(pid, slug, look):
-        calls.append(slug)
-        return (slug != "gen:p1:02", "" if slug != "gen:p1:02" else "still 帧渲染失败")
+    def fake_stills(pid, slugs, look):
+        calls.append(list(slugs))
+        passed = [s for s in slugs if s != "gen:p1:02"]
+        errors = {"gen:p1:02": "still 帧渲染失败"} if len(passed) != len(slugs) else {}
+        return passed, errors
 
-    monkeypatch.setattr(gen_scenes, "_still_check", fake_still)
+    monkeypatch.setattr(gen_scenes, "_still_checks", fake_stills)
     ok, errors = gen_scenes.validate_scenes("p1", ["gen:p1:01", "gen:p1:02"], LOOK)
-    assert ok == ["gen:p1:01"] and "gen:p1:02" in errors and len(calls) == 2
+    assert ok == ["gen:p1:01"] and "gen:p1:02" in errors and len(calls) == 1
 
 
 def test_validate_scenes_tsc_fail_blocks_all(gen_env, monkeypatch):
     monkeypatch.setattr(gen_scenes, "_tsc_check", lambda: (False, "error TS2304"))
     stills = []
-    monkeypatch.setattr(gen_scenes, "_still_check", lambda *a: stills.append(a) or (True, ""))
+    monkeypatch.setattr(gen_scenes, "_still_checks", lambda *a: stills.append(a) or ([], {}))
     ok, errors = gen_scenes.validate_scenes("p1", ["gen:p1:01"], LOOK)
     assert ok == [] and "TS2304" in errors["gen:p1:01"] and not stills  # tsc 挂则不渲染
 
@@ -193,7 +195,7 @@ def test_generate_for_project_success_first_round(gen_env, monkeypatch):
 
     monkeypatch.setattr(gen_scenes, "_run_agent", fake_agent)
     monkeypatch.setattr(gen_scenes, "_tsc_check", lambda: (True, ""))
-    monkeypatch.setattr(gen_scenes, "_still_check", lambda pid, slug, look: (True, ""))
+    monkeypatch.setattr(gen_scenes, "_still_checks", lambda pid, slugs, look: (list(slugs), {}))
     msgs = []
     out = gen_scenes.generate_for_project("p1", SCRIPT, LOOK, None, lambda **kw: msgs.append(kw))
     assert out["ok"] is True and len(out["scenes"]) == 3 and out["patched"] == 3  # LLM 少报 2 个 → 补齐到 3

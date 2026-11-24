@@ -11,7 +11,8 @@
       "label": "本幕小标题，≤40 字",
       "colors": ["#RRGGBB", "#RRGGBB"],
       "lines": [
-        { "text": "台词正文，1~300 字；实际遵守 ≤20 字/句" }
+        { "text": "台词正文，1~300 字；实际遵守 ≤20 字/句",
+          "evidence": "n1（可选）research.json 节点 id：这句的事实/数字来自哪条证据" }
       ]
     }
   ]
@@ -29,6 +30,7 @@
 | `shots[].colors` | | 两个 hex | 该幕背景渐变两色，贴情绪 |
 | `shots[].lines` | ✔ | 1~8 句/幕 | 台词数组；`lines` 里的元素写纯字符串也会被自动包装成 `{"text": ...}`，但规范写法是对象 |
 | `lines[].text` | ✔ | 1~300 字 | 一句台词（≤20 字） |
+| `lines[].evidence` | | ≤64 字符 | research.json 节点 id（2026-11-22 起，事实句必标）。`facts_audit.py --strict` 按它做句子级溯源：数字对不上被引用节点 = `evidence_mismatch`，比没标更严重——标之前确认数字真的来自那个节点；纯观点/过渡句不用标 |
 
 ## 最小示例（3 幕，knowledge 配方变体）
 

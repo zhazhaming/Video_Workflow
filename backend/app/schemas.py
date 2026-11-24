@@ -16,6 +16,10 @@ def _line_from_str(v):
 
 class Line(BaseModel):
     text: str = Field(min_length=1, max_length=300)
+    evidence: Optional[str] = Field(
+        default=None, max_length=64,
+        description="research.json 节点 id：这句的事实/数字来自哪条证据（句子级溯源，facts_audit 校验）",
+    )
 
 
 LineLike = Annotated[Line, BeforeValidator(_line_from_str)]
@@ -356,10 +360,48 @@ class MarketData(_CamelModel):
     stages: Optional[list[StageBand]] = None  # life K 线人生阶段色带
 
 
+class VisualSpec(_CamelModel):
+    """画面事件卡（A 路线）：与 check_visual_density 的 visual.kind 对齐。"""
+
+    kind: str  # stat|compare|chart|keyword|quote|cutaway
+    title: Optional[str] = None
+    label: Optional[str] = None
+    value: Optional[float] = None
+    unit: Optional[str] = None
+    stat_from: Optional[float] = Field(default=None, alias="from")
+    to: Optional[float] = None
+    items: Optional[list[str]] = None  # "标签|数值" 或纯标签
+    at: Optional[float] = Field(default=None, ge=0, le=1)
+    dur: Optional[float] = Field(default=None, ge=0.5, le=30)
+    side: Optional[str] = None
+    # ---- 真实素材（批次二 M7/M8）：quote=引用卡，cutaway=照片/截图卡 ----
+    image: Optional[str] = None  # 相对 public/ 的素材路径（来自 asset.json 的 file）
+    source: Optional[str] = None  # 屏上出处角标文本（page_url 归一化，如「来源：官网定价页」）
+    author: Optional[str] = None  # 引语说话人（quote）
+
+
+class HeaderSpec(_CamelModel):
+    """系列 HUD：栏目 + 集数 + 话题标签。"""
+
+    series: Optional[str] = None
+    episode: Optional[str] = None
+    tag: Optional[str] = None
+
+
+class ChapterSpec(_CamelModel):
+    """章节：HUD 章节进度与 surface 轮换的时间轴。"""
+
+    name: str
+    start: float = 0.0
+    end: float = 0.0
+    surface: Optional[str] = None  # light|dark
+
+
 class RenderShot(_CamelModel):
     year: str = ""
     label: str = ""
     image: Optional[str] = None  # 相对 public/ 的路径
+    source: Optional[str] = None  # 全幅图片镜的出处角标文本（批次二 M8；缺省不渲染）
     audio: Optional[str] = None  # 本镜整段配音（自带配音-分幕模式），相对 public/
     colors: tuple[str, str] = ("#1a1a2e", "#16213e")
     lines: list[TimedLine]
@@ -373,6 +415,8 @@ class RenderShot(_CamelModel):
     grade: Optional[GradeSpec] = None
     grain_opacity: Optional[float] = None  # 全片颗粒由 props 顶层控制；此字段保留逐镜扩展位
     overlay: Optional[OverlaySpec] = None  # 本镜动效浮层
+    visual: Optional[VisualSpec] = None  # 画面事件卡（A 路线）
+    surface: Optional[str] = None  # 章节底色 light|dark（缺省跟 look）
     sfx_moment: Optional[str] = None  # impact|riser|whoosh 高潮点音效
     atmosphere: Optional[AtmosphereSpec] = None  # 本镜氛围层（覆盖 look.atmosphere）
     scene: Optional[SceneSpec] = None  # 代码绘制动画场景（优先于 image）
@@ -396,6 +440,10 @@ class BgmSpec(_CamelModel):
 class RenderProps(_CamelModel):
     title: str
     shots: list[RenderShot]
+    route: Optional[str] = None  # a=合成口播 / b=真人口播
+    composition: Optional[str] = None  # 合成 id 戳（DataVideo/TalkVideo/...）
+    header: Optional[HeaderSpec] = None  # 系列 HUD（缺省不渲染）
+    chapters: Optional[list[ChapterSpec]] = None  # 章节时间轴（HUD 用）
     bgm: Optional[BgmSpec] = None
     title_card: bool = True  # 开场标题序列
     grain_opacity: Optional[float] = None  # 全片胶片颗粒强度（AI 导演可控）

@@ -419,17 +419,21 @@ def _facts_module():
 
 
 def verify_facts(pid: str) -> tuple[bool, str, list[dict]]:
-    """事实审计硬闸门：按当前 script.json+research.json **重算**（不信任落盘快照）。
+    """事实审计硬闸门：按当前 script.json + research(v2/v1) **重算**（不信任落盘快照）。
 
-    返回 (ok, 失败原因, unverifiable 明细)。失败原因与明细用于生成返修任务书。
+    research 优先取 research.v2.json（skill 新路径产出，带 evidence 句级溯源），
+    缺失回落 research.json（旧项目）。返回 (ok, 失败原因, 问题明细)。
+    失败原因与明细用于生成返修任务书。
     """
     pdir = PROJECTS_DIR / pid
     script = pdir / "script.json"
-    research = pdir / "research.json"
+    research = pdir / "research.v2.json"
+    if not research.exists():
+        research = pdir / "research.json"
     if not script.exists():
         return False, "script.json 缺失（无法做事实审计）", []
     if not research.exists():
-        return False, "research.json 缺失（事实底座缺失，违反任务书 A 条：查不到出处的数字不上屏）", []
+        return False, "research.json / research.v2.json 均缺失（事实底座缺失，违反任务书 A 条：查不到出处的数字不上屏）", []
     try:
         result = _facts_module().audit(script, research)
     except Exception as e:  # noqa: BLE001 — 审计执行异常按不过关处理
@@ -440,11 +444,18 @@ def verify_facts(pid: str) -> tuple[bool, str, list[dict]]:
             json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     except OSError:
         pass  # 落库失败不拦闸门：重算结果已在内存
-    bad = int(result.get("summary", {}).get("unverifiable") or 0)
+    summary = result.get("summary", {})
+    mism = int(summary.get("evidence_mismatch") or 0)
+    bad = int(summary.get("unverifiable") or 0) + mism
     if bad:
-        items = [it for it in result.get("items", []) if it.get("status") == "unverifiable"]
+        # evidence_mismatch（引错证据节点）与 unverifiable 同级拦截
+        items = [it for it in result.get("items", [])
+                 if it.get("status") in ("unverifiable", "evidence_mismatch")]
         head = "；".join(f"「{it.get('value')}」@{it.get('line_id')}" for it in items[:8])
-        return False, f"{bad} 个数字查无来源（{head}）", items
+        reason = f"{bad} 个数字查无来源（{head}）"
+        if mism:
+            reason += f"，其中 {mism} 处 evidence 引错节点"
+        return False, reason, items
     return True, "", []
 
 
