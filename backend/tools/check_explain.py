@@ -44,30 +44,24 @@ import re
 import sys
 from pathlib import Path
 
-# ---------- 词表 ----------
+_BACKEND = Path(__file__).resolve().parents[1]
+if str(_BACKEND) not in sys.path:
+    sys.path.insert(0, str(_BACKEND))
 
-CAUSAL_WORDS = [
-    "因为", "所以", "于是", "因此", "结果", "导致", "才", "只能", "这就", "那就",
-    "不然", "否则", "也就是说", "意思是", "换句话说", "相当于", "等于", "这意味着",
-    "越", "一旦", "代价是",
-]
-EXPLAIN_WORDS = [
-    "相当于", "等于", "就是", "意思是", "也就是", "换算", "万分之一", "倍", "约",
-    "好比", "像", "打个比方", "也就是说", "换句话说",
-]
-CONTRAST_WORDS = ["但", "却", "偏偏", "其实", "反而", "然而", "问题是", "不是"]
+from app.lexicon import section  # noqa: E402
+
+# ---------- 词表（统一来自 video-script skill 的 lexicon.json） ----------
+
+_SHARED = section("shared")
+_EXPLAIN = section("explain")
+CAUSAL_WORDS = _EXPLAIN["causal_words"]
+EXPLAIN_WORDS = _EXPLAIN["explain_words"]
+CONTRAST_WORDS = _SHARED["contrast_words"]
 # 代价词：前 5 秒必须给「看完的回报」，反差之外也接受代价/损失
-COST_WORDS = [
-    "代价", "损失", "贵", "成本", "良率", "亏", "风险", "关厂", "退出", "裁员",
-    "报废", "赔", "砍", "丢", "少赚",
-]
+COST_WORDS = _SHARED["cost_words"]
 # 锚定词（2026-11-22 起）：数字的参照物/换算/对比——「数字不裸奔」的判定词库。
 # 刻意不放「第一/才」这类高频字：它们出现在「第一反应/才能」里会造成误豁免。
-ANCHOR_WORDS = [
-    "平均", "每天", "每年", "每月", "每周", "每小时", "每分钟", "每秒", "每人", "每",
-    "一天", "一年", "一个月", "一小时", "一分钟",
-    "人均", "将近", "接近", "超过", "不到", "只剩", "只有", "排名",
-]
+ANCHOR_WORDS = _EXPLAIN["anchor_words"]
 YEAR_RE = re.compile(r"(?:19|20)\d{2}\s*年|\d{1,2}\s*月\d{1,2}\s*[日号]?")
 # 型号数字（T3 / A18 / H100 / 5G）：字母胶着的数字不是事实断言；k/K/w/W 计数后缀除外
 _MODEL_RE = re.compile(r"[A-Za-z]\d+(?:\.\d+)?")
@@ -78,7 +72,19 @@ def _strip_model_nums(text: str) -> str:
     def _tail(m: re.Match) -> str:
         return m.group(0) if any(ch in "kKwW" for ch in m.group(2)) else ""
     return _TRAILING_UNIT_RE.sub(_tail, _MODEL_RE.sub("", text))
-TARGET_MIN, TARGET_MAX = 45.0, 90.0
+
+
+TARGET_MIN = float(_EXPLAIN["target_min"])
+TARGET_MAX = float(_EXPLAIN["target_max"])
+STEPS_PER = float(_EXPLAIN["steps_per"])
+STEPS_MIN = int(_EXPLAIN["steps_min"])
+STEPS_MAX = int(_EXPLAIN["steps_max"])
+CAUSAL_RATE_MIN = float(_EXPLAIN["causal_rate_min"])
+DENSITY_MIN = float(_EXPLAIN["density_min"])
+DENSITY_MAX = float(_EXPLAIN["density_max"])
+MECHANISM_FIRST_MAX = float(_EXPLAIN["mechanism_first_max_sec"])
+EST_CHARS_PER_SEC = float(_EXPLAIN["estimate_chars_per_sec"])
+EST_PAUSE = float(_EXPLAIN["estimate_pause"])
 PUNCT_RE = re.compile(r"[，。！？；：、,.!?:;…—\s]")
 DIGIT_RE = re.compile(r"\d")
 
@@ -130,7 +136,11 @@ def load_mechanism(path: Path) -> dict:
 
 # ---------- 时间估算（与 TTS 平均语速对齐） ----------
 
-def estimate_times(lines: list[dict], chars_per_sec: float = 5.5, pause: float = 0.4) -> list[dict]:
+def estimate_times(
+    lines: list[dict],
+    chars_per_sec: float = EST_CHARS_PER_SEC,
+    pause: float = EST_PAUSE,
+) -> list[dict]:
     """按「字数/语速 + 每句停顿」粗估每句起止时间（秒）。"""
     t = 0.0
     out: list[dict] = []
@@ -184,8 +194,8 @@ def check(lines: list[dict], mech: dict, target: float, strict: bool) -> dict:
     timed = estimate_times(lines)
 
     # 1) 台阶与幕数
-    steps_n = int(round(target / 15.0))
-    steps_n = max(3, min(5, steps_n))
+    steps_n = int(round(target / STEPS_PER))
+    steps_n = max(STEPS_MIN, min(STEPS_MAX, steps_n))
     shot_n = len({it["shot"] for it in lines})
     lo, hi = steps_n + 1, steps_n * 2 + 1
     if not (lo <= shot_n <= hi):
@@ -198,10 +208,10 @@ def check(lines: list[dict], mech: dict, target: float, strict: bool) -> dict:
     # 2) 因果推进率
     causal_idx = [i for i, it in enumerate(timed) if _has_any(it["text"], CAUSAL_WORDS)]
     rate = len(causal_idx) / n if n else 0.0
-    if rate < 0.30:
+    if rate < CAUSAL_RATE_MIN:
         issues.append({
             "code": "causal_rate",
-            "msg": f"因果推进率 {len(causal_idx)}/{n} = {rate:.0%}（硬线 30%）",
+            "msg": f"因果推进率 {len(causal_idx)}/{n} = {rate:.0%}（硬线 {CAUSAL_RATE_MIN:.0%}）",
             "hint": "每 3 句至少 1 句解释「为什么/所以/结果」，别只报事实",
         })
 
@@ -303,13 +313,13 @@ def check(lines: list[dict], mech: dict, target: float, strict: bool) -> dict:
     # 7) 字数密度
     chars = sum(len(_core(it["text"])) for it in lines)
     density = chars / target if target else 0
-    if density < 3.0:
+    if density < DENSITY_MIN:
         warnings.append({
             "code": "density_low",
             "msg": f"{chars} 字 / {target:.0f}s = {density:.1f} 字每秒（偏少）",
             "hint": "解释空间没用满：补因果步骤，不是加事实点",
         })
-    elif density > 7.5:
+    elif density > DENSITY_MAX:
         warnings.append({
             "code": "density_high",
             "msg": f"{chars} 字 / {target:.0f}s = {density:.1f} 字每秒（偏挤）",
@@ -322,10 +332,10 @@ def check(lines: list[dict], mech: dict, target: float, strict: bool) -> dict:
         (it for it in timed if _has_any(it["text"], step_kws)),
         None,
     )
-    if first_hit and first_hit["start"] > 12:
+    if first_hit and first_hit["start"] > MECHANISM_FIRST_MAX:
         warnings.append({
             "line_id": first_hit["id"], "code": "mechanism_late",
-            "msg": f"机制关键词到 {first_hit['start']:.0f}s 才出现（应 ≤12s）",
+            "msg": f"机制关键词到 {first_hit['start']:.0f}s 才出现（应 ≤{MECHANISM_FIRST_MAX:.0f}s）",
             "hint": "前 10 秒必须交付第一个完整价值：先给机制问题，再展开",
         })
 
@@ -473,6 +483,7 @@ def main() -> int:
     )
     ap.add_argument("--strict", action="store_true", help="警告也拦截")
     ap.add_argument("--offline", action="store_true", help="跳过 LLM 复述测试")
+    ap.add_argument("--advisory", action="store_true", help="只报告不拦截（退出码恒 0，供审稿人参考）")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     ap.add_argument("--out", help="把结果写入指定 json 文件")
     args = ap.parse_args()
@@ -506,6 +517,7 @@ def main() -> int:
     result["script"] = str(script_path)
     result["mechanism"] = str(mech_path)
     result["target_seconds"] = args.target_seconds
+    result["advisory"] = args.advisory
 
     if not args.offline:
         jr = judge(lines, mech)
@@ -555,6 +567,8 @@ def main() -> int:
             print(f"  复述测试：{jr['note']}")
         print("  结果：" + ("通过" if result["pass"] else "不通过"))
 
+    if args.advisory:
+        return 0
     return 0 if result["pass"] else 1
 
 

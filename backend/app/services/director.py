@@ -46,11 +46,8 @@ TRANSITIONS = {"dissolve", "whip", "zoom", "flash", "cut", "glitch", "slide"}
 ATMOS_KINDS = {"none", "stars", "rain", "dust", "embers"}
 SFX_MOMENTS = {"impact", "riser", "whoosh"}
 OVERLAY_KINDS = {"counter", "typewriter", "chat", "stat", "toast", "terminal"}
-# 代码绘制动画场景（与 remotion-engine/src/dv/scenes.tsx 的 SCENE_KINDS 对齐）
-SCENE_KINDS = {
-    "nebula", "accretion", "impact", "moonform", "solar",
-    "ocean", "volcano", "ice", "meteor", "life", "city",
-}
+# 渲染引擎没有内置领域场景：scene.kind 只接受现场编写的 gen:<pid>:<NN>。
+# 旧的 nebula/solar 等模板场景代码已删除，不要再把词表加回来。
 
 # 每批编排的镜头数（每次 LLM 调用负责的镜头数）
 BATCH_SIZE = 6
@@ -300,14 +297,12 @@ def validate_look(raw) -> dict:
 
 
 def validate_scene(raw) -> dict | None:
-    """清洗代码绘制场景：kind 白名单（含 agent 现写的 gen: 场景）+ 可选配色/速度；非法返回 None。"""
+    """清洗现场编写的 gen 场景：只接受 gen:<pid>:<NN> + 可选配色/速度；非法返回 None。"""
     if not isinstance(raw, dict):
         return None
     kind = raw.get("kind")
-    if kind not in SCENE_KINDS:
-        # 六步流程"现场编写"的定制场景：gen:<pid>:<NN>
-        if not (isinstance(kind, str) and re.fullmatch(r"gen:[A-Za-z0-9_:\-]{1,60}", kind)):
-            return None
+    if not (isinstance(kind, str) and re.fullmatch(r"gen:[A-Za-z0-9_:\-]{1,60}", kind)):
+        return None
     out: dict = {"kind": kind}
     pal = raw.get("palette")
     if isinstance(pal, (list, tuple)) and len(pal) >= 2:
@@ -421,20 +416,22 @@ def validate_template_info(raw) -> dict:
 
 
 def sanitize_plan_for_mode(look: dict, shots_plans: list[dict], mode: str) -> int:
-    """mode=from_scratch 时剥离模板专属元素（代码场景 / 星空氛围），原地修改。
+    """剥离模板专属元素，原地修改。
 
+    - 任何模式：剥离 stars 氛围（引擎没有内置场景，星空只会变成廉价 AI 味）。
+    - mode=from_scratch：额外剥离非 gen: 的 scene。
     通用词表（camera/transition/grade/overlay）不是模板专属，全部保留。
     返回剥离次数（日志与测试用）。
     """
-    if mode != "from_scratch":
-        return 0
+    from_scratch = mode == "from_scratch"
     stripped = 0
 
     def _strip(obj: dict) -> int:
+        nonlocal stripped
         n = 0
         scene = obj.get("scene")
-        # gen: 场景是本片现场编写的定制内容，不属于模板词库，from_scratch 也不剥离
-        if isinstance(scene, dict) and not str(scene.get("kind") or "").startswith("gen:"):
+        # gen: 场景是本片现场编写的定制内容，不属于模板词库，任何模式都不剥离
+        if from_scratch and isinstance(scene, dict) and not str(scene.get("kind") or "").startswith("gen:"):
             obj["scene"] = None
             n += 1
         atmo = obj.get("atmosphere")

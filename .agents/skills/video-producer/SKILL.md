@@ -58,7 +58,7 @@ python -X utf8 backend/tools/route_select.py --project <pid>      # 自动判定
 
 依据本账号 28 条样本实测（2026-11-17 数据诊断）：2s 跳出加权 39.6%、5s 完播 32.3%、平均播放 11.9 秒、完播 3.71%；最好一条华为 60.1s：2s 跳出 24.7%、5s 完播 53.2%。问题不在时长，在 0–2 秒、5 秒和讲不清。
 
-- **动作 1（开场）**：0–5 秒 = 数字 → 反差 → 代价。第 1 句给具体数字/事实，第 2 句给反差，第 3 句给代价；**第 2~3 句必须给反差/代价/悬念缺口，禁止前 5 秒只报事实**（`check_explain` 的 `slow_hook` 硬拦）。前 5 秒禁止自我介绍、禁止「本期/今天/大家好/这期聊」、禁止栏目或频道信息；**首帧必须是画面事件（0–2 秒）**：首镜把关系可视化（对比尺/剖面/数据图/实物/分栏前后），禁止「纸感大留白 + 抽象小方块 + 底部一行字」，首镜不得是纯装饰；`plan.json` 写可选字段 `firstFrameEvent`。
+- **动作 1（开场）**：0–5 秒 = 数字 → 反差 → 代价。第 1 句给具体数字/事实，第 2 句给反差，第 3 句给代价；**第 2~3 句必须给反差/代价/悬念缺口，禁止前 5 秒只报事实**（`check_explain --advisory` 的 `slow_hook` 会报出来，审稿人 `review_script.py` 会把关）。前 5 秒禁止自我介绍、禁止「本期/今天/大家好/这期聊」、禁止栏目或频道信息；**首帧必须是画面事件（0–2 秒）**：首镜把关系可视化（对比尺/剖面/数据图/实物/分栏前后），禁止「纸感大留白 + 抽象小方块 + 底部一行字」，首镜不得是纯装饰；`plan.json` 写可选字段 `firstFrameEvent`。
 - **动作 2（结构）**：`target_seconds` 默认 **60**；常规 **45–75 秒**，**硬上限 90 秒**（超过 90 拆集）。台阶数 = `clamp(round(target/15), 3, 5)`，每台阶结论先行 + 证据；**第 10 秒前必须交付第一个完整价值**（实测平均观看仅 11.9 秒）。**时长只能因为机制讲完而停，不许为卡时长砍解释。**
 - **不注入人设**：全片不写固定开场白/结束语，不出现「我是阿扎」式自我介绍；品牌/栏目信息需要时放 0:05 之后，全片最多 1 句。
 - 判定线：2s 跳出 ≤35%、5s 完播 ≥45%、完播 ≥8%。不达标先改开场，不换选题。
@@ -99,6 +99,6 @@ python -X utf8 backend/tools/route_select.py --project <pid>      # 自动判定
 高频规则只在一处写全，其余位置一句话 + 指针：模板相关性 → AGENTS.md（skill 侧权威复述在上文 ★ 节）；
 产物 schema / 停顿表 / 时间轴常量 → `references/pipeline-contracts.md`；平台安全画幅 → `references/platform-presets.md`；
 逐镜词典 → `video-style/references/motion-lexicon.md`；开场公式 → `video-script/references/opening-formulas.md`；
-机制卡与讲清规则 → `video-script/references/mechanism-card.md`（闸门 `backend/tools/check_explain.py`）；
+机制卡与讲清规则 → `video-script/references/mechanism-card.md`（审稿人 `backend/tools/review_script.py`；测量 `check_explain.py --advisory`）；
 配音模式与默认音色 → `video-voiceover/SKILL.md`。改规则先改权威文件再同步指针；
 发现两处正文冲突时以权威文件为准并立即修另一处。

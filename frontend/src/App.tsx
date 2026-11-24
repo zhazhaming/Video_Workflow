@@ -316,7 +316,7 @@ export const App = () => {
       setDetailErr("");
       setSaveMsg("");
       // 恢复项目级设置（落库保存的模型/风格/提示词/时长）
-      applySeconds(st.target_seconds || 180);
+      applySeconds(st.target_seconds || 60);
       if (st.style) setStyle(st.style);
       if (st.prompt) setPrompt(st.prompt);
       // 失效的模型 id（如 vibe 项目遗留的 "agent" 占位）不套用到选择器

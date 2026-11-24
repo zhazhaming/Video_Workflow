@@ -357,9 +357,11 @@ def test_critic_rhythm_compact_plan(monkeypatch):
 # ---------- 代码绘制场景 ----------
 
 def test_validate_scene():
-    assert director.validate_scene({"kind": "impact"}) == {"kind": "impact"}
-    s = director.validate_scene({"kind": "solar", "palette": ["#0b0f1a", "bad"], "accent": "#4DE1FF", "speed": 9})
-    assert s["kind"] == "solar" and s["accent"] == "#4DE1FF" and s["speed"] == 2.0
+    # 内置模板场景已删除：非 gen: 一律拒绝
+    assert director.validate_scene({"kind": "impact"}) is None
+    assert director.validate_scene({"kind": "solar"}) is None
+    s = director.validate_scene({"kind": "gen:demo:01", "palette": ["#0b0f1a", "bad"], "accent": "#4DE1FF", "speed": 9})
+    assert s["kind"] == "gen:demo:01" and s["accent"] == "#4DE1FF" and s["speed"] == 2.0
     assert "palette" not in s  # 任一色非法整组丢弃
     assert director.validate_scene({"kind": "black_hole"}) is None
     assert director.validate_scene("nope") is None
@@ -379,15 +381,15 @@ def test_assemble_props_scene():
     plan = {
         "v": 2,
         "shots": [
-            {"hash": "a", "plan": {"camera": "push", "scene": {"kind": "accretion", "accent": "#ff9a3d", "speed": 1.2}}},
+            {"hash": "a", "plan": {"camera": "push", "scene": {"kind": "gen:demo:01", "accent": "#ff9a3d", "speed": 1.2}}},
             {"hash": "b", "plan": {"camera": "pull"}},
         ],
     }
     props = assemble_props(SCRIPT, durations, [None, None], plan=plan)
     assert props.shots[0].scene is not None
-    assert props.shots[0].scene.kind == "accretion"
+    assert props.shots[0].scene.kind == "gen:demo:01"
     assert props.shots[0].scene.accent == "#ff9a3d"
     assert props.shots[1].scene is None
     js = props.to_props_json()
-    assert '"scene"' in js and '"accretion"' in js
+    assert '"scene"' in js and '"gen:demo:01"' in js
     assert "null" not in js

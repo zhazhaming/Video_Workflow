@@ -48,7 +48,7 @@ def _est(text: str) -> float:
 def _look_block(plan: dict) -> str:
     look = plan.get("look") or {}
     if not look:
-        return "（导演方案缺失：请自行定调整体风格，建议深色底 + 单强调色）"
+        return "（导演方案缺失：请自行定调整体风格，默认浅色纸感 + 单强调色；禁止深色底霓虹）"
     lines = [
         f"- 强调色 accent：`{look.get('accent')}`（重音词/关键数字高亮用）",
         f"- 基调色板 palette：`{json.dumps(look.get('palette'), ensure_ascii=False)}`",

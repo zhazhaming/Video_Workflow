@@ -37,7 +37,8 @@ def test_build_prompt_includes_opening_and_duration_rules():
     text = build_generate_user_prompt(req)
     assert "数字 → 反差 → 代价" in text
     assert "45" in text
-    assert "15 秒" in text
+    assert "台阶数" in text
+    assert "硬上限 90" in text
     # 人设开场/结束语已移除：提示词里不得再出现
     assert "我是阿扎" not in text
     assert "带你领略科普知识" not in text

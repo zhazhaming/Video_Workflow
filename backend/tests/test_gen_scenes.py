@@ -152,7 +152,7 @@ def test_validate_scene_accepts_gen():
     ok = director.validate_scene({"kind": "gen:p1:01", "palette": ["#111", "#222"], "accent": "#abc"})
     assert ok and ok["kind"] == "gen:p1:01"
     assert director.validate_scene({"kind": "gen:bad kind!"}) is None
-    assert director.validate_scene({"kind": "nebula"}) is not None
+    assert director.validate_scene({"kind": "nebula"}) is None  # 内置模板场景已删除
     assert director.validate_scene({"kind": "nope"}) is None
 
 

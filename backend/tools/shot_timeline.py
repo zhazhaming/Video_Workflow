@@ -10,23 +10,23 @@
 """
 import json
 import sys
+from pathlib import Path
 
-FPS = 30
-INTRO_FRAMES = 48
-TRACK_LEAD, TRACK_TAIL, TRACK_GAP, TRACK_PAUSE_BONUS = 0.45, 0.4, 0.22, 0.12
-OVERLAP = {"whip": 11, "zoom": 13, "flash": 7, "cut": 3, "glitch": 10, "slide": 12, "dissolve": 16}
-END_HOLD = 1.0  # durationSec 里的收尾留白（timeline.ts: offset + bodySec + 1.0）
+BACKEND = Path(__file__).resolve().parents[1]
+if str(BACKEND) not in sys.path:
+    sys.path.insert(0, str(BACKEND))
 
-
-def snap(t, beats, tol=0.35):
-    if not beats:
-        return t
-    best, bd = t, 1e9
-    for b in beats:
-        d = abs(b - t)
-        if d < bd:
-            bd, best = d, b
-    return best if bd <= tol else t
+from app.timeline_spec import (  # noqa: E402
+    END_HOLD,
+    FPS,
+    INTRO_FRAMES,
+    OVERLAP,
+    TRACK_GAP,
+    TRACK_LEAD,
+    TRACK_PAUSE_BONUS,
+    TRACK_TAIL,
+    snap,
+)
 
 
 def build(props):

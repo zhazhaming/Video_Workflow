@@ -1,5 +1,9 @@
 # 写稿硬规则
 
+> **词表唯一事实源**：`references/lexicon.json`（禁用词/反义词/代价词/因果词/锚定词与阈值）。
+> 代码（`check_*.py`）只读这份数据；本文只讲“为什么”和“怎么写”，不再抄词表。
+> 改词表只改 lexicon.json，不要在两处维护。
+
 > 来源：`llm.py` SYSTEM_PROMPT / FLOW_COPY_SYSTEM 与 `flow.py` 落盘校验层（`_split_line`/`_copy_to_script`）。
 > 这些规则由后端校验强制过（20 字硬切、6 句上限、24 幕上限、hex 校验），skill 流程靠你自检遵守。
 

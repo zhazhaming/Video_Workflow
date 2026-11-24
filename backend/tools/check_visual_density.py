@@ -39,6 +39,12 @@ import json
 import sys
 from pathlib import Path
 
+_BACKEND = Path(__file__).resolve().parents[1]
+if str(_BACKEND) not in sys.path:
+    sys.path.insert(0, str(_BACKEND))
+
+from app.timeline_spec import pause_after as _pause  # noqa: E402
+
 MAX_SHOT_SEC = 8.0
 WARN_SHOT_SEC = 5.5
 MIN_EVENTS_PER_MIN = 9.0
@@ -68,21 +74,6 @@ LATE_ENTRY_KINDS = {"compare", "keyword", "stat", "chart", "quote"}
 
 def _core(text: str) -> int:
     return len([c for c in text or "" if c not in "，。！？；：、,.!?:;…— \t\n"])
-
-
-def _pause(text: str) -> float:
-    t = (text or "").strip()
-    if not t:
-        return 0.30
-    if t[-1] in "？！?!":
-        return 0.50
-    if t[-1] == "…":
-        return 0.55
-    if t[-1] == "。":
-        return 0.38
-    if t[-1] in "，、；;,":
-        return 0.20
-    return 0.30
 
 
 def load_script(path: Path) -> tuple[list[dict], str]:

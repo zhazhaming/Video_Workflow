@@ -30,6 +30,15 @@ from ..config import (
     VOICE_PUBLIC_SUBDIR,
 )
 from .pipeline import line_id
+from ..timeline_spec import (
+    FPS as _TRACK_FPS,
+    INTRO_FRAMES as _TRACK_INTRO_FRAMES,
+    OVERLAP as _TRACK_OVERLAP,
+    TRACK_GAP as _TRACK_GAP,
+    TRACK_LEAD as _TRACK_LEAD,
+    TRACK_PAUSE_BONUS as _TRACK_PAUSE_BONUS,
+    TRACK_TAIL as _TRACK_TAIL,
+)
 
 SAMPLE_TEXT = "人生就像一场没有剧本的演出，你永远不知道下一秒，会发生什么。"
 SAMPLE_RATE = "+0%"
@@ -499,13 +508,6 @@ def build_line_list(script_shots) -> list[tuple[str, str]]:
 # 因此渲染前按 DataVideo.buildTimeline 的精确时间轴把全部句子混成一条音轨，
 # 经 narrationAudio（根级 Audio）播放；混音失败时回退逐句路径。
 
-_TRACK_FPS = 30
-_TRACK_LEAD = 0.45
-_TRACK_TAIL = 0.4
-_TRACK_GAP = 0.22
-_TRACK_PAUSE_BONUS = 0.12
-_TRACK_INTRO_FRAMES = 48  # 与 timeline.ts INTRO_FRAMES 同步（原 66 已过期）
-_TRACK_OVERLAP = {"whip": 11, "zoom": 13, "flash": 7, "cut": 3, "glitch": 10, "slide": 12, "dissolve": 16}
 _TRACK_SR = 44100
 
 

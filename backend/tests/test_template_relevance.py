@@ -75,12 +75,13 @@ def test_sanitize_from_scratch_strips_template_only_parts():
     assert shots[1]["atmosphere"]["kind"] == "rain"  # 非模板专属氛围保留
 
 
-def test_sanitize_reuse_mode_is_noop():
+def test_sanitize_reuse_mode_strips_stars_but_keeps_gen():
     look = {"atmosphere": {"kind": "stars"}}
-    shots = [{"scene": {"kind": "solar"}}]
-    assert director.sanitize_plan_for_mode(look, shots, "reuse") == 0
-    assert look["atmosphere"] == {"kind": "stars"}
-    assert shots[0]["scene"] == {"kind": "solar"}
+    shots = [{"scene": {"kind": "gen:demo:01"}}]
+    n = director.sanitize_plan_for_mode(look, shots, "reuse")
+    assert n == 1  # 星空任何模式都剥离
+    assert look["atmosphere"] is None
+    assert shots[0]["scene"] == {"kind": "gen:demo:01"}  # 现场编的 gen 场景保留
 
 
 # ---------- create_plan 阶段 0 ----------
@@ -107,7 +108,7 @@ def _fns(judge_raw=None, fail_judge=False, calls=None):
         return {
             "shots": [
                 {"camera": "push", "transition": "dissolve",
-                 "scene": {"kind": "solar", "speed": 1.2}},
+                 "scene": {"kind": "gen:test:01", "speed": 1.2}},
                 {"camera": "pull", "transition": "glitch",
                  "atmosphere": {"kind": "stars", "opacity": 0.4}},
             ]
@@ -130,9 +131,9 @@ def test_create_plan_from_scratch_strips_template(proj_env):
     assert mode_box["mode"] == "from_scratch"
     assert plan["template"]["mode"] == "from_scratch"
     assert plan["_stats"]["template_mode"] == "from_scratch"
-    # 模板专属元素全部剥离，通用词表保留
+    # 模板专属元素全部剥离；gen 场景是本片现场编写的，保留
     assert plan["look"]["atmosphere"] is None
-    assert plan["shots"][0]["plan"]["scene"] is None
+    assert plan["shots"][0]["plan"]["scene"]["kind"] == "gen:test:01"
     assert plan["shots"][0]["plan"]["camera"] == "push"
     assert plan["shots"][1]["plan"]["atmosphere"] is None
     assert plan["shots"][1]["plan"]["camera"] == "pull"
@@ -150,8 +151,8 @@ def test_create_plan_reuse_keeps_scenes_and_persists_info(proj_env):
     )
     assert plan["template"]["mode"] == "reuse"
     assert plan["template"]["reusable"] == ["ocean 场景", "通用运镜词表"]
-    assert plan["shots"][0]["plan"]["scene"]["kind"] == "solar"  # 复用模式不清洗
-    assert plan["look"]["atmosphere"]["kind"] == "stars"
+    assert plan["shots"][0]["plan"]["scene"]["kind"] == "gen:test:01"  # gen 场景任何时候都不清洗
+    assert plan["look"]["atmosphere"] is None  # 星空任何模式都剥离
 
 
 def test_create_plan_judge_failure_is_conservative(proj_env):
@@ -163,7 +164,8 @@ def test_create_plan_judge_failure_is_conservative(proj_env):
     )
     assert plan["template"]["mode"] == "from_scratch"
     assert "判定调用失败" in plan["template"]["reason"]
-    assert plan["shots"][0]["plan"]["scene"] is None  # 宁可清洗，不许误注入
+    assert plan["shots"][0]["plan"]["scene"]["kind"] == "gen:test:01"  # gen 是现场编写，不算模板注入
+    assert plan["look"]["atmosphere"] is None  # 星空统一剥离
 
 
 def test_create_plan_without_judge_keeps_legacy_reuse(proj_env):
@@ -171,7 +173,8 @@ def test_create_plan_without_judge_keeps_legacy_reuse(proj_env):
     plan = director.create_plan("p4", SCRIPT, "", "", [], gen_style, gen_batch, None)
     assert plan["template"]["mode"] == "reuse"
     assert calls["judge"] == 0
-    assert plan["shots"][0]["plan"]["scene"]["kind"] == "solar"  # 旧行为不变
+    assert plan["shots"][0]["plan"]["scene"]["kind"] == "gen:test:01"  # gen 场景保留
+    assert plan["look"]["atmosphere"] is None  # 星空统一剥离
 
 
 def test_judge_cached_with_same_script(proj_env):

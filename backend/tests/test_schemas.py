@@ -44,6 +44,6 @@ def test_script_from_llm_style_payload():
 
 def test_project_settings_defaults():
     st = ProjectSettings()
-    assert st.target_seconds == 180
+    assert st.target_seconds == 60  # P0 统一口径：默认 60 秒（常规 45~75，硬上限 90）
     assert st.model_id is None
     assert st.prompt == ""

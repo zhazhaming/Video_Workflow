@@ -41,12 +41,21 @@ except Exception:  # noqa: BLE001
     from check_explain import CAUSAL_WORDS, CONTRAST_WORDS, load_shots
     from judge_client import JudgeError, chat_json
 
+_BACKEND = Path(__file__).resolve().parents[1]
+if str(_BACKEND) not in sys.path:
+    sys.path.insert(0, str(_BACKEND))
+
+from app.lexicon import section  # noqa: E402
+
+_FLOW = section("flow")
 # 弱衔接启发式：相邻两句之间至少要有这些「接得上」的信号之一
-CONNECT_WORDS = CAUSAL_WORDS + CONTRAST_WORDS + [
-    "然后", "接着", "接下来", "也就是", "换句话说", "比如", "比方", "例如",
-    "这", "那", "它", "他", "她", "此", "该", "谁", "什么",
-]
-RUN_RE = re.compile(r"[\u4e00-\u9fff]{2,}|[a-zA-Z0-9]{2,}")
+CONNECT_WORDS = CAUSAL_WORDS + CONTRAST_WORDS + _FLOW["connect_extra"]
+RUN_RE = re.compile(_FLOW["run_pattern"])
+JUMPS_HIGH_MIN = int(_FLOW["jumps_high_min"])
+JUMPS_TOTAL_MIN = int(_FLOW["jumps_total_min"])
+UNGROUNDED_MIN = int(_FLOW["ungrounded_min"])
+ORDER_MIN = int(_FLOW["order_min"])
+COHERENCE_MAX = int(_FLOW["coherence_max"])
 
 FLOW_PROMPT = """你是严格的口播稿逻辑审稿人。下面是一支竖屏短视频的全部台词（一行一句，行首是句子 id）。
 它是「一屏一句话」的口播稿：句子短是刻意设计，**不要因为句子短就判跳跃**。
@@ -125,7 +134,7 @@ def evaluate(lines: list[dict], judge_result: dict | None) -> dict:
     high = [j for j in jumps if str(j.get("severity") or "").lower() == "high"]
     ungrounded = [u for u in (judge_result.get("ungrounded") or []) if isinstance(u, dict)]
     order = [o for o in (judge_result.get("order_problems") or []) if str(o).strip()]
-    if len(high) >= 1:
+    if len(high) >= JUMPS_HIGH_MIN:
         for j in high:
             issues.append({
                 "line_id": str(j.get("after") or ""),
@@ -133,13 +142,13 @@ def evaluate(lines: list[dict], judge_result: dict | None) -> dict:
                 "msg": f"句间跳跃（high）：{j.get('reason') or '话题突变无过渡'}",
                 "hint": "补一句承接（指代上一句的词 / 因为-所以 / 转折），再进新话题",
             })
-    if len(jumps) >= 2:
+    if len(jumps) >= JUMPS_TOTAL_MIN:
         issues.append({
             "code": "flow_jumps_many",
             "msg": f"句间跳跃共 {len(jumps)} 处（含 mid）——观众跟不上",
             "hint": "把跳跃点改成「先接住上一句，再开新话题」",
         })
-    if len(ungrounded) >= 2:
+    if len(ungrounded) >= UNGROUNDED_MIN:
         for u in ungrounded:
             issues.append({
                 "line_id": str(u.get("line") or ""),
@@ -158,10 +167,10 @@ def evaluate(lines: list[dict], judge_result: dict | None) -> dict:
         score = int(score)
     except (TypeError, ValueError):
         score = 0
-    if 0 < score <= 2:
+    if 0 < score <= COHERENCE_MAX:
         issues.append({
             "code": "coherence_low",
-            "msg": f"审稿人连贯分 {score}/5（≤2 不通过）",
+            "msg": f"审稿人连贯分 {score}/5（≤{COHERENCE_MAX} 不通过）",
             "hint": "整体重排：每句只做三件事之一——给新事实 / 解释上一句 / 给代价",
         })
     return issues

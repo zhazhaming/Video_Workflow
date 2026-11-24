@@ -323,7 +323,7 @@ def _copy_to_script(data: dict, fallback_title: str) -> ScriptDraft:
     for i, s in enumerate(raw_shots[:24]):
         if not isinstance(s, dict):
             continue
-        colors = ("#1a1a2e", "#16213e")
+        colors = ("#F2EDE4", "#E6DCCB")
         raw_colors = s.get("colors")
         if isinstance(raw_colors, (list, tuple)) and len(raw_colors) >= 2:
             c1, c2 = str(raw_colors[0]), str(raw_colors[1])
@@ -750,12 +750,13 @@ def _clean_proposals(raw) -> list[dict]:
         )
         if len(out) >= 3:
             break
-    # 不足 3 个 → 用默认风格补位（保证样图恒为 3 张）
+    # 不足 3 个 → 用默认浅色风格补位（与提示词「至少两个浅色、最多一个 dark」一致）
     i = 0
     while len(out) < 3:
         look = dict(director.DEFAULT_LOOK)
         look["accent"] = _DEFAULT_ACCENTS[i % 3]
-        look["bg"] = "paper" if i == 1 else "dark"
+        look["bg"] = "paper"
+        look["mode"] = "light"
         out.append(
             {
                 "name": f"备选{len(out) + 1}",

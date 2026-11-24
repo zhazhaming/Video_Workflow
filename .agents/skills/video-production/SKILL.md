@@ -10,7 +10,7 @@ description: 短视频制作与渲染出片。用户要渲染、出片、成片�
 ## 前置检查
 
 1. `backend/storage/projects/<pid>/script.json` 存在且合法（schema 见 `video-script` 的 script-schema）。
-2. **科普/讲解类先确认机制卡**：`backend/storage/projects/<pid>/mechanism.json` 必须存在且字段完整（现象/反直觉/3 步因果/为什么难/代价/类比），台词只能引用卡内内容。没写机制卡 → 退回 `video-script` 先写卡再写词，**不许在制作阶段补台词**；拍板前跑 `check_explain.py`（含复述测试）确认讲得清（硬闸门见 `references/acceptance.md`）。
+2. **科普/讲解类先确认机制卡**：`backend/storage/projects/<pid>/mechanism.json` 必须存在且字段完整（现象/反直觉/3 步因果/为什么难/代价/类比），台词只能引用卡内内容。没写机制卡 → 退回 `video-script` 先写卡再写词，**不许在制作阶段补台词**；拍板前跑 `review_script.py`（rubric + 复述测试）确认讲得清；`check_explain.py --advisory` 只做测量（硬闸门见 `references/acceptance.md`）。
 3. 若 `plan.json` 不存在（没走 video-style 阶段）：先做**模板相关性判定**（总入口 ★规则），然后自己完成逐镜编排（camera/transition/grade/overlay...，规范见 `references/engine-contract.md` §枚举），落 `plan.json`；首镜必须满足「首帧画面事件」（0–2 秒），`plan.json` 写 `firstFrameEvent`。
 4. 明确配音模式（四选一，默认走 `backend/.env` 的 `TTS_CLONE_VOICE` 即 clone=Bella，不再逐次确认；用户点名才切）：`clone`（默认，CosyVoice v2 预置 loongbella_v2，不传 `--voice` 自动生效，详见 `video-voiceover`）/ `tts`（edge-tts 备选）/ `custom`（用户提供音频）/ `none`（纯字幕+音乐）。
 5. **先定路线**：`python -X utf8 backend/tools/route_select.py --project <pid>`（写 `route.json`，规则见总入口 `references/routes.md`）。只有 script.json → A（`DataVideo`）；有真人素材 → B（`TalkVideo`）。路线是 props 形状与合成 id 的开关，不许绕过。

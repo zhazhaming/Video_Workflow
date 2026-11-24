@@ -28,7 +28,7 @@ LineLike = Annotated[Line, BeforeValidator(_line_from_str)]
 class Shot(BaseModel):
     year: str = Field(default="", max_length=16)
     label: str = Field(default="", max_length=40)
-    colors: tuple[str, str] = ("#1a1a2e", "#16213e")
+    colors: tuple[str, str] = ("#F2EDE4", "#E6DCCB")
     lines: list[LineLike] = Field(min_length=1, max_length=8)
 
 
@@ -40,7 +40,7 @@ class ScriptDraft(BaseModel):
 class GenRequest(BaseModel):
     topic: str = Field(min_length=2, max_length=800)
     style: str = Field(default="科普口播，结论先行，口语化，开场给数字与反差，结尾一句互动提问", max_length=500)
-    target_seconds: int = Field(default=45, ge=15, le=240)
+    target_seconds: int = Field(default=60, ge=15, le=240)
     model_id: Optional[str] = None  # models.json 里的模型 id；空则用默认
     prompt: Optional[str] = Field(default=None, max_length=4000)  # 脚本生成提示词指引（模板或自定义）
 
@@ -403,7 +403,7 @@ class RenderShot(_CamelModel):
     image: Optional[str] = None  # 相对 public/ 的路径
     source: Optional[str] = None  # 全幅图片镜的出处角标文本（批次二 M8；缺省不渲染）
     audio: Optional[str] = None  # 本镜整段配音（自带配音-分幕模式），相对 public/
-    colors: tuple[str, str] = ("#1a1a2e", "#16213e")
+    colors: tuple[str, str] = ("#F2EDE4", "#E6DCCB")
     lines: list[TimedLine]
     tail: float = 0.6
     duration_sec: Optional[float] = Field(default=None, ge=0.5, le=30)  # 卡点用的镜长下限
@@ -500,7 +500,7 @@ class ProjectSettings(BaseModel):
         max_length=500,
     )
     prompt: str = Field(default="", max_length=4000)
-    target_seconds: int = Field(default=180, ge=15, le=240)
+    target_seconds: int = Field(default=60, ge=15, le=240)
     voice: str = "zh-CN-YunjianNeural"
     tts_rate: str = "+6%"
     bgm: str = "auto"  # public/bgm 下的文件名（不含扩展名）；"auto"=按剧情自动匹配；空串=无 BGM

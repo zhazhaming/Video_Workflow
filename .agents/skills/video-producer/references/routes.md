@@ -151,3 +151,10 @@ python -X utf8 backend/tools/render_video.py --comp auto --props backend/storage
 | 口播画面糊 | 横屏素材用了 `cover` | 改 `--fit blur` / `--style podcast` |
 | 卡片压脸 | 人物构图偏下 | 调 `visual.at` / 换 `side`，或减少卡片 |
 | B 路线字幕被安全区裁 | `safeScale` 缺失 | `plan.json.safeScale: 0.8`（默认） |
+
+## 7. 无人值守例外（与 gen 场景的关系）
+
+夜间 `daily` 批次默认**不写 gen 场景**（`backend/app/services/daily.py` 的任务书第 5 条）：
+无人值守时 agent 超时/改坏共享文件的风险高于收益，画面用图片/渐变/内置版式。
+交互式六步流程与 skill 制作默认**应该写** gen 场景（这是去模板化的主要手段）。
+两者不矛盾：无人值守是可靠性例外，不是“gen 场景不推荐”。

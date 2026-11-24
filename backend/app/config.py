@@ -37,7 +37,7 @@ DAILY_PIPELINE_ENABLED = os.getenv("DAILY_PIPELINE_ENABLED", "1") not in ("0", "
 DAILY_PIPELINE_HOUR = int(os.getenv("DAILY_PIPELINE_HOUR", "3"))
 DAILY_PIPELINE_MINUTE = int(os.getenv("DAILY_PIPELINE_MINUTE", "30"))
 DAILY_PIPELINE_COUNT = int(os.getenv("DAILY_PIPELINE_COUNT", "3"))
-DAILY_PIPELINE_TARGET_SECONDS = int(os.getenv("DAILY_PIPELINE_TARGET_SECONDS", "50"))
+DAILY_PIPELINE_TARGET_SECONDS = int(os.getenv("DAILY_PIPELINE_TARGET_SECONDS", "60"))
 # 热点候选配额：每天最多推几条热点、其中至少几条必须来自「ai干活」栏目。
 # 目的：热点只是原料，不能让泛资讯选题把账号标签冲散（详见 AGENTS.md 开场/栏目规则）。
 DAILY_HOTSPOT_QUOTA = int(os.getenv("DAILY_HOTSPOT_QUOTA", "2"))

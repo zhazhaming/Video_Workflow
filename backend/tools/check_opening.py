@@ -20,41 +20,21 @@ import re
 import sys
 from pathlib import Path
 
-# 前 5 秒禁止出现的元话语（自我介绍 / 栏目宣告 / 空寒暄）
-BANNED_PHRASES = [
-    "我是",
-    "本期",
-    "今天",
-    "大家好",
-    "这期",
-    "哈喽",
-    "欢迎收看",
-    "欢迎来到",
-    "咱们聊",
-    "我们聊",
-]
+_BACKEND = Path(__file__).resolve().parents[1]
+if str(_BACKEND) not in sys.path:
+    sys.path.insert(0, str(_BACKEND))
 
+from app.lexicon import section  # noqa: E402
+
+# 词表是创作数据，不是代码：统一从 video-script skill 的 lexicon.json 读取。
+_OPENING = section("opening")
+_SHARED = section("shared")
+# 前 5 秒禁止出现的元话语（自我介绍 / 栏目宣告 / 空寒暄）
+BANNED_PHRASES = _OPENING["banned_meta"]
 # 反差（把结论拧一下）
-CONTRAST_WORDS = ["但", "却", "偏偏", "结果", "反而", "其实", "原来", "问题是", "然而"]
+CONTRAST_WORDS = _SHARED["contrast_words"]
 # 代价（说明为什么重要）
-COST_WORDS = [
-    "代价",
-    "贵",
-    "损失",
-    "罚",
-    "关厂",
-    "退出",
-    "停产",
-    "裁员",
-    "亏",
-    "成本",
-    "多花",
-    "少赚",
-    "错过",
-    "撑不住",
-    "扛不住",
-    "没有",
-]
+COST_WORDS = _SHARED["cost_words"]
 
 DIGIT_RE = re.compile(r"\d")
 
@@ -121,12 +101,13 @@ def check(lines: list[str], window: int = 3) -> dict:
         )
 
     # 软提示：单句过长（渲染会拆行，但开场越短越好）
-    if head and len(head[0]) > 24:
+    soft_max = int(_OPENING.get("first_line_soft_max") or 24)
+    if head and len(head[0]) > soft_max:
         warnings.append(
             {
                 "code": "first_line_long",
                 "msg": f"首句 {len(head[0])} 字，偏长",
-                "hint": "首句压到 20 字内，先给最硬的那个数字。",
+                "hint": f"首句压到 {soft_max} 字内，先给最硬的那个数字。",
             }
         )
 
@@ -148,6 +129,7 @@ def main() -> int:
     ap.add_argument("--script", required=True, help="script.json 路径")
     ap.add_argument("--lines", type=int, default=3, help="校验前几句（默认 3）")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
+    ap.add_argument("--advisory", action="store_true", help="只报告不拦截（退出码恒 0，供审稿人参考）")
     args = ap.parse_args()
 
     path = Path(args.script)
@@ -162,6 +144,7 @@ def main() -> int:
 
     result = check(lines, window=max(1, args.lines))
     result["script"] = str(path)
+    result["advisory"] = args.advisory
 
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -175,6 +158,8 @@ def main() -> int:
             print(f"  ! {item['msg']}  → {item['hint']}")
         print("  结果：" + ("通过" if result["pass"] else "不通过"))
 
+    if args.advisory:
+        return 0
     return 0 if result["pass"] else 1
 
 

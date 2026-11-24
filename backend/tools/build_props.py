@@ -26,43 +26,18 @@ BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 
 from app.services import routes  # noqa: E402
-
-FPS = 30
-TRACK_LEAD, TRACK_TAIL, TRACK_PAUSE_BONUS = 0.45, 0.4, 0.12
-TRACK_GAP = 0.22
-OVERLAP = {"whip": 11, "zoom": 13, "flash": 7, "cut": 3, "glitch": 10, "slide": 12, "dissolve": 16}
-
-
-def snap(t, beats, tol=0.35):
-    if not beats:
-        return t
-    best, bd = t, 1e9
-    for b in beats:
-        d = abs(b - t)
-        if d < bd:
-            bd, best = d, b
-    return best if bd <= tol else t
-
-
-def pause_after(text: str) -> float:
-    """按句尾标点给真实停顿（不再所有句都 0.4s）。
-
-    voice.py / timeline.ts 会再加 TRACK_PAUSE_BONUS；这里给的是“语义停顿”。
-    """
-    t = (text or "").strip()
-    if not t:
-        return 0.30
-    if t[-1] in "？！?!":
-        return 0.50
-    if t[-1] in "…":
-        return 0.55
-    if t[-1] in "。":
-        return 0.38
-    if t[-1] in "，、；;,":
-        return 0.20
-    if t[-1].isdigit() or t[-1] == "%":
-        return 0.40  # 让数字落地再走
-    return 0.30
+from app.timeline_spec import (  # noqa: E402
+    DEFAULT_OVERLAP,
+    FPS,
+    INTRO_FRAMES,
+    OVERLAP,
+    TRACK_GAP,
+    TRACK_LEAD,
+    TRACK_PAUSE_BONUS,
+    TRACK_TAIL,
+    pause_after,
+    snap,
+)
 
 
 def normalize_visual(raw) -> dict | None:

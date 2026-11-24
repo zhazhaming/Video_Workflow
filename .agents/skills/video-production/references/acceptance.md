@@ -6,12 +6,12 @@
 ## 工具闸门（有工具能验的用工具）
 
 - [ ] **事实审计**：`python -X utf8 tools/facts_audit.py --script storage/projects/<pid>/script.json --research storage/projects/<pid>/research.json --strict` → `unverifiable=0` 才算过（查不到出处的数字删掉或改定性表述，或补来源进 research.json）。无人值守流水线按最终文件**重算**复核，是硬闸门。
-- [ ] **开场闸门（硬闸门）**：`python -X utf8 backend/tools/check_opening.py --script backend/storage/projects/<pid>/script.json` → 退出码 0 才算过；不通过就回改 `shots[0]`，不许带病渲染（规则见 `video-script/references/opening-formulas.md`）。
-- [ ] **AI 味闸门（硬闸门）**：`python -X utf8 backend/tools/check_tone.py --script backend/storage/projects/<pid>/script.json --strict` → 退出码 0 才算过；抓空洞大词/填充词/名词化/零信息自报家门/等长节奏（规则见 `video-script/references/script-rules.md`）。
-- [ ] **讲清闸门（科普/讲解类硬闸门）**：先有 `mechanism.json`（现象/反直觉/3 步因果/为什么难/代价/类比）再写词；`python -X utf8 backend/tools/check_explain.py --script .../script.json --target-seconds <秒>` → 退出码 0 才算过；查因果推进率/数字裸奔/清单体/机制覆盖/台阶幕数/慢开场（`slow_hook`）/结尾问句（`ending_question` 硬错误）+ 复述测试（规则与机制卡见 `video-script/references/mechanism-card.md`）。`--target-seconds` 必须在 45~90s。复述测试调用失败**不降级放行**（2026-11-22 起），并校验步骤顺序。
-- [ ] **调研证据闸门（硬闸门，2026-11-22 起）**：`python -X utf8 backend/tools/check_dossier.py --research .../research.json --mechanism .../mechanism.json` → 退出码 0；research.json 必须 v2（8+ 带出处节点，number/case/quote/anchor 四类齐），机制卡数字全部可溯源。
-- [ ] **逻辑链闸门（科普/讲解类硬闸门，2026-11-22 起）**：`python -X utf8 backend/tools/check_flow.py --script .../script.json --mechanism .../mechanism.json` → 退出码 0；句间跳跃 / 新概念无铺垫 / 顺序混乱都会拦。
-- [ ] **审稿人（批判循环，2026-11-22 起）**：`python -X utf8 backend/tools/critic_script.py --script .../script.json` → 总分 ≥18 且无维度 ≤2；不过就按 directives 改稿重跑（只批判不改稿，改稿是写稿方的活）。
+- [ ] **审稿人（判断层主闸门）**：`python -X utf8 tools/review_script.py --script .../script.json --out .../review.json` → 总分 ≥18/25、无维度 ≤2、无 high finding；科普/讲解类复述测试通过。不过就按 findings 改稿重跑（rubric 见 `video-script/references/review-rubric.md`）。
+- [ ] **开场测量（只报告）**：`check_opening.py ... --advisory` → 报告里的 findings 逐条响应；不通过就回改 `shots[0]`（规则见 `video-script/references/opening-formulas.md`）。
+- [ ] **AI 味测量（只报告）**：`check_tone.py ... --strict --advisory` → findings 逐条响应（规则见 `video-script/references/script-rules.md`）。
+- [ ] **讲清测量（科普/讲解类，只报告）**：`check_explain.py ... --target-seconds <秒> --advisory` → findings 逐条响应；机制卡与复述测试仍是硬要求（复述在 review_script 里）。
+- [ ] **调研证据闸门（硬闸门，2026-11-22 起）**：`check_dossier.py --research ... --mechanism ...` → 退出码 0；research.json 必须 v2（8+ 带出处节点，number/case/quote/anchor 四类齐），机制卡数字全部可溯源。
+- [ ] **逻辑链测量（科普/讲解类，只报告）**：`check_flow.py ... --mechanism ... --advisory` → findings 逐条响应；句间跳跃 / 新概念无铺垫 / 顺序混乱都要改。
 - [ ] **机检**：`python -X utf8 tools/qa_report.py --video storage/renders/<pid>/final.mp4 --props .../props.json`（黑帧/静音/响度/落拍；建议级，结果会进 daily 飞书结果卡）。
 - [ ] **有界视觉自查**：`python -X utf8 tools/acceptance_frames.py --video .../final.mp4 --props .../props.json --out .../acceptance`（≤6 帧 540×960，前 2 张镜内帧带抖音裁切模拟版）→ Read 图片**一次批量判定**（下一节「画面」+ 安全画幅项），结果落 `.../acceptance.json`（建议级不拦截交付）。硬上限：一轮判定+一次复检，不逐帧反复看图。
 

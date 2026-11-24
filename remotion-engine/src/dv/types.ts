@@ -55,7 +55,7 @@ export type VisualSpec = {
   items?: string[] | null; // "标签|数值" 或纯标签
   at?: number | null; // 镜内出现位置 0~1（缺省 0.12）
   dur?: number | null; // 持续秒数（缺省 min(4.2, 镜长*0.55)）
-  side?: string | null;
+  side?: string | null; // TODO(P2): visual.tsx 尚未读取；OverlaySpec.side 已生效
   // ---- 真实素材（批次二 M7/M8）：quote=引用卡，cutaway=照片/截图卡 ----
   image?: string | null; // 相对 public/ 的素材路径（cutaway）
   source?: string | null; // 出处文本（屏上角标，如「来源：阿里 2026 财年业绩公告」）
@@ -76,6 +76,7 @@ export type ToolSpec = {
 
 export type LookSpec = {
   accent?: string | null;
+  // TODO(P2): palette/preset/support 目前引擎未读取（后续做 look 参数化时接上）
   palette?: string[] | null;
   vignette?: number | null; // 0~1.5
   subtitleStyle?: string | null; // bold|pill
@@ -121,7 +122,7 @@ export type RenderShot = {
   enterTransition?: string | null; // dissolve|whip|zoom|flash|cut|glitch|slide
   cameraPerLine?: string[] | null;
   grade?: GradeSpec | null;
-  grainOpacity?: number | null;
+  grainOpacity?: number | null; // TODO(P2): 引擎未读取（当前只有 props.grainOpacity 生效）
   overlay?: OverlaySpec | null;
   visual?: VisualSpec | null; // 画面事件卡（A 路线）
   sfxMoment?: string | null; // impact|riser|whoosh
@@ -129,7 +130,7 @@ export type RenderShot = {
   /** 章节底色：light=纸感深墨，dark=暗场白字；缺省跟全局 look。 */
   surface?: string | null;
   scene?: SceneSpec | null; // 代码绘制场景（优先于 image）
-  layout?: string | null;
+  layout?: string | null; // TODO(P2): 引擎未读取（MotionShow 的 layout 走 LookSpec）
   align?: string | null;
   focal?: number[] | null; // 图片焦点 0~1
   textStyle?: string | null;

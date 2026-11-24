@@ -54,7 +54,7 @@ DEFAULT_SCRIPT = ScriptDraft.model_validate(
             {
                 "year": "2026",
                 "label": "第一幕",
-                "colors": ["#1a1a2e", "#16213e"],
+                "colors": ["#F2EDE4", "#E6DCCB"],
                 "lines": [{"text": "在这里写下第一句台词。"}],
             }
         ],

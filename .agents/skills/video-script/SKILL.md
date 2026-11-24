@@ -30,13 +30,13 @@ description: 竖屏短视频文案/脚本创作。用户要写视频文案、口
 5. **写稿**：先读 `meta.json` 的 `problem / value / opening_device`——这条替谁解决什么、用户带走什么、开场用哪个技巧，三者定死后再动笔。接着写一句观众画像（他不知道什么/在乎什么/听完带走什么），列情绪曲线，逐幕落台词。台词面向"观众只看画面上的字"来写——短、口语、有画面感；讲解/科普类严格执行 `references/script-rules.md` 的用户中心规则（术语当场讲人话、名词带定语、台阶背景锚定、数字做换算）、机制与因果规则与 AI 味禁令。**事实句必须标 `evidence`**（research.json 节点 id，见 `references/script-schema.md`）——facts_audit 按它做句子级核查：标错节点（evidence_mismatch）比没标更难看，标之前确认数字真的来自那个节点。
 6. **自检**：对照下面清单逐条过，不过就改稿。
 7. **落盘**：按 `references/script-schema.md` 写 `backend/storage/projects/<pid>/script.json`，并向用户简报（标题、幕数、预估时长、结构亮点、机制卡三步骤）。语气拿不准时先给 2 个方向让用户挑。
-8. **过机器闸门（硬性，不许跳过，每个退出码都必须为 0；顺序即流程）**：
-   - 审稿人（先跑它，改稿成本最低）：`python -X utf8 backend/tools/critic_script.py --script backend/storage/projects/<pid>/script.json --out .../critique.json`——五维打分（具体度/逻辑/口语/价值/开场），总分 <18 或有维度 ≤2 → 按 `directives` 改稿后重跑；它只批判不改稿，改稿是你的活。
-   - 开场闸门：`python -X utf8 backend/tools/check_opening.py --script backend/storage/projects/<pid>/script.json`——不过就回改首镜，不要改选题（公式见 `references/opening-formulas.md`）。
-   - AI 味闸门：`python -X utf8 backend/tools/check_tone.py --script backend/storage/projects/<pid>/script.json --strict`——抓空洞大词/填充词/名词化/零信息自报家门/等长节奏，按提示改写对应句子（禁令见 `references/script-rules.md` AI 味禁令节）。
-   - 讲清闸门（科普/讲解类必跑）：`python -X utf8 backend/tools/check_explain.py --script backend/storage/projects/<pid>/script.json --target-seconds <秒> --out .../explain_check.json`——查因果推进率/数字裸奔/清单体/机制覆盖/台阶幕数，并做**复述测试**（模型只读台词复述机制、步骤顺序、为什么难、代价）；复述不出就回去补机制步骤，不许加事实点。复述测试调用失败**不再降级放行**（重试一次后仍失败 = 不通过）。
-   - 逻辑链闸门（2026-11-22 起，科普/讲解类必跑）：`python -X utf8 backend/tools/check_flow.py --script backend/storage/projects/<pid>/script.json --mechanism .../mechanism.json --out .../flow_check.json`——查句间跳跃/新概念无铺垫/顺序混乱；被判跳跃就补承接句（指代/因果/转折），不许硬切话题。
-   - 事实闸门：`python -X utf8 backend/tools/facts_audit.py --script backend/storage/projects/<pid>/script.json --research backend/storage/projects/<pid>/research.json --strict`——台词每个数字必须能溯源到 research 节点；句子标了 `evidence` 却对不上该节点 = evidence_mismatch（比没标更严重）。查不到出处的数字不上屏。
+8. **过审稿人与测量闸门（硬性，不许跳过；顺序即流程）**：
+   - **审稿人（主闸门，先跑它，改稿成本最低）**：`python -X utf8 backend/tools/review_script.py --script .../script.json --out .../review.json`——按 `references/review-rubric.md` 五维打分、逐句引用、给修改指令；总分 <18 或有维度 ≤2 或有 high finding → 按 findings 改稿后重跑；科普类同时跑复述测试。它只批判不改稿，改稿是你的活。
+   - 开场测量（只报告）：`check_opening.py ... --advisory`——不过就回改首镜，不要改选题（公式见 `references/opening-formulas.md`）。
+   - AI 味测量（只报告）：`check_tone.py ... --strict --advisory`——抓空洞大词/填充词/名词化/零信息自报家门/等长节奏，按提示改写对应句子（禁令见 `references/script-rules.md` AI 味禁令节）。
+   - 讲清测量（科普/讲解类，只报告）：`check_explain.py ... --target-seconds <秒> --advisory --out .../explain_check.json`——查因果推进率/数字裸奔/清单体/机制覆盖/台阶幕数；复述测试已并入 review_script。`--target-seconds` 必须在 45~90s（越界是输入错误）。
+   - 逻辑链测量（科普/讲解类，只报告）：`check_flow.py ... --mechanism .../mechanism.json --advisory --out .../flow_check.json`——查句间跳跃/新概念无铺垫/顺序混乱；被判跳跃就补承接句（指代/因果/转折），不许硬切话题。
+   - 事实闸门（硬拦截）：`python -X utf8 backend/tools/facts_audit.py --script .../script.json --research .../research.json --strict`——台词每个数字必须能溯源到 research 节点；句子标了 `evidence` 却对不上该节点 = evidence_mismatch（比没标更严重）。查不到出处的数字不上屏。
 
 ## 开场与片长（硬规则，优先级高于结构模板）
 
@@ -59,7 +59,7 @@ description: 竖屏短视频文案/脚本创作。用户要写视频文案、口
 ## 自检清单（全过才交付）
 
 - [ ] 前 5 秒是「数字 → 反差 → 代价」，且第 2~3 句就给了反差/代价/悬念缺口（`slow_hook` 不报错）
-- [ ] 已跑 `check_opening.py` 且退出码为 0（机器校验，不靠自我感觉）
+- [ ] 已跑 `check_opening.py --advisory`（测量报告），findings 已逐条响应；开场最终由 `review_script.py` 的 hook 分把关
 - [ ] 第 10 秒前已给出第一个完整结论（不是铺垫）
 - [ ] 片长 45~75 秒（默认 60，硬上限 90），台阶数 `clamp(round(target/15), 3, 5)`，每台阶结论先行；没有为卡时长砍解释
 - [ ] 工具/收藏类：落到了「一个具体场景 + 代价/省下什么」，不是纯功能清单；清单/步骤放在结尾「看完才拿到」；圈内数字已换算成可感说法
@@ -73,16 +73,16 @@ description: 竖屏短视频文案/脚本创作。用户要写视频文案、口
 - [ ] 术语首次出现当场讲人话（定义或比方 ≤2 句），关键名词带定语，无裸抛缩写
 - [ ] 每个关键数字跟了一句通俗换算（钱/时间/身边物），无数字裸奔
 - [ ] 每个信息台阶开头有一句信息性背景锚定（时间/地点/主体），锚定完立刻给结论
-- [ ] AI 味自检过：无空洞大词、无排比三连、无填充词、句子长短交错，全片默读像给朋友讲事（机器闸门 check_tone.py --strict 退出码 0）
+- [ ] AI 味自检过：无空洞大词、无排比三连、无填充词、句子长短交错，全片默读像给朋友讲事（测量 `check_tone.py --strict --advisory` 的 findings 已响应，最终由 review_script 的 tone 分把关）
 - [ ] 全部事实来自 research.json，数字/年份/人名与资料一致，没有编造；每条事实/数字句标了 `evidence` 节点 id，`facts_audit.py --strict` 退出码 0
-- [ ] 已跑 `critic_script.py`：总分 ≥18 且无维度 ≤2，按 directives 改稿后重跑通过（改稿 → 重跑闸门，不许带病交付）
+- [ ] 已跑 `review_script.py`：总分 ≥18/25、无维度 ≤2、无 high finding，按 findings 改稿后重跑通过（改稿 → 重跑，不许带病交付）
 - [ ] 已跑 `check_flow.py` 退出码 0：无句间跳跃、无新概念裸抛、机制步骤顺序不乱
 - [ ] **科普/讲解类**：`mechanism.json` 已落盘，3 步因果 + 为什么难 + 代价 + 类比齐全，台词只引用卡内内容
 - [ ] **科普/讲解类**：全片只讲 1 个机制，幕数按台阶制（60s → 5~9 幕），不是 4 秒一镜切碎
 - [ ] 因果推进率 ≥30%（每 3 句至少 1 句「因为/所以/于是/结果」）；无连续 3 句并列清单
 - [ ] 含数字的句子后 2 句内有解释或换算；机制关键词在 12 秒内出现
 - [ ] 结尾是判断句（不是问句），可复述、可争论；**问句结尾机器拦截**（`ending_question` 硬错误）
-- [ ] 已跑 `check_explain.py` 且退出码 0（含复述测试：只读台词能讲出机制/为什么难/代价）
+- [ ] 已跑 `review_script.py` 且复述测试通过（只读台词能讲出机制/为什么难/代价）；测量报告（check_* --advisory）的 findings 已逐条响应
 - [ ] colors：每幕两个协调 hex，默认浅色纸感底 + 低饱和强调色，贴合该幕情绪（暖=亮/燃，冷=暗/沉）
 - [ ] 总字数与 target_seconds 匹配（±20%）
 
