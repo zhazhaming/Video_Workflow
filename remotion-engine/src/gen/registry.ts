@@ -106,6 +106,19 @@ import Scene_dsh_setup_2026_11 from "./dsh-setup-2026/Scene11";
 import Scene_dsh_setup_2026_12 from "./dsh-setup-2026/Scene12";
 import Scene_dsh_setup_2026_13 from "./dsh-setup-2026/Scene13";
 import Scene_dsh_setup_2026_14 from "./dsh-setup-2026/Scene14";
+import Scene_dsh_setup_v2_2026_01 from "./dsh-setup-v2-2026/Scene01";
+import Scene_dsh_setup_v2_2026_02 from "./dsh-setup-v2-2026/Scene02";
+import Scene_dsh_setup_v2_2026_03 from "./dsh-setup-v2-2026/Scene03";
+import Scene_dsh_setup_v2_2026_04 from "./dsh-setup-v2-2026/Scene04";
+import Scene_dsh_setup_v2_2026_05 from "./dsh-setup-v2-2026/Scene05";
+import Scene_dsh_setup_v2_2026_06 from "./dsh-setup-v2-2026/Scene06";
+import Scene_dsh_setup_v2_2026_07 from "./dsh-setup-v2-2026/Scene07";
+import Scene_dsh_setup_v2_2026_08 from "./dsh-setup-v2-2026/Scene08";
+import Scene_dsh_setup_v2_2026_09 from "./dsh-setup-v2-2026/Scene09";
+import Scene_dsh_setup_v2_2026_10 from "./dsh-setup-v2-2026/Scene10";
+import Scene_dsh_setup_v2_2026_11 from "./dsh-setup-v2-2026/Scene11";
+import Scene_dsh_setup_v2_2026_12 from "./dsh-setup-v2-2026/Scene12";
+import Scene_dsh_setup_v2_2026_13 from "./dsh-setup-v2-2026/Scene13";
 import Scene_embodied_frontier_2026_01 from "./embodied-frontier-2026/Scene01";
 import Scene_embodied_frontier_2026_02 from "./embodied-frontier-2026/Scene02";
 import Scene_embodied_frontier_2026_03 from "./embodied-frontier-2026/Scene03";
@@ -417,6 +430,19 @@ export const GEN_SCENES: Record<string, GenSceneComponent> = {
   "gen:dsh-setup-2026:12": Scene_dsh_setup_2026_12,
   "gen:dsh-setup-2026:13": Scene_dsh_setup_2026_13,
   "gen:dsh-setup-2026:14": Scene_dsh_setup_2026_14,
+  "gen:dsh-setup-v2-2026:01": Scene_dsh_setup_v2_2026_01,
+  "gen:dsh-setup-v2-2026:02": Scene_dsh_setup_v2_2026_02,
+  "gen:dsh-setup-v2-2026:03": Scene_dsh_setup_v2_2026_03,
+  "gen:dsh-setup-v2-2026:04": Scene_dsh_setup_v2_2026_04,
+  "gen:dsh-setup-v2-2026:05": Scene_dsh_setup_v2_2026_05,
+  "gen:dsh-setup-v2-2026:06": Scene_dsh_setup_v2_2026_06,
+  "gen:dsh-setup-v2-2026:07": Scene_dsh_setup_v2_2026_07,
+  "gen:dsh-setup-v2-2026:08": Scene_dsh_setup_v2_2026_08,
+  "gen:dsh-setup-v2-2026:09": Scene_dsh_setup_v2_2026_09,
+  "gen:dsh-setup-v2-2026:10": Scene_dsh_setup_v2_2026_10,
+  "gen:dsh-setup-v2-2026:11": Scene_dsh_setup_v2_2026_11,
+  "gen:dsh-setup-v2-2026:12": Scene_dsh_setup_v2_2026_12,
+  "gen:dsh-setup-v2-2026:13": Scene_dsh_setup_v2_2026_13,
   "gen:embodied-frontier-2026:01": Scene_embodied_frontier_2026_01,
   "gen:embodied-frontier-2026:02": Scene_embodied_frontier_2026_02,
   "gen:embodied-frontier-2026:03": Scene_embodied_frontier_2026_03,

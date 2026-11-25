@@ -156,7 +156,9 @@ def main() -> int:
     pid = cfg.get("pid") or args.project
     bpm = float(cfg.get("bpm", 110.0))
     fps = int(cfg.get("fps", FPS))
-    intro_frames = int(cfg.get("intro_frames", 48))
+    # title_card=False 时整轨从 0 展开（与 timeline.ts / DataVideo 的 titleCard 语义一致）
+    title_card = cfg.get("title_card", True) is not False
+    intro_frames = int(cfg.get("intro_frames", 48)) if title_card else 0
     end_cap = float(cfg.get("end_cap", 0.87))
     windows = {int(k): tuple(v) for k, v in (cfg.get("windows") or {}).items()}
     sweep_shot = int(cfg.get("sweep_shot", 1))
