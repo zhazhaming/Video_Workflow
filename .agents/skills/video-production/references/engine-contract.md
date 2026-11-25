@@ -27,16 +27,45 @@ DataVideo 布局：`offset = snapToBeat(max(2.0, max(0, (introFrames-15)/30)), b
 ## 3. props.json 字段速查（camelCase；完整 schema 见总入口 pipeline-contracts.md §4）
 
 - 顶层：`title`、`shots[]`、`bgm{src,volume,bpm,beats[]}`、`titleCard`、`grainOpacity`(0~0.12)、
-  `look{}`、`kicker`、`sfx`、`narrationAudio{src,volume}`、`safeScale`(0.6~1，缺省 1；抖音全屏 cover 裁左右 ~13% 时用 0.78~0.84 把内容缩进安全区)。
+  `look{}`、`kicker`、`sfx`、`narrationAudio{src,volume}`、`safeScale`(0.6~1，缺省 1；抖音全屏 cover 裁左右 ~13% 时用 0.78~0.84 把内容缩进安全区)、
+  `motionPulse`(false=关闭引擎每 5 秒推近脉冲；缺省 true)。
 - 镜：`year/label/colors[2]/image/tail(0.6)/durationSec(卡点镜长下限)/camera/camIntensity(0.6~1.6)/
   enterTransition/cameraPerLine/grade{contrast,saturate,brightness,tintOpacity}/overlay/sfxMoment/
   atmosphere{kind,opacity}/scene{kind,palette,accent,speed}`。
+- `visual`（画面事件卡，P2 扩展）：`kind/title/label/items/at/dur` 之外新增
+  `render`（`gen:<pid>:cardNN`）、`layout`（`card|poster|stack`）、
+  `style{placement,x,y,width,minWidth,maxWidth,align,fontScale,radius,padding,bg,ink,sub,border,borderLeft,enter,maxItems}`。
+- `look`（P2）：`palette` 现在作为 paper 底色/外框真实生效；`typography{display,body,mono}` 覆盖片头/字幕/卡片字体；
+  `ink` 同时用于字幕与卡片墨色。
 - 句：`id/text/durationSec/audio/pauseAfter/emphasis[]`。
 - 所有资源路径**相对 `remotion-engine/public/`**：`voice/projects/<pid>/s01_0.wav`、
   `pic/projects/<pid>/01-xxx.jpg`、`bgm/warm_piano.mp3`。
 - 缺省行为：`image` 缺 → 用 colors 渐变占位；`scene` 优先于 `image`；`bgm.beats` 空数组 = 不卡点；
   `sfx` 缺省开（用 `public/sfx/{impact,riser,whoosh}.wav`）；`titleCard` 缺省 true。
 - 曲库现状：`public/bgm/` 有 `warm_piano / tense_pad / uplifting`（gen_bgm.py 可再生）等；选曲语义见词表（warm_piano 暖钢琴/治愈，tense_pad 紧张铺底，uplifting 昂扬）。
+
+## 3.1 P2 视觉扩展（AI 可自主设计的部分）
+
+**数据卡三层**（优先级从高到低）：
+
+1. `visual.render = "gen:<pid>:cardNN"`：自定义卡组件 `src/gen/<pid>/CardNN.tsx`，
+   契约 `GenCardProps`（`spec/p/accent/paper/ink/sub/font/width/height`）。外壳仍由 `style` 控制，
+   组件只画卡内内容；可任意 React/SVG/Canvas。
+2. `visual.layout`：`card`（默认）/ `poster`（无壳大字号，适合结论/单数字）/ `stack`（纵向列表）。
+3. 内置 6 种 `kind`（stat/compare/chart/keyword/quote/cutaway）。
+
+**逐卡 style**：位置 `placement/x/y/width`、对齐 `align`、字号倍率 `fontScale`（0.6~1.8）、
+圆角/内边距/底色/墨色/描边/左边条、进场 `enter(fade-up|fade|slide-left|pop)`、`maxItems`。
+`placement:"free"` 时用绝对 `x/y`，否则 upper/lower 默认位。
+
+**gen 场景新增上下文**（`GenSceneProps`）：`lines[{text,start,dur,index}]` 与
+`layout{width,height,safe,subtitle,card,hud}`。场景可据此跟旁白推进、主动避开字幕带/卡片落点。
+
+**节奏交给 plan**：`props.motionPulse=false` 关闭引擎的每 5 秒推近；镜头内变化完全由
+gen 场景与 `visual` 事件负责。改稿期建议关闭，交付前再决定是否保留引擎兜底。
+
+**默认行为不变**：不写 `render/layout/style/typography/palette/motionPulse` 时，
+渲染结果与旧版逐像素一致（`p2-default` 对照已验证）。
 
 ## 4. 逐镜编排词典
 

@@ -174,11 +174,20 @@ class Scene3DSpec(_CamelModel):
     intensity: Optional[float] = None  # 0~1
 
 
+class TypographySpec(_CamelModel):
+    """P2：look 字体覆盖（display=片头/大标题，body=字幕/正文，mono=数字/代码）。"""
+
+    display: Optional[str] = None
+    body: Optional[str] = None
+    mono: Optional[str] = None
+
+
 class LookSpec(_CamelModel):
     """全局视觉风格（AI 导演"风格圣经"的 props 载体）。"""
 
     accent: Optional[str] = None  # 强调色 hex
     palette: Optional[tuple[str, str]] = None  # 全局色调 [背景, 次色]
+    typography: Optional[TypographySpec] = None  # P2：字体覆盖
     vignette: Optional[float] = None  # 暗角强度倍率 0~1.5
     subtitle_style: Optional[str] = None  # bold|pill
     bg: Optional[str] = None  # dark|paper（paper=浅色纸感，默认）
@@ -360,10 +369,35 @@ class MarketData(_CamelModel):
     stages: Optional[list[StageBand]] = None  # life K 线人生阶段色带
 
 
+class VisualStyleSpec(_CamelModel):
+    """P2：单张视觉卡的位置/尺寸/颜色/字体/进场动画覆盖。"""
+
+    placement: Optional[str] = None  # upper|lower|free
+    x: Optional[float] = None
+    y: Optional[float] = None
+    width: Optional[float] = None
+    min_width: Optional[float] = None
+    max_width: Optional[float] = None
+    align: Optional[str] = None  # left|center|right
+    font_scale: Optional[float] = Field(default=None, ge=0.6, le=1.8)
+    radius: Optional[float] = None
+    padding: Optional[float] = None
+    bg: Optional[str] = None
+    ink: Optional[str] = None
+    sub: Optional[str] = None
+    border: Optional[str] = None
+    border_left: Optional[float] = None
+    enter: Optional[str] = None  # fade-up|fade|slide-left|pop
+    max_items: Optional[int] = Field(default=None, ge=1, le=8)
+
+
 class VisualSpec(_CamelModel):
     """画面事件卡（A 路线）：与 check_visual_density 的 visual.kind 对齐。"""
 
     kind: str  # stat|compare|chart|keyword|quote|cutaway
+    render: Optional[str] = None  # P2：gen:<pid>:cardNN 自定义卡组件
+    layout: Optional[str] = None  # card|poster|stack（P2）
+    style: Optional[VisualStyleSpec] = None  # P2：逐卡视觉覆盖
     title: Optional[str] = None
     label: Optional[str] = None
     value: Optional[float] = None
@@ -452,6 +486,7 @@ class RenderProps(_CamelModel):
     sfx: Optional[bool] = None  # 转场/高潮音效开关（缺省 true）
     narration_audio: Optional[NarrationAudioSpec] = None  # 整段口播旁白（自带配音模式）
     safe_scale: Optional[float] = Field(default=None, ge=0.6, le=1.0)  # 安全画幅缩放（抖音全屏 cover 裁左右 ~13%；1=旧行为）
+    motion_pulse: Optional[bool] = None  # P2：false=关闭引擎每 5 秒推近脉冲，节奏交给 plan
     scene_starts: Optional[list[float]] = None  # 各镜全局起点（秒，已吸附拍上；qa/卡点对齐用，元数据）
     market: Optional[MarketData] = None  # 行情图全局数据（MotionShow market 版式）
 

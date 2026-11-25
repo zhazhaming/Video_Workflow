@@ -43,16 +43,20 @@ def main() -> int:
     if args.show:
         pids = scene_registry.active_pids(GEN_DIR)
         slugs = [s for p in pids for s in scene_registry.slugs_for_pids({p}, GEN_DIR)]
+        cards = [s for p in pids for s in scene_registry.card_slugs_for_pids({p}, GEN_DIR)]
         disk = scene_registry.scenes_on_disk(GEN_DIR)
+        disk_cards = scene_registry.cards_on_disk(GEN_DIR)
         print(json.dumps({
             "registry_pids": sorted(pids),
             "registry_scenes": len(slugs),
+            "registry_cards": len(cards),
             "disk_scenes": sum(len(v) for v in disk.values()),
+            "disk_cards": sum(len(v) for v in disk_cards.values()),
         }, ensure_ascii=False, indent=1))
         return 0
 
     if args.all:
-        pids = set(scene_registry.scenes_on_disk(GEN_DIR))
+        pids = set(scene_registry.scenes_on_disk(GEN_DIR)) | set(scene_registry.cards_on_disk(GEN_DIR))
     elif args.pid:
         pids = {args.pid}
     else:
@@ -64,10 +68,12 @@ def main() -> int:
         pids = scene_registry.pids_from_props(props)
 
     slugs = scene_registry.slugs_for_pids(pids, GEN_DIR)
-    changed = scene_registry.write_registry_ts(GEN_DIR, slugs, force=True)
+    cards = scene_registry.card_slugs_for_pids(pids, GEN_DIR)
+    changed = scene_registry.write_registry_ts(GEN_DIR, slugs, cards, force=True)
     print(json.dumps({
         "pids": sorted(pids),
         "scenes": len(slugs),
+        "cards": len(cards),
         "registry": str(GEN_DIR / "registry.ts"),
         "changed": changed,
     }, ensure_ascii=False, indent=1))

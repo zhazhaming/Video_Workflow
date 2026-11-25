@@ -66,6 +66,8 @@ python -X utf8 backend/tools/review_script.py --script backend/storage/projects/
 - 时间轴常量单一事实源：`backend/app/timeline_spec.py` ↔ `remotion-engine/src/dv/timeline.ts`
   （`backend/tests/test_timeline_spec.py` 做跨语言比对；改一边必须同步另一边）
 - 创作词表单一事实源：`.agents/skills/video-script/references/lexicon.json`（代码只读）
+- 视觉扩展（数据卡版式/位置/自定义卡、字体/纸色、关闭节奏脉冲）：
+  `video-production/references/engine-contract.md §3.1` + `video-style/references/card-design.md`
 - 引擎改动后 `cd remotion-engine && npx tsc --noEmit` 必须通过；渲染前注册表会自动收窄，
   Studio 要全量场景跑 `python backend/tools/gen_registry.py --all`
 - 后端测试：改测试后先清 `__pycache__` 与 `.pytest_cache`（Windows mtime 精度会导致旧字节码假失败）

@@ -31,6 +31,8 @@ dissolve 柔和（**默认，首镜固定**）/ whip 甩镜（情绪突变）/ z
 
 counter 数字冲击（台词含重要数字首选，配 value/label/unit）/ typewriter 打字机（悬念揭示 ≤18字）/ chat 聊天气泡（对话/被质疑，side/name/text）/ stat 状态条（能量/进度，from>to 掉血）/ toast 告警卡（tone: error|info|success）/ terminal 终端（代码/报错 ≤4行）。与台词无关不硬塞。
 
+> 卡片的版式/位置/自定义组件见 `card-design.md`（P2：`visual.layout/style/render`）。
+
 ## sfxMoment（全片 1~3 次，真爆点才给）
 
 impact 重锤（爆点开局）/ riser 上扬（镜尾蓄力接高潮）/ whoosh 呼啸（速度感）。注意：与生成式 BGM 的烘焙 impact 二选一为主，避免同刻双响。

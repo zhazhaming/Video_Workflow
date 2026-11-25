@@ -175,9 +175,12 @@ business（LedgerBars/TimelineRail/MoneyFlow/ArchiveCard）。gen 场景优先 i
 | `sfxMoment`（≤3 次/片） | impact 重锤/爆点、riser 上扬/蓄力、whoosh 呼啸/速度感 |
 | `atmosphere.kind`（5 种） | none(默认)、stars、rain、dust、embers；**from_scratch 禁用 stars** |
 | `visual.kind`（6 种） | stat 数字、compare 对比条、chart 条形图、keyword 关键词、quote 引语、cutaway 图卡；`items` 用 `"标签\|数值"`，`at` 0~1，`dur` 秒 |
+| `visual`（P2 扩展） | `layout: card\|poster\|stack`；`render: gen:<pid>:cardNN`（自定义卡组件）；`style{placement,x,y,width,minWidth,maxWidth,align,fontScale,radius,padding,bg,ink,sub,border,borderLeft,enter,maxItems}`；不写则旧行为不变 |
 | `scene.kind` | `null` 或 `gen:<pid>:<NN>`（from_scratch 禁止其他；有真实图片的镜 scene 让位给 image） |
 | `grainOpacity` | 0~0.12（纪实/回忆 0.08~0.12，干净现代 0.03~0.05；全片顶层统一） |
 | `look.preset` | paper 暖白纸感(默认)、editorial 编辑衬线、cinema 电影暗调、graphic 海报图形、dark 深色 |
+| `look`（P2） | `palette` 作为 paper 底色真实生效；`typography{display,body,mono}` 覆盖片头/字幕/卡片字体；`ink` 同时用于字幕与卡片 |
+| `motionPulse`（P2） | `false`=关闭引擎每 5 秒推近脉冲，镜头内变化交给 gen 场景/visual；缺省 true |
 | `emphasis` | 每句 0~3 个，必须是该句台词的**连续子串**（数字/引语优先），渲染端金色高亮 |
 
 硬规则：ink 与背景对比度 ≥4.5:1；accent 低饱和印刷感（禁荧光青/霓虹紫）；相邻镜不用相同强转场、运镜不全同；第一镜转场固定 dissolve。

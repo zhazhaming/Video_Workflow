@@ -42,6 +42,28 @@ export default SceneNN;
 props 语义：`p` 本镜进度 0~1（唯一时间驱动）；`c1/c2` 调色板两色（大面积铺陈）；`accent` 强调色
 （高亮/发光点缀）；`speed` 0.5~2；`seed` 确定性随机种子（`hashStr(kind) % 9973`）。
 
+**P2 叙事上下文**（可选，不写也不影响旧场景）：
+
+```ts
+lines?: { text: string; start: number; dur: number; index: number }[]  // 逐句台词 + 镜内秒数
+layout?: {
+  width: 1080; height: 1920;
+  safe: { x: 185; y: 300; w: 710; h: 1160 };   // 平台安全区
+  subtitle: { top: 1400; bottom: 1860 };        // 字幕带，主体别进去
+  card: { upper: 372; lower: 1056; height: 420 }; // 数据卡默认落点
+  hud: { top: 170; left: 72 };
+}
+```
+
+用法：需要跟旁白同步时读 `lines[i].start/dur`（秒，相对本镜）换算成 `p`；
+需要给数据卡让位时把主体压到 `layout.card.upper` 以上或 `layout.card.lower` 之间，
+不要把关键信息画进 `layout.subtitle.top` 以下。模板相关性规则不变：场景仍只允许 `gen:<pid>:<NN>`。
+
+**自定义数据卡（P2）**：`src/gen/<pid>/CardNN.tsx`，`export default React.FC<GenCardProps>`，
+`GenCardProps = {spec,p,accent,paper,ink,sub,font,width,height}`；在 plan 里写
+`visual:{kind:"stat", render:"gen:<pid>:cardNN", layout:"poster", style:{...}}`。
+卡组件只画卡内内容，位置/尺寸/进出场由 `style` 控制；tsc 会做类型校验（暂无 still 闸门）。
+
 **禁令**：`Math.random`、`Date.now`、网络/外部图片；随机只准 `rand(seed+k)` 家族；
 只允许改 `src/gen/<pid>/` 下的文件，**不许手改 registry.ts 以外路径的引擎文件**。
 

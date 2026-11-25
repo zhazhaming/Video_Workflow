@@ -205,6 +205,8 @@ def build_agent_prompt(
    禁止大面积空底只摆一两个元素；主体随 p 有明确的形变/位移/生长叙事
 6. 性能：粒子/元素数组在组件体一次性预生成（useMemo 或模块内），每帧只做纯计算；总数 ≤ 220
 7. 不要改动 src/gen/ 之外的任何文件；不要改 registry.ts（后端校验通过后自动重写）
+7b. 若 plan 明确需要自定义数据卡，可另写 src/gen/<pid>/CardNN.tsx（GenCardProps：spec/p/accent/paper/ink/sub/font/width/height）；
+    卡组件只画卡内内容，位置/尺寸/跨场由 plan 的 visual.style 控制；同样禁止外部资源与 Math.random。
 8. 写完即止：禁止运行 tsc/remotion/校验类命令，禁止读回已写出的文件（后端会统一做类型检查与抽帧校验）
 
 【当前选定风格】{json.dumps(look or {}, ensure_ascii=False)[:300]}"""
@@ -322,8 +324,14 @@ def write_registry(pid: str, slugs: list[str]) -> None:
         for p, nums in scene_registry.scenes_on_disk(GEN_DIR).items()
     }
     merged[pid] = sorted(set(slugs))
+    cards = {
+        p: [f"gen:{p}:card{n:02d}" for n in nums]
+        for p, nums in scene_registry.cards_on_disk(GEN_DIR).items()
+    }
     scene_registry.write_registry_ts(
-        GEN_DIR, [s for group in merged.values() for s in group]
+        GEN_DIR,
+        [s for group in merged.values() for s in group],
+        [s for group in cards.values() for s in group],
     )
 
 
@@ -407,7 +415,9 @@ def validate_scenes(pid: str, slugs: list[str], look: dict) -> tuple[list[str], 
     """tsc（本片作用域增量）+ 批量 still；返回 (通过列表, {未通过slug: 错误})。"""
     # 只把本项目场景放进 registry：tsc 与 bundle 都不再为 290 个历史场景付费
     scene_registry.write_registry_ts(
-        GEN_DIR, scene_registry.slugs_for_pids({pid}, GEN_DIR)
+        GEN_DIR,
+        scene_registry.slugs_for_pids({pid}, GEN_DIR),
+        scene_registry.card_slugs_for_pids({pid}, GEN_DIR),
     )
     ok, tsc_out = _tsc_check()
     if not ok:

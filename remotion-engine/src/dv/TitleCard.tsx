@@ -65,7 +65,9 @@ export const DVTitleCard: React.FC<{
   kicker?: string | null;
   accent: string;
   paper?: boolean;
-}> = ({ title, kicker, accent, paper }) => {
+  /** look.typography.display：片头/大标题字体 */
+  font?: string;
+}> = ({ title, kicker, accent, paper, font }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const layout = useMemo(() => layoutTitle(title), [title]);
@@ -129,7 +131,7 @@ export const DVTitleCard: React.FC<{
         {kicker ? (
           <div
             style={{
-              fontFamily: FONT_STACK,
+              fontFamily: font || FONT_STACK,
               color: accent,
               fontSize: 34,
               fontWeight: 700,
@@ -165,7 +167,7 @@ export const DVTitleCard: React.FC<{
                   <span
                     key={ci}
                     style={{
-                      fontFamily: FONT_STACK,
+                      fontFamily: font || FONT_STACK,
                       fontSize: layout.fontSize,
                       fontWeight: 900,
                       color: isNumber ? accent : ink,

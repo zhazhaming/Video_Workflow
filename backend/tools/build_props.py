@@ -317,6 +317,10 @@ def main() -> int:
         "sceneStarts": [round(offset + sm["start"], 3) for sm in scenes_meta],
         "sfx": bool(cfg.get("sfx", True)),
     }
+    # P2：显式关闭引擎每 5 秒推近脉冲；不写则保持旧行为（props 不多字段）
+    pulse = cfg.get("motion_pulse", plan.get("motionPulse"))
+    if pulse is not None:
+        props["motionPulse"] = bool(pulse)
     out = Path(args.out) if args.out else BACKEND / "storage" / "renders" / pid / "props.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(props, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -57,6 +57,8 @@ cd backend && python tools/premix_track.py --pid <pid> --props storage/renders/<
 
 读 `references/gen-scene-contract.md`，在 `remotion-engine/src/gen/<pid>/SceneNN.tsx` 现场编写组件、重写 `src/gen/registry.ts`，过 `npx tsc --noEmit` + still 抽验，≤2 轮修复，失败回退渐变不阻塞。from_scratch 项目的定制画面主要靠这一步。
 
+**P2 视觉扩展**：句子级数据卡可以不用内置 6 种壳——在 plan 里写 `visual.layout`（card/poster/stack）+ `visual.style`（位置/尺寸/字体/颜色/进场），或写 `src/gen/<pid>/CardNN.tsx`（`GenCardProps`）并用 `visual.render` 引用；`look.typography/palette` 可改字体与纸色，`motionPulse:false` 可关掉引擎每 5 秒推近。设计配方见 `video-style/references/card-design.md`。
+
 ### 第 5 步 · 渲染（先预览后整片）
 
 ```bash

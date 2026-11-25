@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""渲染用场景注册表：只注册“本片真正用到的” gen 场景。
+"""渲染用场景/卡片注册表：只注册“本片真正用到的” gen 场景与自定义卡。
 
 背景：`remotion-engine/src/gen/registry.ts` 原先把磁盘上所有项目的场景全部静态 import
 （2026-11 已到 292 条 / 290 个文件 / 4.1 万行）。因此每次 render、每次 still、每次 tsc
@@ -21,11 +21,13 @@ import shutil
 from pathlib import Path
 
 SCENE_RE = re.compile(r"^gen:([^:]+):(\d+)$")
+CARD_RE = re.compile(r"^gen:([^:]+):card(\d+)$")
 _IMPORT_RE = re.compile(r'from "\./([^/"]+)/Scene\d+"')
+_CARD_IMPORT_RE = re.compile(r'from "\./([^/"]+)/Card\d+"')
 
 _HEADER = (
-    "// AI 现场编写场景注册表（由后端自动重写，勿手改）\n"
-    'import type { GenSceneComponent } from "./types";\n'
+    "// AI 现场编写场景/卡片注册表（由后端自动重写，勿手改）\n"
+    'import type { GenCardComponent, GenSceneComponent } from "./types";\n'
 )
 
 
@@ -36,13 +38,24 @@ def parse_slug(slug: str) -> tuple[str, int] | None:
     return m.group(1), int(m.group(2))
 
 
+def parse_card_slug(slug: str) -> tuple[str, int] | None:
+    m = CARD_RE.match(slug or "")
+    if not m:
+        return None
+    return m.group(1), int(m.group(2))
+
+
 def comp_name(pid: str, nn: int) -> str:
     """TS 标识符不允许连字符：pid 里的非字母数字统一转下划线。"""
     return "Scene_" + re.sub(r"[^A-Za-z0-9_]", "_", pid) + f"_{nn:02d}"
 
 
-def registry_ts(slugs: list[str]) -> str:
-    """生成 registry.ts 全文（排序去重，格式与历史版本一致）。"""
+def card_comp_name(pid: str, nn: int) -> str:
+    return "Card_" + re.sub(r"[^A-Za-z0-9_]", "_", pid) + f"_{nn:02d}"
+
+
+def registry_ts(slugs: list[str], card_slugs: list[str] | None = None) -> str:
+    """生成 registry.ts 全文（场景 + 自定义卡；排序去重）。"""
     imports: list[str] = []
     body: list[str] = []
     for slug in sorted({s for s in slugs if parse_slug(s)}):
@@ -50,11 +63,21 @@ def registry_ts(slugs: list[str]) -> str:
         comp = comp_name(pid, nn)
         imports.append(f'import {comp} from "./{pid}/Scene{nn:02d}";')
         body.append(f'  "{slug}": {comp},')
+    card_imports: list[str] = []
+    card_body: list[str] = []
+    for slug in sorted({s for s in (card_slugs or []) if parse_card_slug(s)}):
+        pid, nn = parse_card_slug(slug)  # type: ignore[misc]
+        comp = card_comp_name(pid, nn)
+        card_imports.append(f'import {comp} from "./{pid}/Card{nn:02d}";')
+        card_body.append(f'  "{slug}": {comp},')
     return (
         _HEADER
-        + ("\n".join(imports) + "\n" if imports else "")
+        + ("\n".join(imports + card_imports) + "\n" if imports or card_imports else "")
         + "export const GEN_SCENES: Record<string, GenSceneComponent> = {\n"
         + ("\n".join(body) + "\n" if body else "")
+        + "};\n\n"
+        + "export const GEN_CARDS: Record<string, GenCardComponent> = {\n"
+        + ("\n".join(card_body) + "\n" if card_body else "")
         + "};\n"
     )
 
@@ -75,17 +98,41 @@ def scenes_on_disk(gen_dir: Path) -> dict[str, list[int]]:
     return out
 
 
+def cards_on_disk(gen_dir: Path) -> dict[str, list[int]]:
+    """扫描 gen 目录：{pid: [卡片号, ...]}（CardNN.tsx）。"""
+    out: dict[str, list[int]] = {}
+    if not gen_dir.exists():
+        return out
+    for d in sorted(p for p in gen_dir.iterdir() if p.is_dir()):
+        nums = sorted(
+            int(m.group(1))
+            for f in d.glob("Card*.tsx")
+            if (m := re.fullmatch(r"Card(\d+)\.tsx", f.name))
+        )
+        if nums:
+            out[d.name] = nums
+    return out
+
+
 def slugs_for_pids(pids: set[str] | list[str], gen_dir: Path) -> list[str]:
     """某几个项目的全部场景 slug（按磁盘实际文件，绝不引用不存在的文件）。"""
     disk = scenes_on_disk(gen_dir)
     return [f"gen:{p}:{n:02d}" for p in sorted(set(pids)) if p in disk for n in disk[p]]
 
 
+def card_slugs_for_pids(pids: set[str] | list[str], gen_dir: Path) -> list[str]:
+    """某几个项目的全部自定义卡 slug。"""
+    disk = cards_on_disk(gen_dir)
+    return [f"gen:{p}:card{n:02d}" for p in sorted(set(pids)) if p in disk for n in disk[p]]
+
+
 def pids_from_props(props: dict) -> set[str]:
-    """props 里所有 gen 场景的 pid（scene 缺失/为 null 时为空集）。"""
+    """props 里所有 gen 场景/自定义卡的 pid。"""
     pids: set[str] = set()
     for shot in props.get("shots") or []:
-        scene = shot.get("scene") if isinstance(shot, dict) else None
+        if not isinstance(shot, dict):
+            continue
+        scene = shot.get("scene")
         if isinstance(scene, dict):
             kind = scene.get("kind")
         elif isinstance(scene, str):
@@ -95,6 +142,11 @@ def pids_from_props(props: dict) -> set[str]:
         parsed = parse_slug(str(kind or ""))
         if parsed:
             pids.add(parsed[0])
+        visual = shot.get("visual")
+        render = visual.get("render") if isinstance(visual, dict) else None
+        card = parse_card_slug(str(render or ""))
+        if card:
+            pids.add(card[0])
     return pids
 
 
@@ -116,10 +168,16 @@ def _load_props_files(props_paths: list[Path]) -> tuple[set[str], int]:
     return pids, loaded
 
 
-def write_registry_ts(gen_dir: Path, slugs: list[str], *, force: bool = False) -> bool:
+def write_registry_ts(
+    gen_dir: Path,
+    slugs: list[str],
+    card_slugs: list[str] | None = None,
+    *,
+    force: bool = False,
+) -> bool:
     """重写 registry.ts；内容未变则跳过（保护 webpack 缓存）。返回是否写入。"""
     path = gen_dir / "registry.ts"
-    content = registry_ts(slugs)
+    content = registry_ts(slugs, card_slugs)
     if not force:
         try:
             if path.read_text(encoding="utf-8") == content:
@@ -138,7 +196,7 @@ def active_pids(gen_dir: Path) -> set[str]:
         text = path.read_text(encoding="utf-8")
     except OSError:
         return set()
-    return set(_IMPORT_RE.findall(text))
+    return set(_IMPORT_RE.findall(text)) | set(_CARD_IMPORT_RE.findall(text))
 
 
 def write_active_tsconfig(pids: set[str], remotion_dir: Path) -> Path:
@@ -174,7 +232,8 @@ def ensure_for_props(props_path: Path, gen_dir: Path) -> list[str]:
     except Exception:  # noqa: BLE001 — 读不到 props 时保持现状，渲染器稍后会报明确错误
         return []
     slugs = slugs_for_pids(pids_from_props(props), gen_dir)
-    write_registry_ts(gen_dir, slugs)
+    card_slugs = card_slugs_for_pids(pids_from_props(props), gen_dir)
+    write_registry_ts(gen_dir, slugs, card_slugs)
     return slugs
 
 
@@ -188,7 +247,8 @@ def ensure_for_props_files(props_paths: list[Path], gen_dir: Path) -> list[str]:
     if loaded == 0:
         return []
     slugs = slugs_for_pids(pids, gen_dir)
-    write_registry_ts(gen_dir, slugs)
+    card_slugs = card_slugs_for_pids(pids, gen_dir)
+    write_registry_ts(gen_dir, slugs, card_slugs)
     return slugs
 
 

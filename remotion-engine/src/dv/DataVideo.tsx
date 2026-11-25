@@ -45,7 +45,16 @@ const GenSceneView: React.FC<{
   progress: number;
   accent: string;
   marks: { start: number; dur: number }[];
-}> = ({ kind, shot, progress, accent, marks }) => {
+  lines: { text: string; start: number; dur: number; index: number }[];
+  layout: {
+    width: number;
+    height: number;
+    safe: { x: number; y: number; w: number; h: number };
+    subtitle: { top: number; bottom: number };
+    card: { upper: number; lower: number; height: number };
+    hud: { top: number; left: number };
+  };
+}> = ({ kind, shot, progress, accent, marks, lines, layout }) => {
   const Comp = GEN_SCENES[kind];
   if (!Comp) return null;
   const palette = shot.scene?.palette ?? shot.colors;
@@ -58,6 +67,8 @@ const GenSceneView: React.FC<{
       speed={clamp(shot.scene?.speed ?? 1, 0.5, 2)}
       seed={hashStr(kind) % 9973}
       marks={marks}
+      lines={lines}
+      layout={layout}
     />
   );
 };
@@ -67,12 +78,33 @@ const SceneBackdrop: React.FC<{
   progress: number;
   accent: string;
   paper: boolean;
+  paperBg: string;
+  paperBg2: string;
   marks: { start: number; dur: number }[];
-}> = ({ shot, progress, accent, paper, marks }) => {
+  lines: { text: string; start: number; dur: number; index: number }[];
+  layout: {
+    width: number;
+    height: number;
+    safe: { x: number; y: number; w: number; h: number };
+    subtitle: { top: number; bottom: number };
+    card: { upper: number; lower: number; height: number };
+    hud: { top: number; left: number };
+  };
+}> = ({ shot, progress, accent, paper, paperBg, paperBg2, marks, lines, layout }) => {
   const scene = shot.scene;
   // gen 场景必须已在 registry 注册；未注册的 kind（AI 幻觉/历史遗留）回退图片/渐变
   if (scene?.kind && scene.kind.startsWith("gen:") && GEN_SCENES[scene.kind]) {
-    return <GenSceneView kind={scene.kind} shot={shot} progress={progress} accent={accent} marks={marks} />;
+    return (
+      <GenSceneView
+        kind={scene.kind}
+        shot={shot}
+        progress={progress}
+        accent={accent}
+        marks={marks}
+        lines={lines}
+        layout={layout}
+      />
+    );
   }
   const [c1, c2] = shot.colors;
   if (shot.image) {
@@ -114,8 +146,8 @@ const SceneBackdrop: React.FC<{
       </AbsoluteFill>
     );
   }
-  const a = paper ? "#f4efe6" : c1;
-  const b = paper ? "#e7dfcf" : c2;
+  const a = paper ? paperBg : c1;
+  const b = paper ? paperBg2 : c2;
   const spotSeed = hashStr(shot.lines[0]?.id ?? "s");
   return (
     <AbsoluteFill style={{ background: `linear-gradient(150deg, ${a} 0%, ${b} 100%)` }}>
@@ -153,13 +185,19 @@ const SceneView: React.FC<{
   look: LookSpec | null;
   accent: string;
   paper: boolean;
+  paperBg: string;
+  paperBg2: string;
+  bodyFont: string;
+  displayFont: string;
+  pulseOn: boolean;
   safe: number;
-}> = ({ shot, sceneIndex, timeline, look, accent, paper, safe }) => {
+}> = ({ shot, sceneIndex, timeline, look, accent, paper, paperBg, paperBg2, bodyFont, displayFont, pulseOn, safe }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const scene = timeline.scenes[sceneIndex];
   // 章节底色：light=纸感深墨，dark=暗场白字；缺省跟全局 look（旧项目零变化）。
   const shotPaper = shot.surface === "dark" ? false : shot.surface === "light" ? true : paper;
+  const shotInk = shotPaper ? look?.ink || "#1B1B22" : "#FFFFFF";
   const shotLook: LookSpec | null =
     shotPaper === paper
       ? look
@@ -185,12 +223,13 @@ const SceneView: React.FC<{
   // 它不替换运镜，只是让 8s 长镜里每 2~3s 有一点画面事件（P1）。
   const lineT = activeLine ? clamp((frame - activeLine.startF) / 9, 0, 1) : 1;
   const lineEase = lineT * lineT * (3 - 2 * lineT);
-  const linePulse = 1 + 0.008 * (1 - lineEase);
+  const linePulse = pulseOn ? 1 + 0.008 * (1 - lineEase) : 1;
 
   // 5 秒必变（硬规则）：即使一场戏里没有新字幕，也每 5 秒给一次 0.8% 的推近脉冲。
   // 与 DVVisual 的卡片事件互补：卡片负责信息，脉冲负责节奏。
+  // P2：props.motionPulse=false 时完全关闭，交给 plan 的真实画面事件。
   const beatAge = frame % Math.max(1, Math.round(5 * fps));
-  const beatPulse = 1 + 0.008 * (1 - clamp(beatAge / 9, 0, 1));
+  const beatPulse = pulseOn ? 1 + 0.008 * (1 - clamp(beatAge / 9, 0, 1)) : 1;
 
   // 画面事件卡（visual）：镜内 at/dur 决定出现窗口；缺省在镜头的 12% 处出现。
   const visual = shot.visual;
@@ -209,6 +248,21 @@ const SceneView: React.FC<{
     start: l.start / Math.max(0.001, scene.dur),
     dur: l.dur / Math.max(0.001, scene.dur),
   }));
+  // P2：把台词与安全区交给 gen 场景，场景可跟旁白推进、主动避开字幕/卡片带
+  const genLines = scene.lines.map((l, idx) => ({
+    text: shot.lines[idx]?.text ?? "",
+    start: l.start,
+    dur: l.dur,
+    index: idx,
+  }));
+  const genLayout = {
+    width: 1080,
+    height: 1920,
+    safe: { x: 185, y: 300, w: 710, h: 1160 },
+    subtitle: { top: 1400, bottom: 1860 },
+    card: { upper: 372, lower: 1056, height: 420 },
+    hud: { top: 170, left: 72 },
+  };
 
   const grade = shot.grade;
   const filter = [
@@ -257,7 +311,17 @@ const SceneView: React.FC<{
               slide/zoom/whip 时不透明（盖住上一镜，避免双标题重影）。 */}
           <AbsoluteFill style={{ background: shotPaper ? shot.colors[0] : "#0B0E14" }} />
           <CameraWrap camera={camera} progress={progress} intensity={intensity}>
-            <SceneBackdrop shot={shot} progress={progress} accent={accent} paper={shotPaper} marks={marks} />
+            <SceneBackdrop
+              shot={shot}
+              progress={progress}
+              accent={accent}
+              paper={shotPaper}
+              paperBg={paperBg}
+              paperBg2={paperBg2}
+              marks={marks}
+              lines={genLines}
+              layout={genLayout}
+            />
           </CameraWrap>
           {/* 调色罩 */}
           <AbsoluteFill
@@ -340,6 +404,8 @@ const SceneView: React.FC<{
           age={frame - visualStartF}
           // gen 场景的标题/主体多在上半部：有 scene 时卡片下移，避免盖住场景标题
           placement={shot.scene ? "lower" : "upper"}
+          font={bodyFont}
+          inkColor={shotInk}
         />
       ) : null}
 
@@ -350,6 +416,7 @@ const SceneView: React.FC<{
           line={activeLine.line}
           look={shotLook}
           accent={accent}
+          font={bodyFont}
           entering={interpolate(
             frame,
             [activeLine.startF, activeLine.startF + 7],
@@ -380,6 +447,12 @@ export const DataVideo: React.FC<RenderProps> = () => {
   const look = props.look ?? null;
   const paper = look?.bg === "paper" || look?.mode === "light";
   const accent = look?.accent || DEFAULT_ACCENT;
+  // P2：look 的字体/纸色真正生效；缺省保持旧行为
+  const bodyFont = look?.typography?.body || FONT_STACK;
+  const displayFont = look?.typography?.display || bodyFont;
+  const paperBg = look?.palette?.[0] || "#f4efe6";
+  const paperBg2 = look?.palette?.[1] || "#e7dfcf";
+  const pulseOn = props.motionPulse !== false;
   const sfxOn = props.sfx !== false;
   const grainOpacity = clamp(props.grainOpacity ?? 0.05, 0, 0.28);
   const vignette = look?.vignette ?? 0.8;
@@ -392,7 +465,7 @@ export const DataVideo: React.FC<RenderProps> = () => {
   const hudPaper = curChapter?.surface ? curChapter.surface !== "dark" : paper;
 
   return (
-    <AbsoluteFill style={{ background: paper ? "#f4efe6" : "#0b0b10", fontFamily: FONT_STACK }}>
+    <AbsoluteFill style={{ background: paper ? paperBg : "#0b0b10", fontFamily: bodyFont }}>
       {/* 整轨预混旁白：从 0 开始播放（轨道内部已含 offset 静音头） */}
       {props.narrationAudio ? (
         <Audio
@@ -474,6 +547,11 @@ export const DataVideo: React.FC<RenderProps> = () => {
               look={look}
               accent={accent}
               paper={paper}
+              paperBg={paperBg}
+              paperBg2={paperBg2}
+              bodyFont={bodyFont}
+              displayFont={displayFont}
+              pulseOn={pulseOn}
               safe={safe}
             />
           </Sequence>
@@ -535,9 +613,15 @@ export const DataVideo: React.FC<RenderProps> = () => {
           from={0}
           durationInFrames={Math.max(INTRO_FRAMES, Math.round(timeline.offset * FPS))}
         >
-          <AbsoluteFill style={{ background: paper ? "#f4efe6" : "#0b0b10" }}>
+          <AbsoluteFill style={{ background: paper ? paperBg : "#0b0b10" }}>
             <AbsoluteFill style={{ transform: `scale(${safe})`, transformOrigin: "50% 50%" }}>
-              <DVTitleCard title={props.title} kicker={props.kicker} accent={accent} paper={paper} />
+              <DVTitleCard
+                title={props.title}
+                kicker={props.kicker}
+                accent={accent}
+                paper={paper}
+                font={displayFont}
+              />
             </AbsoluteFill>
           </AbsoluteFill>
         </Sequence>
@@ -547,7 +631,7 @@ export const DataVideo: React.FC<RenderProps> = () => {
       <DVVignette strength={vignette} />
       <DVGrain opacity={grainOpacity} />
       <DVProgress progress={frame / durationInFrames} color={accent} />
-      <DVFadeOut frames={Math.round(fps * 0.7)} color={paper ? "#f4efe6" : "#0b0b10"} />
+      <DVFadeOut frames={Math.round(fps * 0.7)} color={paper ? paperBg : "#0b0b10"} />
     </AbsoluteFill>
   );
 };

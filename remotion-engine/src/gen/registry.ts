@@ -1,5 +1,5 @@
-// AI 现场编写场景注册表（由后端自动重写，勿手改）
-import type { GenSceneComponent } from "./types";
+// AI 现场编写场景/卡片注册表（由后端自动重写，勿手改）
+import type { GenCardComponent, GenSceneComponent } from "./types";
 import Scene_agent_browser_2026_01 from "./agent-browser-2026/Scene01";
 import Scene_agent_browser_2026_02 from "./agent-browser-2026/Scene02";
 import Scene_agent_browser_2026_03 from "./agent-browser-2026/Scene03";
@@ -323,6 +323,7 @@ import Scene_tencent_company_2026_05 from "./tencent-company-2026/Scene05";
 import Scene_tencent_company_2026_06 from "./tencent-company-2026/Scene06";
 import Scene_tencent_company_2026_07 from "./tencent-company-2026/Scene07";
 import Scene_tencent_company_2026_08 from "./tencent-company-2026/Scene08";
+import Card_dsh_setup_v2_2026_01 from "./dsh-setup-v2-2026/Card01";
 export const GEN_SCENES: Record<string, GenSceneComponent> = {
   "gen:agent-browser-2026:01": Scene_agent_browser_2026_01,
   "gen:agent-browser-2026:02": Scene_agent_browser_2026_02,
@@ -647,4 +648,8 @@ export const GEN_SCENES: Record<string, GenSceneComponent> = {
   "gen:tencent-company-2026:06": Scene_tencent_company_2026_06,
   "gen:tencent-company-2026:07": Scene_tencent_company_2026_07,
   "gen:tencent-company-2026:08": Scene_tencent_company_2026_08,
+};
+
+export const GEN_CARDS: Record<string, GenCardComponent> = {
+  "gen:dsh-setup-v2-2026:card01": Card_dsh_setup_v2_2026_01,
 };

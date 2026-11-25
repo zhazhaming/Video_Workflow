@@ -44,8 +44,36 @@ export type SceneSpec = {
 }
 
 /** 画面事件卡：A 路线「每 5 秒必须变一次」的数据载体（字段与 check_visual_density 对齐）。 */
+export type VisualStyleSpec = {
+  /** upper=字幕上方（默认）；lower=人物下方；free=用 x/y 绝对定位 */
+  placement?: "upper" | "lower" | "free" | null;
+  x?: number | null;
+  y?: number | null;
+  width?: number | null;
+  minWidth?: number | null;
+  maxWidth?: number | null;
+  align?: "left" | "center" | "right" | null;
+  /** 卡片整体字号倍率（1=默认） */
+  fontScale?: number | null;
+  radius?: number | null;
+  padding?: number | null;
+  bg?: string | null;
+  ink?: string | null;
+  sub?: string | null;
+  border?: string | null;
+  borderLeft?: number | null;
+  enter?: "fade-up" | "fade" | "slide-left" | "pop" | null;
+  maxItems?: number | null;
+};
+
 export type VisualSpec = {
   kind: string; // stat|compare|chart|keyword|quote|cutaway
+  /** P2：自定义卡组件 slug（gen:<pid>:cardNN）；缺省走内置版式 */
+  render?: string | null;
+  /** 版式：card=默认卡片；poster=大数字/大字居中（无壳）；stack=纵向列表 */
+  layout?: "card" | "poster" | "stack" | null;
+  /** 视觉覆盖：位置/尺寸/颜色/字体倍率/进场动画，AI 可逐卡定制 */
+  style?: VisualStyleSpec | null;
   title?: string | null;
   label?: string | null;
   value?: number | null;
@@ -55,7 +83,7 @@ export type VisualSpec = {
   items?: string[] | null; // "标签|数值" 或纯标签
   at?: number | null; // 镜内出现位置 0~1（缺省 0.12）
   dur?: number | null; // 持续秒数（缺省 min(4.2, 镜长*0.55)）
-  side?: string | null; // TODO(P2): visual.tsx 尚未读取；OverlaySpec.side 已生效
+  side?: string | null;
   // ---- 真实素材（批次二 M7/M8）：quote=引用卡，cutaway=照片/截图卡 ----
   image?: string | null; // 相对 public/ 的素材路径（cutaway）
   source?: string | null; // 出处文本（屏上角标，如「来源：阿里 2026 财年业绩公告」）
@@ -76,8 +104,14 @@ export type ToolSpec = {
 
 export type LookSpec = {
   accent?: string | null;
-  // TODO(P2): palette/preset/support 目前引擎未读取（后续做 look 参数化时接上）
+  /** 画面主色调两色：paper 模式下作为底色/外框，缺省用内置纸色 */
   palette?: string[] | null;
+  /** 字体覆盖：display=片头/大标题，body=字幕/正文，mono=数字/代码 */
+  typography?: {
+    display?: string | null;
+    body?: string | null;
+    mono?: string | null;
+  } | null;
   vignette?: number | null; // 0~1.5
   subtitleStyle?: string | null; // bold|pill
   bg?: string | null; // dark|paper
@@ -165,6 +199,8 @@ export type RenderProps = {
   /** 安全画幅缩放（0.6~1，缺省 1）：抖音等平台全屏播放会按 cover 裁掉左右约 13%，
    *  把整镜内容缩到中央安全区后，被裁掉的正好是纸色边框；1 = 不缩放（旧行为）。 */
   safeScale?: number | null;
+  /** 节奏脉冲：true/缺省=引擎每 5 秒推近 0.8%；false=完全交给 plan 的视觉事件 */
+  motionPulse?: boolean | null;
 }
 
 // ---- B 路线（TalkVideo）：真人素材 + 绝对时间轴字幕/卡片 ----

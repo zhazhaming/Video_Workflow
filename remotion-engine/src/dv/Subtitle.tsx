@@ -81,7 +81,9 @@ export const DVSubtitle: React.FC<{
   age?: number;
   /** 图片镜头：字幕下垫米白纸底板，对比度与插画内容解耦（复古 caption strip 质感） */
   plate?: boolean;
-}> = ({ line, look, accent, entering = 1, age, plate = false }) => {
+  /** look.typography.body：字幕字体 */
+  font?: string;
+}> = ({ line, look, accent, entering = 1, age, plate = false, font }) => {
   const frame = useCurrentFrame();
   const lineAge = Math.max(0, age ?? frame);
   const style = look?.subtitleStyle === "pill" ? "pill" : "bold";
@@ -124,7 +126,7 @@ export const DVSubtitle: React.FC<{
     <div
       style={{
         width: "100%",
-        fontFamily: FONT_STACK,
+        fontFamily: font || FONT_STACK,
         fontWeight: 800,
         fontSize,
         lineHeight: 1.32,
