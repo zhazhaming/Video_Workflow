@@ -5,7 +5,8 @@
   "description": "Remotion render engine for video-workflow (DataVideo / MotionShow compositions)",
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render"
+    "render": "remotion render",
+    "cleanup:temp": "node scripts/cleanup-temp.mjs"
   },
   "dependencies": {
     "@remotion/cli": "^4.0.0",

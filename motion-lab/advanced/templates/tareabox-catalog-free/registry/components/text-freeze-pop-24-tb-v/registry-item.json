@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-freeze-pop-24-tb-v",
+  "type": "hyperframes:component",
+  "title": "Text Freeze Pop (Vertical)",
+  "description": "Efecto Tareabox: video freeze con flash y 3 punk-pop words que aparecen secuenciadas, en formato vertical 9:16",
+  "tags": [
+    "text",
+    "freeze",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-freeze-pop-24-tb-v.html",
+      "target": "compositions/components/text-freeze-pop-24-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-freeze-pop-24-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-freeze-pop-24-tb-v.png"
+  }
+}

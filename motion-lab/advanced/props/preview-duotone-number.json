@@ -1,0 +1,25 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "s1",
+      "asset": "duotone-number",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "数据 / NUMBERS",
+      "title": "一台车\n净利",
+      "meta": [
+        "单车净利",
+        "2026"
+      ],
+      "caption": "02 / 12",
+      "image": "pic/projects/co-20261125-1/bg02-han-ev.jpg",
+      "number": "9400",
+      "unit": "元"
+    }
+  ],
+  "bgm": null
+}

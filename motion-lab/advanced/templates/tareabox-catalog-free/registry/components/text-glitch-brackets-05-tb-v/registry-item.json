@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-glitch-brackets-05-tb-v",
+  "type": "hyperframes:component",
+  "title": "Text Glitch Brackets (Vertical)",
+  "description": "Texto con glitch real (RGB split, tearing, scanlines) enmarcado por brackets animados, en formato vertical 9:16",
+  "tags": [
+    "text",
+    "glitch",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-glitch-brackets-05-tb-v.html",
+      "target": "compositions/components/text-glitch-brackets-05-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-glitch-brackets-05-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-glitch-brackets-05-tb-v.png"
+  }
+}

@@ -17,6 +17,11 @@ import type { RenderProps, TalkProps } from "./dv/types";
 import { SAMPLE_DATAVIDEO, SAMPLE_MOTIONSHOW, SAMPLE_TALK } from "./dv/sample";
 import { CinemaVideo } from "./gen/_lib/CinemaVideo";
 import { FourThreeVideo, FOUR_THREE_SIZE } from "./dv/FourThreeVideo";
+import { EditorialVideo, edTotalFrames } from "./ed/EditorialVideo";
+import { SAMPLE_ED } from "./ed/sample";
+import type { EdProps } from "./ed/types";
+import { ExplainVideo, SAMPLE_EXPLAIN } from "./explain/ExplainVideo";
+import { WorkflowScreen, SAMPLE_WORKFLOW } from "./explain/WorkflowScreen";
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -79,6 +84,47 @@ export const RemotionRoot: React.FC = () => {
           return {
             durationInFrames: Math.max(30, tl.totalFrames),
           };
+        }}
+      />
+      <Composition
+        id="WorkflowScreen"
+        component={WorkflowScreen}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={300}
+        defaultProps={SAMPLE_WORKFLOW}
+        calculateMetadata={({ props }) => {
+          const p = props as unknown as { chapters?: { end?: number }[] };
+          const end = Math.max(1, ...(p.chapters || []).map((c) => Number(c.end) || 0));
+          return { durationInFrames: Math.max(30, Math.ceil(end * FPS)) };
+        }}
+      />
+      <Composition
+        id="ExplainVideo"
+        component={ExplainVideo}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={300}
+        defaultProps={SAMPLE_EXPLAIN}
+        calculateMetadata={({ props }) => {
+          const p = props as unknown as { shots?: { durationSec?: number }[] };
+          const sec = (p.shots || []).reduce((a, s) => a + (Number(s.durationSec) || 0), 0);
+          return { durationInFrames: Math.max(30, Math.round(sec * FPS)) };
+        }}
+      />
+      <Composition
+        id="EditorialVideo"
+        component={EditorialVideo}
+        width={WIDTH}
+        height={HEIGHT}
+        fps={FPS}
+        durationInFrames={300}
+        defaultProps={SAMPLE_ED}
+        calculateMetadata={({ props }) => {
+          const p = props as unknown as EdProps;
+          return { durationInFrames: Math.max(30, edTotalFrames(p.shots, FPS)) };
         }}
       />
       <Composition

@@ -69,19 +69,6 @@ def _load_market(pid: str) -> MarketData | None:
         return None
 
 
-def _sync_meta_title(pid: str, title: str) -> None:
-    """文案落库后同步项目标题（与 projects 路由的 PUT script 行为一致）。"""
-    meta_path = _pdir(pid) / "meta.json"
-    if not meta_path.exists():
-        return
-    try:
-        meta = json.loads(meta_path.read_text(encoding="utf-8"))
-        meta["title"] = title
-        meta["updated_at"] = now_iso()
-        meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=1), encoding="utf-8")
-    except Exception:  # noqa: BLE001 — 标题同步失败不阻断
-        pass
-
 FPS = 30  # 与 Remotion 端 DataVideo 的 FPS 常量一致
 SAMPLE_FRAME = 150  # 样图取约 5 秒处：片头已过、首幕画面与字幕都可见
 PREVIEW_FRAMES = (0, 299)  # 前 10 秒预览
@@ -283,89 +270,6 @@ def save_research(pid: str, topic: str, nodes: list[dict]) -> dict:
     _write_json(pid, "research.json", article)
     (_pdir(pid) / "research.md").write_text(research_markdown(article), encoding="utf-8")
     return article
-
-
-# ---------- 第 2 步：编排（文章 → 视频文案） ----------
-
-_PUNCT_SPLIT = "，。！？；…!?;"
-
-
-def _split_line(text: str, limit: int = 20) -> list[str]:
-    """超长台词按标点切成 ≤20 字的短句（保住"一屏不超 20 字"的硬规则）。"""
-    text = (text or "").strip()
-    if not text:
-        return []
-    if len(text) <= limit:
-        return [text]
-    parts, buf = [], ""
-    for ch in text:
-        buf += ch
-        if len(buf) >= limit or (len(buf) >= 6 and ch in _PUNCT_SPLIT):
-            parts.append(buf.strip())
-            buf = ""
-    if buf.strip():
-        parts.append(buf.strip())
-    out: list[str] = []
-    for p in parts:
-        while len(p) > 24:  # 无标点的超长段硬切
-            out.append(p[:limit])
-            p = p[limit:]
-        if p:
-            out.append(p)
-    return out
-
-
-def _copy_to_script(data: dict, fallback_title: str) -> ScriptDraft:
-    raw_shots = data.get("shots") if isinstance(data.get("shots"), list) else []
-    if not raw_shots:
-        raise RuntimeError("模型未返回分幕文案")
-    shots: list[dict] = []
-    for i, s in enumerate(raw_shots[:24]):
-        if not isinstance(s, dict):
-            continue
-        colors = ("#F2EDE4", "#E6DCCB")
-        raw_colors = s.get("colors")
-        if isinstance(raw_colors, (list, tuple)) and len(raw_colors) >= 2:
-            c1, c2 = str(raw_colors[0]), str(raw_colors[1])
-            if re.fullmatch(r"#[0-9a-fA-F]{6}", c1) and re.fullmatch(r"#[0-9a-fA-F]{6}", c2):
-                colors = (c1, c2)
-        lines: list[dict] = []
-        raw_lines = s.get("lines") if isinstance(s.get("lines"), list) else []
-        for rl in raw_lines:
-            text = rl.get("text") if isinstance(rl, dict) else str(rl)
-            for piece in _split_line(str(text)):
-                lines.append({"text": piece})
-            if len(lines) >= 6:
-                break
-        if not lines:
-            continue
-        shots.append(
-            {
-                "year": str(s.get("year") or "").strip()[:16],
-                "label": (str(s.get("label") or "").strip() or f"第{i + 1}幕")[:40],
-                "colors": colors,
-                "lines": lines,
-            }
-        )
-    if not shots:
-        raise RuntimeError("文案分幕清洗后为空")
-    title = str(data.get("title") or "").strip()[:60] or fallback_title[:60]
-    return ScriptDraft.model_validate({"title": title, "shots": shots})
-
-
-def run_copy(pid: str, model_id: str | None, update) -> None:
-    article = load_research(pid)
-    if not article or not article.get("nodes"):
-        raise RuntimeError("缺少第 1 步的搜索结果，请先完成搜索")
-    update(stage="compose", message="AI 把知识文章改写成视频文案…")
-    settings = _load_settings(pid)
-    data = llm.generate_flow_copy(research_markdown(article), settings.target_seconds, model_id)
-    script = _copy_to_script(data, fallback_title=article.get("topic") or "知识科普")
-    _pdir(pid).mkdir(parents=True, exist_ok=True)
-    (_pdir(pid) / "script.json").write_text(script.model_dump_json(indent=1), encoding="utf-8")
-    _sync_meta_title(pid, script.title)
-    total_lines = sum(len(s.lines) for s in script.shots)
-    update(stage="compose", message=f"完成：{len(script.shots)} 幕 / {total_lines} 句（可在下方编辑）")
 
 
 # ---------- 配音三选一 ----------
@@ -1081,6 +985,8 @@ def run_render(pid: str, mode: str, update) -> None:
         durations = text_durations(script)
 
     plan = director.load_cached_plan(pid)
+    if plan and plan.get("script_hash") != director.script_fingerprint(script):
+        raise RuntimeError("导演方案与当前 script.json 不一致，请重新生成分镜后再渲染")
     grain = None
     if plan:
         vals = [it.get("plan", {}).get("grain") for it in plan.get("shots", []) if isinstance(it, dict)]

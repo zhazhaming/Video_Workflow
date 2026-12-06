@@ -1,0 +1,24 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "s1",
+      "asset": "paparazzi-flash",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "EXCLUSIVE / FLASH",
+      "title": "净利\n5.2%",
+      "meta": [
+        "净利率",
+        "2026"
+      ],
+      "caption": "09 / 12",
+      "image": "pic/projects/co-20261125-1/bg02-han-ev.jpg",
+      "number": "09"
+    }
+  ],
+  "bgm": null
+}

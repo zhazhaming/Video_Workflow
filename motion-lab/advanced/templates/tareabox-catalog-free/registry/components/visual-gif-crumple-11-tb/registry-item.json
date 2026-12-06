@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "visual-gif-crumple-11-tb",
+  "type": "hyperframes:component",
+  "title": "Visual Gif Crumple (Horizontal)",
+  "description": "Talking head con GIF protagonista que aparece y sale arrugandose tipo papel, en formato horizontal 16:9",
+  "tags": [
+    "visual",
+    "gif",
+    "horizontal",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "visual-gif-crumple-11-tb.html",
+      "target": "compositions/components/visual-gif-crumple-11-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-gif-crumple-11-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-gif-crumple-11-tb.png"
+  }
+}

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>NOIR EDITORIAL · 12 个杂志动效素材</title>
+<style>
+:root{--bg:#09090A;--card:#141416;--ink:#F3F2EE;--sub:#9A9CA3;--red:#E23A2E}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);
+font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif}
+header{padding:40px 5vw 20px;border-bottom:1px solid #242428}
+h1{margin:0 0 8px;font:600 30px/1.2 "Times New Roman","SimSun",serif;letter-spacing:-.02em}
+p{margin:6px 0;color:var(--sub)} a{color:#F0B429;text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px;padding:26px 5vw 70px}
+.card{background:var(--card);border:1px solid #26262b;border-radius:2px;overflow:hidden}
+.card video{width:100%;aspect-ratio:9/16;background:#000;display:block}
+.meta{padding:14px 16px 18px} .meta h2{font:600 17px/1.35 "Songti SC","SimSun",serif;margin:0 0 8px}
+.meta h2 small{font:400 11px/1 "Consolas",monospace;color:var(--sub);letter-spacing:.12em}
+.meta p{font-size:12.5px;margin:4px 0} .best{color:#C9CBD1}
+.tag{display:inline-block;font:11px/1 "Consolas",monospace;letter-spacing:.16em;text-transform:uppercase;
+color:#09090A;background:var(--red);padding:4px 8px;margin-bottom:8px}
+code{display:inline-block;margin-top:8px;font:11px/1.4 "Consolas",monospace;color:#7C7F87}
+.demo{grid-column:1/-1} .demo video{aspect-ratio:auto}
+</style></head><body>
+<header>
+<h1>NOIR EDITORIAL · 12 个杂志编辑风动效素材</h1>
+<p>每个素材 = 一个自包含组件 + 4s 预览 + 可改 props；每个镜头用 <code>asset</code> 字段选一个。</p>
+<p><a href="./README.md">README</a> · <a href="./research.md">调研</a> · <a href="./assets.json">assets.json</a></p>
+</header>
+<section class="grid">
+  <article class="card demo">
+    <video controls preload="metadata" src="./demo-film.mp4"></video>
+    <div class="meta"><span class="tag">DEMO</span><h2>9 镜样片 <small>demo-film · 36s</small></h2>
+    <p>按 split-columns → duotone → photo-fill → glass → card-flock → index → halftone → marquee → liquid-metal 顺序拼接。</p></div>
+  </article>
+
+      <article class="card">
+        <video controls preload="metadata" src="./previews/split-columns.mp4"></video>
+        <div class="meta">
+          <span class="tag">dark</span>
+          <h2>四分栏错峰揭示 <small>Split Columns</small></h2>
+          <p>全幅照片切成 4 条竖幅错峰上升，宋体标题逐行从遮罩里出来；冷黑底 + 裁切标记。</p>
+          <p class="best">适合：开场 / 封面 / 人像</p>
+          <code>split-columns</code>
+        </div>
+      </article>
+      <article class="card">
+        <video controls preload="metadata" src="./previews/duotone-number.mp4"></video>
+        <div class="meta">
+          <span class="tag">dark</span>
+          <h2>红黑双色调 + 超大数字 <small>Duotone Number</small></h2>
+          <p>照片压成红黑双色调，420px 衬线数字从底部翻起，细线与单位收住版面。</p>
+          <p class="best">适合：数据镜 / 结论镜</p>
+          <code>duotone-number</code>
+        </div>
+      </article>
+      <article class="card">
+        <video controls preload="metadata" src="./previews/photo-fill.mp4"></video>
+        <div class="meta">
+          <span class="tag">light</span>
+          <h2>照片填字 <small>Photo Fill Type</small></h2>
+          <p>照片填进巨型衬线标题，字内图像缓慢横移；冷白底 + 黑色裁切线。</p>
+          <p class="best">适合：品牌名 / 关键词 / 章节页</p>
+          <code>photo-fill</code>
+        </div>
+      </article>
+      <article class="card">
+        <video controls preload="metadata" src="./previews/glass-panel.mp4"></video>
+        <div class="meta">
+          <span class="tag">dark</span>
+          <h2>毛玻璃悬浮卡 <small>Glass Panel</small></h2>
+          <p>全幅黑白照缓推 + 反向视差，760px 毛玻璃卡落位，斜向高光扫过；数字与标题压在玻璃里。</p>
+          <p class="best">适合：数据卡 / 结论 / 产品卖点</p>
+          <code>glass-panel</code>
+        </div>
+      </article>
+      <article class="card">
+        <video controls preload="metadata" src="./previews/card-flock.mp4"></video>
+        <div class="meta">
+          <span class="tag">dark</span>
+          <h2>卡片群飞入 / 堆叠 <small>Card Flock</small></h2>
+          <p>6 张照片卡从画外错峰飞入叠成扇形，红色装订线穿出；标题在首卡上升起。</p>
+          <p class="best">适合：合集 / 多图 / 回顾</p>
+          <code>card-flock</code>
+        </div>
+      </article>
+      <article class="card">
+        <video controls preload="metadata" src="./previews/index-list.mp4"></video>
+        <div class="meta">
+          <span class="tag">light</span>
+          <h2>目录 / 索引页 <small>Index List</small></h2>
+          <p>左栏 01–06 序号 + 右栏衬线条目 + 右对齐数值，细线分行；整块缓慢上漂，压底 outline INDEX。</p>
+          <p class="best">适合：目录 / 排行榜 / 要点</p>
+          <code>index-list</code>
+        </div>
+      </article>
+      <article class="card">
+        <video controls preload="metadata" src="./previews/halftone-collage.mp4"></video>
+        <div class="meta">
+          <span class="tag">light</span>
+          <h2>半调网点拼贴 <small>Halftone Collage</small></h2>
+          <p>黑白照叠 9px 半调网点 + 红色套色错位，撕纸条错峰压上，标题做成旋转白贴纸。</p>
+          <p class="best">适合：回顾 / 观点 / 印刷质感</p>
+          <code>halftone-collage</code>
+        </div>
+      </article>
+      <article class="card">
+        <video controls preload="metadata" src="./previews/marquee-slit.mp4"></video>
+        <div class="meta">
+          <span class="tag">dark</span>
+          <h2>横向跑马灯 + 图片横缝 <small>Marquee Slit</small></h2>
+          <p>全幅照片只在中间 400px 横缝显色，上下两条反向跑马灯逐步减速停住。</p>
+          <p class="best">适合：口号 / 品牌词 / 章节转场</p>
+          <code>marquee-slit</code>
+        </div>
+      </article>
+      <article class="card">
+        <video controls preload="metadata" src="./previews/paparazzi-flash.mp4"></video>
+        <div class="meta">
+          <span class="tag">dark</span>
+          <h2>三次闪光曝光 <small>Paparazzi Flash</small></h2>
+          <p>同一画面三次闪光、三次换裁切，第三闪后标题盖章；高对比、高颗粒。</p>
+          <p class="best">适合：爆点 / 反转 / 结论</p>
+          <code>paparazzi-flash</code>
+        </div>
+      </article>
+      <article class="card">
+        <video controls preload="metadata" src="./previews/iris-shutter.mp4"></video>
+        <div class="meta">
+          <span class="tag">dark</span>
+          <h2>快门叶片开启 <small>Iris Shutter</small></h2>
+          <p>8 条快门叶片左右错开露出全幅照片，光圈环扩散；机械冷峻，适合章节开场。</p>
+          <p class="best">适合：章节开场 / 机械 / 速度</p>
+          <code>iris-shutter</code>
+        </div>
+      </article>
+      <article class="card">
+        <video controls preload="metadata" src="./previews/liquid-metal.mp4"></video>
+        <div class="meta">
+          <span class="tag">dark</span>
+          <h2>铬银液态金属 + 拱窗 <small>Liquid Metal</small></h2>
+          <p>大半径模糊的铬银/红金属色团缓慢漂移，拱窗照片与镜面字；最像品牌 campaign 的一版。</p>
+          <p class="best">适合：品牌 / 封面 / 高级感</p>
+          <code>liquid-metal</code>
+        </div>
+      </article>
+      <article class="card">
+        <video controls preload="metadata" src="./previews/contact-sheet.mp4"></video>
+        <div class="meta">
+          <span class="tag">light</span>
+          <h2>接触印相 / 6 格选片 <small>Contact Sheet</small></h2>
+          <p>3×2 接触印相，同卷底片六种裁切；边框与裁切标记先出、图像后淡入，选中格红框。</p>
+          <p class="best">适合：选片 / 多图 / 纪实</p>
+          <code>contact-sheet</code>
+        </div>
+      </article>
+</section></body></html>

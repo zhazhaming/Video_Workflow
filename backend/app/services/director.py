@@ -449,8 +449,13 @@ def sanitize_plan_for_mode(look: dict, shots_plans: list[dict], mode: str) -> in
 
 
 def script_fingerprint(script: ScriptDraft) -> str:
-    """脚本内容指纹：变了才需要重新生成导演方案。"""
-    return hashlib.md5(script.model_dump_json().encode("utf-8")).hexdigest()[:12]
+    """脚本内容指纹：变了才需要重新生成导演方案。
+
+    exclude_none=True 是刻意加的：ScriptDraft 以后还会加可空字段（thesis/counterpoint/
+    why_now…），如果指纹把 `"x": null` 也算进去，每加一个字段就会让所有项目的导演缓存
+    失效一次。排除空值后，新字段只在真正被填上时才改变指纹。
+    """
+    return hashlib.md5(script.model_dump_json(exclude_none=True).encode("utf-8")).hexdigest()[:12]
 
 
 def style_key(style_hint: str, prompt_hint: str) -> str:
@@ -715,7 +720,11 @@ def create_plan(
         "kicker": kicker,
         "bgm": bgm or {"track": "", "volume": 0.72},
         "shots": [
-            {"hash": hashes[i], "plan": shots_plans[i] or validate_shot_plan({}, len(script.shots[i].lines))}
+            {
+                "hash": hashes[i],
+                "lines": [f"s{i + 1:02d}_{li}" for li in range(len(script.shots[i].lines))],
+                "plan": shots_plans[i] or validate_shot_plan({}, len(script.shots[i].lines)),
+            }
             for i in range(n)
         ],
     }
@@ -757,6 +766,7 @@ def get_or_create_plan(
         "shots": [
             {
                 "hash": shot_hash(s, sk),
+                "lines": [f"s{i + 1:02d}_{li}" for li in range(len(s.lines))],
                 "plan": validate_shot_plan(
                     (raw.get("shots") or [])[i] if i < len(raw.get("shots") or []) else {},
                     len(s.lines),

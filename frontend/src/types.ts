@@ -789,3 +789,87 @@ export interface PipelineConfirmInfo {
   source: "user" | "default";
   at: string;
 }
+
+// ---- 每周计划（Format v1）----
+export interface WeeklyTopic {
+  id: string;
+  series: string;
+  title: string;
+  audience: string;
+  pain: string;
+  hook: string;
+  numbers: string;
+  shot: string;
+  supply: string;
+  priority: string;
+  pillar: "tool" | "line" | "business";
+  recipe: string;
+  object?: string;
+  background?: string;
+  ai_role?: string;
+}
+
+export interface WeeklyCard {
+  topic_id: string;
+  title: string;
+  object: string;
+  background: string;
+  ai_role: string;
+  recipe: string;
+  issues: string[];
+  ready: boolean;
+  card: {
+    story?: string[];
+    claim?: string;
+    steps?: { title?: string; evidence?: string; shot?: string }[];
+    evidence?: { kind?: string; text?: string; status?: string }[];
+    deliverable?: string[];
+    cta?: string;
+    risks?: string[];
+    acceptance?: string[];
+    fit?: Record<string, string>;
+  };
+}
+
+export interface WeeklySlot {
+  day: number;
+  key: string;
+  kind: "evergreen" | "buffer";
+  pillar: string;
+  topic: WeeklyTopic;
+  recipe: string;
+  status: "planned" | "confirmed" | "done" | "dropped";
+  note: string;
+}
+
+export interface WeeklyPlan {
+  week: string;
+  start: string;
+  generated_at: string;
+  count: number;
+  slots: WeeklySlot[];
+}
+
+export interface WeeklyPlanSummary {
+  week: string;
+  start: string;
+  generated_at: string;
+  count: number;
+  confirmed: number;
+}
+
+export interface WeeklyRecipe {
+  id: string;
+  name: string;
+  use: string;
+  beats: { sec: string; role: string }[];
+}
+
+export interface WeeklyTemplate {
+  weekly_count: number;
+  slots: { day: number; key: string; kind: string; pillar: string }[];
+  pillars: Record<string, string>;
+  rules: string[];
+  recipes?: WeeklyRecipe[];
+}
+

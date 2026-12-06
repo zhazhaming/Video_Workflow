@@ -1,0 +1,95 @@
+[
+  {
+    "id": "video-shotcraft",
+    "name": "video-shotcraft（124 张镜头卡 / 150 动效 / Remotion 组件）",
+    "repo_url": "https://github.com/Vincentwei1021/video-shotcraft",
+    "license": "Apache-2.0",
+    "local_path": "motion-lab/advanced/templates/video-shotcraft",
+    "techniques": [
+      "01 text-as-mask",
+      "02 lead-word-zoom-assemble（full-bleed type）",
+      "03 paper-title-card（逐词压印）",
+      "07 marker-underline-title",
+      "08 title-demote-to-label",
+      "09 list-reveal（index list）",
+      "11 gradient-word-sweep",
+      "12 riso-print-hits（套色错位 / duotone）",
+      "16 ink-bleed-reveal（print-texture-transitions）",
+      "18 grain-dissolve",
+      "19 paparazzi-flash（beat-cut-moves A）",
+      "21 card-flock-tumble",
+      "22 palette-theme-ripple（theme-switch-moves B）",
+      "23 quad-split-parallel-scenes"
+    ],
+    "why_useful": "全部 125 张镜头卡都是中文、带意图/动效核心/参数表/已知坑，并且每张都配一个可读的 Remotion TSX（demos/<category>/<name>/<Name>.tsx）。参数是逐轮返工裁决出来的（缓动曲线、帧数、字号、混合模式、失败判例都在），可以直接抄进引擎，不需要二次翻译。references/aesthetic-rules.md 是整份编辑风审美的判例集（R1–R4 / Q1–Q11），是本次「高级在哪」结论的主要证据。"
+  },
+  {
+    "id": "hyperframes-motion-library",
+    "name": "hyperframes-motion-library（MIT 参数化动效模板库 + 画风系统）",
+    "repo_url": "https://github.com/nutllwhy/hyperframes-motion-library",
+    "license": "MIT",
+    "local_path": "motion-lab/advanced/templates/hyperframes-motion-library",
+    "techniques": [
+      "26 chapter-title（纸感章节页）",
+      "09 top-rank-list（索引/排名版式）",
+      "画风系统：paper-editorial token / 材质 / 缓动 / 禁用项"
+    ],
+    "why_useful": "唯一给出成套「杂志编辑风」token 的库：styles/catalog.json 里 paper-editorial = 暖纸 #F1E7D6 + 衬线 + 细墨线 + 0 圆角 + offset-paper 投影 + power2.out，并明确禁用发光玻璃与弹簧回弹。每个模板带 design.md（版式、配色、字号、逐条动作时间轴、竖屏改法、禁用项），SYSTEM.md 定义了「背景/结构/排版/装饰/运动」五层拆解与可寻帧质量门槛，是本次视觉配方的主要来源。"
+  },
+  {
+    "id": "hyperframes",
+    "name": "hyperframes（HyperFrames 官方 catalog / 文档 / 示例）",
+    "repo_url": "https://github.com/heygen-com/hyperframes",
+    "license": "Apache-2.0",
+    "local_path": "motion-lab/advanced/templates/hyperframes",
+    "techniques": [
+      "04 caption-editorial-emphasis（双字体强调）",
+      "05 variable-axis-type（可变字重轴）",
+      "06 kinetic-type-swap（词位滚动）",
+      "10 comparison-split / grade-split-reveal（编辑分栏）",
+      "13 halftone-field / halftone-dissolve（半调网点）",
+      "14 ordered-dither-pass（有序抖动）",
+      "15 paper-collage-reveal（纸片拼贴）",
+      "16 torn-paper-rip（撕纸）",
+      "20 editorial-flash-overlay（暖白闪）"
+    ],
+    "why_useful": "docs/catalog 下有 210 个 block + 238 个 component 的 mdx 文档，每篇内嵌完整 HTML/GSAP 源码与参数声明，并且强制「固定 IN + 弹性 HOLD + 固定 OUT」信封和确定性 seek（seeded LCG、禁 Math.random）。editorial/halftone/collage/paper 这一族在这里最完整，参数（1.35s 拼贴、1.0s 撕纸、1.3s 半调溶解、Bayer 4×4）可直接换成 Remotion 的帧数。"
+  },
+  {
+    "id": "openmotion",
+    "name": "openmotion（287 个 Motion.md 动效指南 + 设计系统）",
+    "repo_url": "https://github.com/nexu-io/openmotion",
+    "license": "Apache-2.0",
+    "local_path": "motion-lab/advanced/templates/openmotion",
+    "techniques": [
+      "动效语汇参考：287 条中文镜头描述（构图/运动/时长/强调色）",
+      "design-system 文档（token / 材质 / 字体 / 品牌包）"
+    ],
+    "why_useful": "library/templates/catalog 下 287 个 motion.md 是「这个镜头怎么动」的中文自然语言样本，适合在写分镜时找措辞与结构（先写意图、再写动作、最后给参数），也可用来扩充本工作区的动效词表。docs/ 提供了品牌包、字体、材质与设计系统的落地方式，但整体偏产品 UI，不是纸墨编辑风的直接素材，故只取文档不取模型与大资源。"
+  },
+  {
+    "id": "motion-anything",
+    "name": "motion-anything（218 个 recipe：web/slides/app/lottie 等）",
+    "repo_url": "https://github.com/nexu-io/motion-anything",
+    "license": "Apache-2.0",
+    "local_path": "motion-lab/advanced/templates/motion-anything",
+    "techniques": [
+      "24 electric-border / border-beam / shine-border（发光描边）",
+      "25 liquid-chrome / silk / ferrofluid / waves（液态金属与丝绸 GPU 光）",
+      "faulty-terminal（故障终端）、dither、kinetic-headline、text-scramble"
+    ],
+    "why_useful": "recipes 是「一个效果一个目录」的最小实现（recipe.motion.yaml + SKILL.md + 单文件 css/js + preview.html），yaml 里带 restraint（一屏最多几个）、best_for、avoid_when、license 字段，工程约束写得比视觉描述还清楚。液态金属/丝绸/电流边这三类「品牌级光影」在这里有无依赖 WebGL 实现，改成帧驱动的 u_time 就能进 Remotion；docs/assets/effects 下还有对应 GIF 可直接看效果。"
+  },
+  {
+    "id": "tareabox-catalog-free",
+    "name": "tareabox-catalog-free（100+ HyperFrames blocks/components，含 9:16 竖屏版）",
+    "repo_url": "https://github.com/Tareabox/tareabox-catalog-free",
+    "license": "Tareabox Free Catalog License v1.0（非标准开源许可，商用前必须逐条读 LICENSE）",
+    "local_path": "motion-lab/advanced/templates/tareabox-catalog-free",
+    "techniques": [
+      "竖屏 1080×1920 版式参考（layout-* / text-* 的 -v 变体）",
+      "fullscreen-statement / headline-highlight / chapter-reveal 等文字组件"
+    ],
+    "why_useful": "少数同时提供 9:16 与 16:9 双版本的库，竖屏版不是简单裁切而是重新排（安全区、字号、留白都改了），可作为本次竖屏杂志风的版式对照。registry 内每个条目是自包含 HTML（内嵌 CSS/GSAP/timeline），结构简单好读。许可为非标准自定义协议，只做参考与版式借鉴，不直接复制代码。"
+  }
+]

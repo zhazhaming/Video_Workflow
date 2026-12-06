@@ -115,8 +115,18 @@ def approve_research(pid: str):
 
 @router.post("/copy")
 def start_copy(pid: str, req: ModelIn):
-    _gate(pid, "research")
-    return _start_task(pid, "copy", lambda update: flow.run_copy(pid, req.model_id, update))
+    """旧 AI 生成文案已下线：分句必须交给模型按语义决定，代码不再自动切句。
+
+    2026-11-26：原实现用 _split_line 按「≥6 字遇逗号」机械断句，
+    会把因果句切碎（逗号落行首、词中间硬切）。改为走 video-script skill
+    产出 script.json 后在此直接编辑/保存。
+    """
+    _load_meta(pid)
+    raise HTTPException(
+        410,
+        "旧 AI 生成文案已下线：分句由模型按语义决定，代码不再自动切句。"
+        "请用 video-script skill 写 script.json，或直接在下方编辑器手动编辑保存。",
+    )
 
 
 @router.post("/copy/approve")

@@ -68,23 +68,18 @@ def test_set_audio_mode_validates(flow_env):
     assert f["audio_mode"] == "custom"
 
 
-# ---------- 行清洗 ----------
+# ---------- 切句器已移除（2026-11-26）：代码不再按字数机械断句 ----------
 
-def test_split_line_short_kept():
-    assert flow._split_line("短句") == ["短句"]
+def test_splitter_and_legacy_copy_removed():
+    """碎句根因回归：_split_line / run_copy / generate_flow_copy 不得复活。
 
-
-def test_split_line_long_punctuation_three_parts():
-    text = "给别人改一份定制简历要半小时，这个AI只要三分钟，但是用不好等于白装"
-    parts = flow._split_line(text)
-    assert len(parts) >= 3
-    assert all(len(p) <= 24 for p in parts)
-    assert "".join(parts).replace(" ", "").startswith("给别人")
-
-
-def test_split_line_no_punctuation_hard_split():
-    parts = flow._split_line("这是一段完全没有任何标点的超长台词需要硬切" * 2)
-    assert all(len(p) <= 20 for p in parts)
+    分句交给模型按语义决定；代码只做测量（review_script 超 28 字拦截）。
+    """
+    assert not hasattr(flow, "_split_line")
+    assert not hasattr(flow, "run_copy")
+    import app.services.llm as llm_mod
+    assert not hasattr(llm_mod, "generate_flow_copy")
+    assert not hasattr(llm_mod, "FLOW_COPY_SYSTEM")
 
 
 # ---------- 无配音时长 ----------

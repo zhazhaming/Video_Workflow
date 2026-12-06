@@ -1,0 +1,509 @@
+{
+  "version": "2.0",
+  "updated": "2026-11-30",
+  "note": "safeScale=0.8 时 intensity ≤1.1；强转场=whip/flash/glitch/zoom。配方只管镜头节奏；Format v1 的时长/素材/对比/lines 由 format_lint + check_visual_density 管。EditorialVideo 是另一条路线，见 editorial-recipes.json。",
+  "recipes": {
+    "demo-steps": {
+      "name": "工具实测 3 步",
+      "use": "AI 工具交付结果讲解",
+      "beats": [
+        {
+          "sec": "0-3",
+          "role": "结果钩",
+          "camera": "push",
+          "intensity": 0.95,
+          "transition": "dissolve",
+          "overlay": "counter",
+          "sfx": "impact",
+          "saturate": 1.05
+        },
+        {
+          "sec": "3-8",
+          "role": "承诺",
+          "camera": "pull",
+          "intensity": 0.9,
+          "transition": "cut",
+          "overlay": null,
+          "sfx": null,
+          "saturate": 1
+        },
+        {
+          "sec": "8-18",
+          "role": "代价",
+          "camera": "pan_left",
+          "intensity": 0.85,
+          "transition": "cut",
+          "overlay": "stat",
+          "sfx": null,
+          "saturate": 0.9
+        },
+        {
+          "sec": "18-33",
+          "role": "第一步",
+          "camera": "push",
+          "intensity": 1,
+          "transition": "cut",
+          "overlay": "terminal",
+          "sfx": null,
+          "saturate": 1
+        },
+        {
+          "sec": "33-48",
+          "role": "第二步",
+          "camera": "pan_right",
+          "intensity": 0.9,
+          "transition": "cut",
+          "overlay": "typewriter",
+          "sfx": null,
+          "saturate": 1
+        },
+        {
+          "sec": "48-60",
+          "role": "第三步",
+          "camera": "push",
+          "intensity": 1.05,
+          "transition": "zoom",
+          "overlay": "counter",
+          "sfx": null,
+          "saturate": 1.1
+        },
+        {
+          "sec": "60-72",
+          "role": "对比",
+          "camera": "dolly_zoom",
+          "intensity": 0.8,
+          "transition": "dissolve",
+          "overlay": "stat",
+          "sfx": "riser",
+          "saturate": 1.1
+        },
+        {
+          "sec": "72-84",
+          "role": "行动",
+          "camera": "pull",
+          "intensity": 0.9,
+          "transition": "cut",
+          "overlay": null,
+          "sfx": null,
+          "saturate": 1
+        },
+        {
+          "sec": "84-90",
+          "role": "下一条",
+          "camera": "pull",
+          "intensity": 0.85,
+          "transition": "dissolve",
+          "overlay": "typewriter",
+          "sfx": null,
+          "saturate": 1
+        }
+      ],
+      "rules": {
+        "camera_min_distinct": 3,
+        "camera_adjacent_same": false,
+        "first_camera": [
+          "push",
+          "dolly_zoom",
+          "pan_right"
+        ],
+        "transition_first": "dissolve",
+        "transition_nonnull_min": 0.5,
+        "transition_min_distinct": 2,
+        "strong_max_ratio": 0.3,
+        "strong_adjacent": false,
+        "intensity_range": [
+          0.75,
+          1.1
+        ],
+        "intensity_adjacent_min_diff": 0.05,
+        "overlay_ratio": [
+          0.2,
+          0.4
+        ],
+        "overlay_adjacent_same": false,
+        "sfx_max": 3,
+        "sat_low_max": 1,
+        "sat_high_min": 1.05
+      }
+    },
+    "listicle-fast": {
+      "name": "清单/合集",
+      "use": "N 个工具/要点",
+      "beats": [
+        {
+          "sec": "0-3",
+          "role": "结果钩",
+          "camera": "push",
+          "intensity": 0.95,
+          "transition": "dissolve",
+          "overlay": "counter",
+          "sfx": "impact"
+        },
+        {
+          "sec": "3-8",
+          "role": "承诺",
+          "camera": "pan_right",
+          "intensity": 0.85,
+          "transition": "cut",
+          "overlay": null
+        },
+        {
+          "sec": "8-20",
+          "role": "第 1 个",
+          "camera": "pan_left",
+          "intensity": 0.9,
+          "transition": "slide",
+          "overlay": "stat"
+        },
+        {
+          "sec": "20-32",
+          "role": "第 2 个",
+          "camera": "push",
+          "intensity": 0.95,
+          "transition": "cut",
+          "overlay": "counter"
+        },
+        {
+          "sec": "32-44",
+          "role": "第 3 个",
+          "camera": "pan_right",
+          "intensity": 0.85,
+          "transition": "slide",
+          "overlay": "keyword"
+        },
+        {
+          "sec": "44-56",
+          "role": "第 4 个",
+          "camera": "push",
+          "intensity": 1,
+          "transition": "cut",
+          "overlay": "stat"
+        },
+        {
+          "sec": "56-68",
+          "role": "排序",
+          "camera": "pull",
+          "intensity": 0.9,
+          "transition": "cut",
+          "overlay": "typewriter"
+        },
+        {
+          "sec": "68-78",
+          "role": "行动",
+          "camera": "push",
+          "intensity": 0.95,
+          "transition": "zoom",
+          "overlay": "counter"
+        },
+        {
+          "sec": "78-90",
+          "role": "下一条",
+          "camera": "pull",
+          "intensity": 0.85,
+          "transition": "dissolve",
+          "overlay": null
+        }
+      ],
+      "rules": {
+        "camera_min_distinct": 3,
+        "camera_adjacent_same": false,
+        "first_camera": [
+          "push",
+          "pan_left"
+        ],
+        "transition_first": "dissolve",
+        "transition_nonnull_min": 0.5,
+        "transition_min_distinct": 2,
+        "strong_max_ratio": 0.3,
+        "strong_adjacent": false,
+        "intensity_range": [
+          0.75,
+          1.1
+        ],
+        "intensity_adjacent_min_diff": 0.05,
+        "overlay_ratio": [
+          0.3,
+          0.5
+        ],
+        "overlay_adjacent_same": false,
+        "sfx_max": 3
+      }
+    },
+    "compare-proof": {
+      "name": "前后对比",
+      "use": "交付结果的核心证据",
+      "beats": [
+        {
+          "sec": "0-3",
+          "role": "结果钩",
+          "camera": "push",
+          "intensity": 1,
+          "transition": "dissolve",
+          "overlay": "counter",
+          "sfx": "impact"
+        },
+        {
+          "sec": "3-10",
+          "role": "承诺",
+          "camera": "dolly_zoom",
+          "intensity": 0.8,
+          "transition": "zoom",
+          "overlay": "stat"
+        },
+        {
+          "sec": "10-30",
+          "role": "改前",
+          "camera": "pan_left",
+          "intensity": 0.85,
+          "transition": "cut",
+          "overlay": "typewriter"
+        },
+        {
+          "sec": "30-55",
+          "role": "改后",
+          "camera": "pan_right",
+          "intensity": 0.9,
+          "transition": "cut",
+          "overlay": "counter"
+        },
+        {
+          "sec": "55-70",
+          "role": "对比",
+          "camera": "dolly_zoom",
+          "intensity": 0.8,
+          "transition": "dissolve",
+          "overlay": "stat",
+          "sfx": "riser"
+        },
+        {
+          "sec": "70-84",
+          "role": "行动",
+          "camera": "push",
+          "intensity": 0.95,
+          "transition": "cut",
+          "overlay": null
+        },
+        {
+          "sec": "84-90",
+          "role": "下一条",
+          "camera": "pull",
+          "intensity": 0.85,
+          "transition": "dissolve",
+          "overlay": "typewriter"
+        }
+      ],
+      "rules": {
+        "camera_min_distinct": 3,
+        "camera_adjacent_same": false,
+        "first_camera": [
+          "push",
+          "dolly_zoom"
+        ],
+        "transition_first": "dissolve",
+        "transition_nonnull_min": 0.6,
+        "transition_min_distinct": 2,
+        "strong_max_ratio": 0.35,
+        "strong_adjacent": false,
+        "intensity_range": [
+          0.75,
+          1.05
+        ],
+        "intensity_adjacent_min_diff": 0.05,
+        "overlay_ratio": [
+          0.25,
+          0.45
+        ],
+        "overlay_adjacent_same": false,
+        "sfx_max": 2
+      }
+    },
+    "flow-explain": {
+      "name": "机制/流程讲解",
+      "use": "用一个机制讲清一件事",
+      "beats": [
+        {
+          "sec": "0-3",
+          "role": "结果钩",
+          "camera": "push",
+          "intensity": 0.95,
+          "transition": "dissolve",
+          "overlay": "counter",
+          "sfx": "impact"
+        },
+        {
+          "sec": "3-10",
+          "role": "承诺",
+          "camera": "tilt_up",
+          "intensity": 0.85,
+          "transition": "cut",
+          "overlay": null
+        },
+        {
+          "sec": "10-30",
+          "role": "现象",
+          "camera": "pan_right",
+          "intensity": 0.85,
+          "transition": "cut",
+          "overlay": "stat"
+        },
+        {
+          "sec": "30-50",
+          "role": "机制 1",
+          "camera": "push",
+          "intensity": 1,
+          "transition": "cut",
+          "overlay": "terminal"
+        },
+        {
+          "sec": "50-70",
+          "role": "机制 2",
+          "camera": "diag_in",
+          "intensity": 0.9,
+          "transition": "dissolve",
+          "overlay": "typewriter"
+        },
+        {
+          "sec": "70-84",
+          "role": "结论",
+          "camera": "pull",
+          "intensity": 0.9,
+          "transition": "cut",
+          "overlay": "counter",
+          "sfx": "riser"
+        },
+        {
+          "sec": "84-90",
+          "role": "下一条",
+          "camera": "pull",
+          "intensity": 0.85,
+          "transition": "dissolve",
+          "overlay": null
+        }
+      ],
+      "rules": {
+        "camera_min_distinct": 3,
+        "camera_adjacent_same": false,
+        "first_camera": [
+          "push",
+          "tilt_up"
+        ],
+        "transition_first": "dissolve",
+        "transition_nonnull_min": 0.5,
+        "transition_min_distinct": 2,
+        "strong_max_ratio": 0.25,
+        "strong_adjacent": false,
+        "intensity_range": [
+          0.75,
+          1.1
+        ],
+        "intensity_adjacent_min_diff": 0.05,
+        "overlay_ratio": [
+          0.2,
+          0.4
+        ],
+        "overlay_adjacent_same": false,
+        "sfx_max": 2
+      }
+    },
+    "event-hot": {
+      "name": "热点/事件",
+      "use": "24 小时内跟进",
+      "beats": [
+        {
+          "sec": "0-3",
+          "role": "事件钩",
+          "camera": "push",
+          "intensity": 1.05,
+          "transition": "dissolve",
+          "overlay": "counter",
+          "sfx": "impact"
+        },
+        {
+          "sec": "3-10",
+          "role": "承诺",
+          "camera": "handheld",
+          "intensity": 0.9,
+          "transition": "cut",
+          "overlay": "toast"
+        },
+        {
+          "sec": "10-30",
+          "role": "发生了什么",
+          "camera": "pan_right",
+          "intensity": 0.9,
+          "transition": "flash",
+          "overlay": "stat"
+        },
+        {
+          "sec": "30-50",
+          "role": "为什么",
+          "camera": "push",
+          "intensity": 1,
+          "transition": "cut",
+          "overlay": "typewriter"
+        },
+        {
+          "sec": "50-70",
+          "role": "谁受影响",
+          "camera": "diag_in",
+          "intensity": 0.95,
+          "transition": "cut",
+          "overlay": "chat"
+        },
+        {
+          "sec": "70-84",
+          "role": "判断",
+          "camera": "pull",
+          "intensity": 0.9,
+          "transition": "dissolve",
+          "overlay": "counter",
+          "sfx": "riser"
+        },
+        {
+          "sec": "84-90",
+          "role": "下一条",
+          "camera": "pull",
+          "intensity": 0.85,
+          "transition": "dissolve",
+          "overlay": null
+        }
+      ],
+      "rules": {
+        "camera_min_distinct": 3,
+        "camera_adjacent_same": false,
+        "first_camera": [
+          "push",
+          "handheld"
+        ],
+        "transition_first": "dissolve",
+        "transition_nonnull_min": 0.5,
+        "transition_min_distinct": 2,
+        "strong_max_ratio": 0.35,
+        "strong_adjacent": false,
+        "intensity_range": [
+          0.8,
+          1.1
+        ],
+        "intensity_adjacent_min_diff": 0.05,
+        "overlay_ratio": [
+          0.3,
+          0.5
+        ],
+        "overlay_adjacent_same": false,
+        "sfx_max": 3
+      }
+    }
+  },
+  "format": {
+    "id": "format-v1",
+    "duration_sec": [
+      85,
+      110
+    ],
+    "min_material_shots": 4,
+    "require_compare": true,
+    "require_lines": true,
+    "ending": "下一条，我把……"
+  },
+  "editorial_recipes": "editorial-recipes.json"
+}

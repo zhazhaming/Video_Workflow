@@ -1,7 +1,8 @@
 # 机制卡：科普/讲解怎么「讲清一个机制」
 
 > 2026-11-17 起，科普/讲解类视频写稿前必须先做两步：**选点** → **机制卡**。
-> 台词只能引用机制卡里的内容；落盘后过 `check_explain.py`（含 LLM 复述测试）。
+> 台词只能引用机制卡里的内容；落盘后过 `review_script.py`（rubric 打分 + 只看台词的复述测试），
+> `check_explain.py --advisory` 只做测量。
 > 目标时长：**默认 60s，常规 45~75s，硬上限 90s**（超过 90s 拆集）；台阶数 = `clamp(round(target/15), 3, 5)`。
 > 依据：huawei-mate60-2026（60s）复盘——17 句只有 3 句因果、4 个主题各 15 秒、
 > 机制用 2 句比喻带过；`check_opening` / `check_tone` 都放行，但观众复述不出「为什么难」。
@@ -99,9 +100,15 @@
 命令：
 
 ```bash
+# 主闸门：rubric + 复述测试
+python -X utf8 backend/tools/review_script.py \
+  --script backend/storage/projects/<pid>/script.json \
+  --out backend/storage/projects/<pid>/review.json
+
+# 测量：只报告，不拦截
 python -X utf8 backend/tools/check_explain.py \
   --script backend/storage/projects/<pid>/script.json \
-  --target-seconds 60 --out backend/storage/projects/<pid>/explain_check.json
+  --target-seconds 60 --advisory --out backend/storage/projects/<pid>/explain_check.json
 ```
 
-退出码 0 才许交付；`--offline` 跳过 LLM 复述测试（只跑确定性检查，不建议）。
+`review_script.py` 退出码 0 才许交付；`check_explain --offline` 只跑确定性检查（调试用）。

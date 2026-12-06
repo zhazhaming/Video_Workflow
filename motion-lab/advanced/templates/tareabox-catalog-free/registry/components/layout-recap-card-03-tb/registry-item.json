@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "layout-recap-card-03-tb",
+  "type": "hyperframes:component",
+  "title": "Layout Recap Card",
+  "description": "Efecto Tareabox: Layout Recap Card",
+  "tags": [
+    "layout",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "layout-recap-card-03-tb.html",
+      "target": "compositions/components/layout-recap-card-03-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-recap-card-03-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-recap-card-03-tb.png"
+  }
+}

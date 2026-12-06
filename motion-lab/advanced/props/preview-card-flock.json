@@ -1,0 +1,24 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "s1",
+      "asset": "card-flock",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "合集 / SIX FRAMES",
+      "title": "427\n万辆",
+      "meta": [
+        "新能源第一",
+        "2026"
+      ],
+      "caption": "05 / 12",
+      "image": "pic/projects/co-20261125-1/bg02-car.jpg",
+      "number": "05"
+    }
+  ],
+  "bgm": null
+}

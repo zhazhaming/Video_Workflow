@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-typewriter-dark-01-tb-v",
+  "type": "hyperframes:component",
+  "title": "Text Typewriter Dark (Vertical)",
+  "description": "Titular tipeado letra por letra, fondo oscuro, cursor que titila — formato vertical 9:16",
+  "tags": [
+    "text",
+    "typewriter",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-typewriter-dark-01-tb-v.html",
+      "target": "compositions/components/text-typewriter-dark-01-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-typewriter-dark-01-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-typewriter-dark-01-tb-v.png"
+  }
+}

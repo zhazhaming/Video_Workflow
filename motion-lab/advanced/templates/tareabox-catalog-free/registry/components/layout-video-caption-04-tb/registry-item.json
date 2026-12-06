@@ -1,0 +1,25 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "layout-video-caption-04-tb",
+  "type": "hyperframes:component",
+  "title": "Layout Video Caption (Horizontal)",
+  "description": "Horizontal 16:9 — talking head con caption card (avatar + autor + cita)",
+  "tags": [
+    "layout",
+    "video",
+    "caption",
+    "horizontal",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "layout-video-caption-04-tb.html",
+      "target": "compositions/components/layout-video-caption-04-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-video-caption-04-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-video-caption-04-tb.png"
+  }
+}

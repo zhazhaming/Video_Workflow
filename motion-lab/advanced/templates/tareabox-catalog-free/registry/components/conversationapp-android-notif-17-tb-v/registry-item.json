@@ -1,0 +1,25 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "conversationapp-android-notif-17-tb-v",
+  "type": "hyperframes:component",
+  "title": "Conversationapp Android Notif (Vertical)",
+  "description": "Vertical 9:16 — Stack de notificaciones tipo Android cayendo en cascada en formato vertical 9:16",
+  "tags": [
+    "conversationapp",
+    "android",
+    "notification",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "conversationapp-android-notif-17-tb-v.html",
+      "target": "compositions/components/conversationapp-android-notif-17-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-android-notif-17-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-android-notif-17-tb-v.png"
+  }
+}

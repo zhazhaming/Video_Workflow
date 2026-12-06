@@ -1,0 +1,214 @@
+{
+  "version": "1.0",
+  "updated": "2026-12-01",
+  "note": "科普/教程的解释型镜头配方：先证据、后动效。每个角色写清必需画面、时长、字幕、动效与反例。",
+  "rules": {
+    "format": "explainer",
+    "avg_shot_seconds": [
+      5,
+      10
+    ],
+    "max_consecutive_typography": 1,
+    "evidence_per_15s": 1,
+    "caption": "full_sentence_2_lines_max",
+    "number": "metric_with_unit",
+    "kicker": "content_label_not_script_structure",
+    "scene_changes_per_second_max": 0.35,
+    "hold_seconds_min": 1.0
+  },
+  "recipes": [
+    {
+      "id": "hook-result",
+      "role": "结果钩",
+      "seconds": [
+        3,
+        5
+      ],
+      "visual_required": [
+        "真实结果（录屏/成品/实物/数据面板）",
+        "一个可核对的数字"
+      ],
+      "caption": "一句结果 + 一句反差/代价",
+      "motion": "结果先出现，数字 6 帧内落定；不要先放抽象标题",
+      "avoid": [
+        "黑底大字无主体",
+        "页码当数字",
+        "开场自我介绍"
+      ],
+      "visual_kind": "tasks"
+    },
+    {
+      "id": "promise-steps",
+      "role": "承诺/路线",
+      "seconds": [
+        4,
+        7
+      ],
+      "visual_required": [
+        "三步流程图",
+        "当前所在步骤高亮"
+      ],
+      "caption": "一句话说明看完能得到什么",
+      "motion": "三步依次落位，先全部可见再高亮当前步",
+      "avoid": [
+        "只报步骤名不解释",
+        "三个卡片同时乱飞"
+      ],
+      "visual_kind": "pipeline"
+    },
+    {
+      "id": "step-lock",
+      "role": "步骤/证据",
+      "seconds": [
+        6,
+        10
+      ],
+      "visual_required": [
+        "真实文件/脚本/任务列表/截图",
+        "打勾或锁定状态"
+      ],
+      "caption": "这一步做什么 + 为什么这样做",
+      "motion": "文件逐行出现，勾选后停住；不要整屏闪烁",
+      "avoid": [
+        "只有“锁稿”两个大字",
+        "没有真实文件"
+      ],
+      "visual_kind": "tasks"
+    },
+    {
+      "id": "step-voice",
+      "role": "步骤/证据",
+      "seconds": [
+        6,
+        10
+      ],
+      "visual_required": [
+        "真实波形",
+        "句数/时长",
+        "文本或字幕轨"
+      ],
+      "caption": "配音多长，画面就多长",
+      "motion": "播放头随音频走，波形静态可读",
+      "avoid": [
+        "假波形装饰",
+        "只有“配音”二字"
+      ],
+      "visual_kind": "waveform"
+    },
+    {
+      "id": "step-edit",
+      "role": "步骤/证据",
+      "seconds": [
+        6,
+        10
+      ],
+      "visual_required": [
+        "真实时间线/轨道",
+        "字幕与画面轨",
+        "渲染进度"
+      ],
+      "caption": "画面/字幕怎么跟配音对齐",
+      "motion": "轨道逐条出现，播放头扫过；渲染进度数字落定",
+      "avoid": [
+        "时间线只是色块",
+        "没有轨道标签"
+      ],
+      "visual_kind": "timeline"
+    },
+    {
+      "id": "evidence-before-after",
+      "role": "对比/证据",
+      "seconds": [
+        6,
+        10
+      ],
+      "visual_required": [
+        "旧流程与新流程的真实画面或录屏",
+        "可量化的差异"
+      ],
+      "caption": "旧办法贵在哪，新办法省在哪",
+      "motion": "左右分屏，先旧后新；差异数字落定",
+      "avoid": [
+        "只写“旧/新”不展示过程",
+        "两栏都是抽象字"
+      ],
+      "visual_kind": "beforeafter"
+    },
+    {
+      "id": "outputs-grid",
+      "role": "结果证明",
+      "seconds": [
+        4,
+        6
+      ],
+      "visual_required": [
+        "真实成品缩略图/文件名/发布时间",
+        "数量与总耗时"
+      ],
+      "caption": "5 条成品，一下午",
+      "motion": "5 个成品依次亮起，最后给总耗时",
+      "avoid": [
+        "5 个假渐变块",
+        "没有文件名"
+      ],
+      "visual_kind": "outputs"
+    },
+    {
+      "id": "analogy",
+      "role": "类比",
+      "seconds": [
+        5,
+        8
+      ],
+      "visual_required": [
+        "真实换模/流水线/车间画面，或清晰示意图",
+        "对应到本流程的映射"
+      ],
+      "caption": "像流水线换模：换产品，不换工序",
+      "motion": "站点固定，内容滑过；不要只放字",
+      "avoid": [
+        "纯文字类比",
+        "动画与类比无关"
+      ],
+      "visual_kind": "beforeafter"
+    },
+    {
+      "id": "recap",
+      "role": "结论/顺序",
+      "seconds": [
+        4,
+        6
+      ],
+      "visual_required": [
+        "三步顺序图",
+        "旧/新顺序对照"
+      ],
+      "caption": "先锁稿，再配音，最后剪辑",
+      "motion": "三步自上而下，错误顺序用红色标出",
+      "avoid": [
+        "重复整片内容",
+        "没有顺序关系"
+      ],
+      "visual_kind": "pipeline"
+    },
+    {
+      "id": "cta-end",
+      "role": "行动",
+      "seconds": [
+        3,
+        5
+      ],
+      "visual_required": [
+        "真人/品牌卡/屏幕收尾",
+        "一个明确下一步"
+      ],
+      "caption": "下一条，我把模板发给你",
+      "motion": "静止收尾，最多一处光/线",
+      "avoid": [
+        "空 CTA",
+        "下期预告没有排期"
+      ],
+      "visual_kind": "keyword"
+    }
+  ]
+}

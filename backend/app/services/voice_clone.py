@@ -3,8 +3,8 @@
 
 与 edge-tts 链路（voice.py）的分工：
 - edge：整场合成 + WordBoundary 切句，句间语调带上下文；
-- 克隆：API 没有 WordBoundary，逐句直接合成（每句 ≤20 字，克隆音色是固定
-  timbre，短句稳定性足够），问句/感叹句靠 pitch 微调保留表情。
+- 克隆：API 没有 WordBoundary，逐句直接合成（每句 ≤20 字是配音技术上限，不是写稿字数规则；
+  克隆音色是固定 timbre，短句稳定性足够），问句/感叹句靠 pitch 微调保留表情。
 
 裁剪静音、响度归一、实测时长全部复用 voice.py，逐句 wav 契约不变，
 下游 props / 预混 / 时间轴零改动。

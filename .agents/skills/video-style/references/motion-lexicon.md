@@ -60,3 +60,17 @@ impact 重锤（爆点开局）/ riser 上扬（镜尾蓄力接高潮）/ whoosh
 6. 情绪曲线断裂：高潮镜 intensity <1.1、低谷镜 >1.3 → 修正
 7. 调色与情绪矛盾（高潮镜 saturate<0.8）→ 修正 grade
 8. 首帧不是画面事件（纯留白/抽象装饰/渐变大字）或 `firstFrameEvent` 缺失（科普/讲解类）→ 重做首镜
+
+## 组件动效（micro-motion）
+
+镜头内部的小组件动作（数字滚动/条形生长/线条绘制/文件树展开/卡片翻转/路径流动等）**不在本文件**：
+见 `micro-motions.json`（44 个动作，id/use/duration/easing/intensity/props/avoid）。
+查询：`python -X utf8 backend/tools/micro_motion_library.py --brief` 或 `--suggest "账单 数字 增长"`。
+`plan.shots[].motion` 用它声明本镜动作；`check_motion_variety.py` 查「类型够不够多 / 是否连续重复」（已接入，`--strict` P0=0）。
+`check_motion_visibility.py` 从成片抽 20%/80% 两帧做像素差分，查「动画是不是真在动」（changed_ratio/mean_diff 太低 = 动效不明显）。
+
+### 场景标题与 HUD（2026-12-01）
+
+场景自绘标题必须避开 DataVideo 的 HUD 镜头标签：标题容器 `top ≥ 260`，或在 `top: 205`
+保留一个 24px 副标签做占位。否则会出现「怎么喂」和「分段喂…」叠在一起。
+`check_layout` 目前只读 props，读不到 TSX 里的坐标；这条靠代码审查 + `acceptance_frames` 目检。

@@ -1,0 +1,24 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "s1",
+      "asset": "halftone-collage",
+      "durationSec": 4,
+      "theme": "light",
+      "kicker": "COLLAGE / CUT",
+      "title": "二十\n年",
+      "meta": [
+        "GRAIN 9PX",
+        "OFFSET 08 / 06"
+      ],
+      "caption": "07 / 12",
+      "image": "pic/projects/co-20261125-1/a2-byd-factory.jpg",
+      "number": "07"
+    }
+  ],
+  "bgm": null
+}

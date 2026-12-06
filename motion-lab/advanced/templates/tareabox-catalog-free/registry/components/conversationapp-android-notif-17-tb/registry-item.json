@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "conversationapp-android-notif-17-tb",
+  "type": "hyperframes:component",
+  "title": "Conversationapp Android Notif",
+  "description": "Efecto Tareabox: Conversationapp Android Notif",
+  "tags": [
+    "conversationapp",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "conversationapp-android-notif-17-tb.html",
+      "target": "compositions/components/conversationapp-android-notif-17-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-android-notif-17-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-android-notif-17-tb.png"
+  }
+}

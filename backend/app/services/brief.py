@@ -140,9 +140,15 @@ def build_prompt_pack(
         "> 时长优先用实测值（渲染过）否则按字数估算；实现时以实际音频文件时长为准逐句对齐。",
         "",
     ]
-    plan_shots = [it.get("plan") or {} for it in plan.get("shots", []) if isinstance(it, dict)]
+    plan_items = [it for it in plan.get("shots", []) if isinstance(it, dict)]
     for si, shot in enumerate(script.shots):
-        parts.append(_shot_block(si, shot, plan_shots[si] if si < len(plan_shots) else {}, durations))
+        # plan 镜头可跨幕：按 lines 找到包含本幕首句的渲染镜
+        lid = f"s{si + 1:02d}_0"
+        p = next(
+            (it.get("plan") or {} for it in plan_items if lid in (it.get("lines") or [])),
+            plan_items[si].get("plan") if si < len(plan_items) else {},
+        )
+        parts.append(_shot_block(si, shot, p, durations))
         parts.append("")
 
     parts += [

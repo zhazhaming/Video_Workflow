@@ -67,6 +67,38 @@ def _paths(pid: str):
     return pdir, pdir / "script.json", pdir / "meta.json"
 
 
+def _invalidate_script_dependents(pid: str, script: ScriptDraft) -> None:
+    """脚本内容变化后，清掉或标记所有依赖旧台词/时长的派生物。"""
+    pdir = PROJECTS_DIR / pid
+    render_dir = RENDERS_DIR / pid
+    flow_path = pdir / "flow.json"
+    try:
+        flow = json.loads(flow_path.read_text(encoding="utf-8")) if flow_path.exists() else {}
+    except Exception:  # noqa: BLE001
+        flow = {}
+    gates = flow.setdefault("gates", {})
+    # 调研仍可复用；文案之后的每个确认门都必须重新确认。
+    for key in ("copy", "images", "styles", "review", "preview"):
+        gates[key] = False
+    flow["step"] = 2 if gates.get("research") else 1
+    flow["script_hash"] = director_svc.script_fingerprint(script)
+    flow_path.parent.mkdir(parents=True, exist_ok=True)
+    flow_path.write_text(json.dumps(flow, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # 这些文件都由旧 script 直接派生；保留 research、素材和用户上传的自定义音频/图片。
+    for path in (
+        pdir / "director.json",
+        pdir / "plan.json",
+        pdir / "styles.json",
+        pdir / "review.json",
+        pdir / "durations.json",
+        pdir / "timeline.proposal.json",
+        pdir / "image_prompts.json",
+        render_dir / "props.json",
+    ):
+        path.unlink(missing_ok=True)
+
+
 def _mtime_iso(ts: float) -> str:
     return datetime.fromtimestamp(ts).strftime("%Y-%m-%d %H:%M:%S")
 
@@ -168,7 +200,14 @@ def get_project(pid: str):
 def update_script(pid: str, req: ScriptUpdate):
     meta = _load_meta(pid)
     _, script_path, _ = _paths(pid)
+    old_script = None
+    try:
+        old_script = load_script(pid)
+    except Exception:  # noqa: BLE001
+        pass
     script_path.write_text(req.script.model_dump_json(indent=1), encoding="utf-8")
+    if old_script is None or director_svc.script_fingerprint(old_script) != director_svc.script_fingerprint(req.script):
+        _invalidate_script_dependents(pid, req.script)
     meta["title"] = req.script.title
     meta["updated_at"] = now_iso()
     _, _, meta_path = _paths(pid)

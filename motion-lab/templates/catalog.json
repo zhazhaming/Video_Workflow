@@ -1,0 +1,128 @@
+[
+  {
+    "id": "remocn",
+    "name": "Remocn（Remotion 组件库，792 个组件 + 919 个预设）",
+    "repo_url": "https://github.com/Remocn/remocn",
+    "license": "MIT",
+    "techniques": ["whip-pan", "zoom-blur", "mask-reveal", "rgb-split-glitch", "light-leak", "page-flip", "speed-ramp", "parallax-depth", "count-up", "split-flap-rolodex", "marker-underline", "shader-text-reveal", "kinetic-type"],
+    "local_path": "motion-lab/templates/remocn",
+    "why_useful": "本批最强的 Remotion 动效参考：转场全部实现为 @remotion/transitions 的 TransitionPresentation，可直接搬进竖屏工程；caption-* 系列覆盖逐词字幕，whip-pan / light-leak / zoom-blur / page-turn 等源码就是可抄的实现。"
+  },
+  {
+    "id": "remotion-bits",
+    "name": "Remotion Bits（Remotion 动画组件集）",
+    "repo_url": "https://github.com/av/remotion-bits",
+    "license": "MIT（README 声明，仓库无 LICENSE 文件）",
+    "techniques": ["count-up", "typewriter", "lower-third", "ken-burns", "rgb-split-glitch", "mask-reveal", "kinetic-type"],
+    "local_path": "motion-lab/templates/remotion-bits",
+    "why_useful": "面向 Remotion 的可组合组件，AnimatedText / AnimatedCounter / TypeWriter / LowerThird / KenBurns 都是单文件实现，适合直接改造成竖屏版本；docs/src/bits/examples 有 46 个可运行示例。"
+  },
+  {
+    "id": "remotion-template-tiktok",
+    "name": "Remotion 官方 TikTok 字幕模板",
+    "repo_url": "https://github.com/remotion-dev/template-tiktok",
+    "license": "Remotion 商业许可（模板未提供独立 OSS LICENSE）",
+    "techniques": ["captions", "kinetic-type"],
+    "local_path": "motion-lab/templates/remotion-template-tiktok",
+    "why_useful": "官方 9:16 竖屏字幕模板，演示 Whisper 词级时间戳如何驱动逐词高亮与分页；可借鉴其 CaptionedVideo/SubtitlePage 的切页与安全区处理。注意 Remotion 本身对公司使用有商业许可要求。"
+  },
+  {
+    "id": "shorts-kit",
+    "name": "shorts-kit（竖屏短视频全流程 + 173 张镜头卡）",
+    "repo_url": "https://github.com/howznguyen/shorts-kit",
+    "license": "MIT",
+    "techniques": ["beat-punch", "speed-ramp", "kinetic-type", "parallax-depth", "blinds-wipe", "page-flip", "lower-third", "marker-underline"],
+    "local_path": "motion-lab/templates/shorts-kit",
+    "why_useful": "docs/shots 有 173 张带帧参数的镜头卡（camera/typography/transition/rhythm/effects），是本次动效清单最直接的素材库；src/shared/motion 还给出 GSAP 挂在 Remotion 时钟上的正确写法。"
+  },
+  {
+    "id": "tiktok-video-skills",
+    "name": "iart TikTok 视频技能包（4 个 SKILL）",
+    "repo_url": "https://github.com/iart-ai/tiktok-video-skills",
+    "license": "MIT",
+    "techniques": ["captions", "count-up", "lower-third", "split-flap-rolodex", "kinetic-type"],
+    "local_path": "motion-lab/templates/tiktok-video-skills",
+    "why_useful": "四个竖屏专用技能：caption-animation（词级字幕）、countdown-video（含 digit-flip 翻牌）、lower-thirds、short-form-video（留存节奏）；references 里有可直接照做的参数与 HTML/Remotion 片段。"
+  },
+  {
+    "id": "gl-transition-libs",
+    "name": "gl-transition-libs（GLSL 转场运行时）",
+    "repo_url": "https://github.com/gre/gl-transition-libs",
+    "license": "MIT",
+    "techniques": ["luma-wipe", "whip-pan", "zoom-blur", "page-flip", "rgb-split-glitch"],
+    "local_path": "motion-lab/templates/gl-transition-libs",
+    "why_useful": "把 gl-transitions 的 GLSL 跑在 WebGL/regl/gl-react 上的最小运行时，含 shader 校验与编译工具；要在 Remotion 里用 WebGL 复刻 GLSL 转场时，先看 packages/gl-transition 的 uniform 与渲染循环。"
+  },
+  {
+    "id": "gl-transitions",
+    "name": "gl-transitions（GLSL 转场合集，关键文件抽取版）",
+    "repo_url": "https://github.com/gl-transitions/gl-transitions",
+    "license": "MIT",
+    "techniques": ["luma-wipe", "whip-pan", "zoom-blur", "page-flip", "rgb-split-glitch", "light-leak"],
+    "local_path": "motion-lab/templates/gl-transitions",
+    "why_useful": "原仓库 1GB+（含大量预览图），本次只抽取 29 个与短视频最相关的 .glsl（LumaWipe/WhipPan/CrossZoom/GlitchMemories/InvertedPageCurl 等）和 LICENSE/README，足够作为算法参考。"
+  },
+  {
+    "id": "motion-canvas",
+    "name": "Motion Canvas（代码驱动的动画引擎）",
+    "repo_url": "https://github.com/motion-canvas/motion-canvas",
+    "license": "MIT",
+    "techniques": ["kinetic-type", "parallax-depth", "count-up"],
+    "local_path": "motion-lab/templates/motion-canvas",
+    "why_useful": "用生成器/时间线描述动画，easing、spring、sequence 的抽象很干净；适合借鉴“一个镜头 = 一串 yield 步骤”的组织方式，以及 2D 缓动曲线参数。"
+  },
+  {
+    "id": "animejs",
+    "name": "anime.js（JS 动画引擎）",
+    "repo_url": "https://github.com/juliangarnier/anime",
+    "license": "MIT",
+    "techniques": ["kinetic-type", "count-up", "marker-underline"],
+    "local_path": "motion-lab/templates/animejs",
+    "why_useful": "src/easings 与 timeline/stagger 实现短小清晰，可作为 Remotion interpolate 之外的缓动与交错参数参考；sparse checkout 只保留 src，避免 185MB 的站点资源。"
+  },
+  {
+    "id": "animated-lower-thirds",
+    "name": "Animated Lower Thirds（OBS 人名条）",
+    "repo_url": "https://github.com/noeal-dac/Animated-Lower-Thirds",
+    "license": "MIT",
+    "techniques": ["lower-third"],
+    "local_path": "motion-lab/templates/animated-lower-thirds",
+    "why_useful": "纯 HTML/CSS/JS 的 OBS 人名条，含滑入、停留、滑出与主题色；结构简单，适合直接翻成 Remotion 组件并改成竖屏底部安全区版式。"
+  },
+  {
+    "id": "codrops-kinetic-typo",
+    "name": "Codrops Kinetic Typography",
+    "repo_url": "https://github.com/marioecg/codrops-kinetic-typo",
+    "license": "MIT",
+    "techniques": ["kinetic-type", "mask-reveal"],
+    "local_path": "motion-lab/templates/codrops-kinetic-typo",
+    "why_useful": "用 canvas/WebGL 做字体粒子化与逐字变形的经典 demo，js/gl/Type.js 与 shaders.js 展示字形采样、位移与噪声；适合做标题级 kinetic type 的视觉参考。"
+  },
+  {
+    "id": "lottie-studio",
+    "name": "Lottie Studio（AI 生成/编辑 Lottie）",
+    "repo_url": "https://github.com/diffusionstudio/lottie",
+    "license": "MIT",
+    "techniques": ["lottie-assets", "kinetic-type"],
+    "local_path": "motion-lab/templates/lottie-studio",
+    "why_useful": "浏览器内生成、编辑、导出 Lottie JSON 的工作台，src/lib/lottie.ts 与 export.ts 说明 Lottie 数据结构与导出流程；可作为“动效资产从 Lottie 进 Remotion”的参考。"
+  },
+  {
+    "id": "lottiefiles-motion-design-skill",
+    "name": "LottieFiles Motion Design Skill",
+    "repo_url": "https://github.com/LottieFiles/motion-design-skill",
+    "license": "MIT",
+    "techniques": ["easing", "kinetic-type", "lottie-assets"],
+    "local_path": "motion-lab/templates/lottiefiles-motion-design-skill",
+    "why_useful": "LottieFiles 官方的动效设计原则（timing、easing、choreography、Disney 十二原则），skills/motion-design 下按 director/patterns/reference 组织，可当动作节奏与缓动的检查表。"
+  },
+  {
+    "id": "motion-skills",
+    "name": "Motion Graphics Skills（56 个 AI 动效技能索引）",
+    "repo_url": "https://github.com/iart-ai/motion-skills",
+    "license": "MIT",
+    "techniques": ["kinetic-type", "lower-third", "captions", "data-animation", "tiktok-rhythm"],
+    "local_path": "motion-lab/templates/motion-skills",
+    "why_useful": "iart.ai 开源技能总目录：tiktok-video / explainer / data-animation / lower-third 等 19 个包、56 个技能，按“渲染一帧 → 截图 → 自检”组织；适合当动效落地检查流程的模板。"
+  }
+]

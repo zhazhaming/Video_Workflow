@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-warp-diagonal-wave-10-tb",
+  "type": "hyperframes:component",
+  "title": "Text Warp Diagonal Wave",
+  "description": "Efecto Tareabox: Text Warp Diagonal Wave",
+  "tags": [
+    "text",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-warp-diagonal-wave-10-tb.html",
+      "target": "compositions/components/text-warp-diagonal-wave-10-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-warp-diagonal-wave-10-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-warp-diagonal-wave-10-tb.png"
+  }
+}

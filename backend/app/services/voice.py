@@ -185,7 +185,7 @@ def trim_and_normalize(path: Path) -> float:
             f"atrim=start={start:.3f}:end={end:.3f},"
             "highpass=f=75,"
             "acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160,"
-            "loudnorm=I=-13:TP=-1.0:LRA=11,"
+            "loudnorm=I=-11:TP=-0.8:LRA=11,"
             f"volume={gain:.3f}"
         )
         proc = None
@@ -195,10 +195,10 @@ def trim_and_normalize(path: Path) -> float:
             f"atrim=start={start:.3f}:end={end:.3f},"
             "highpass=f=75,"
             "acompressor=threshold=-20dB:ratio=2.5:attack=8:release=160,"
-            "loudnorm=I=-13:TP=-1.0:LRA=11,"
+            "loudnorm=I=-11:TP=-0.8:LRA=11,"
             f"volume={gain:.3f}",
             f"atrim=start={start:.3f}:end={end:.3f},"
-            "loudnorm=I=-13:TP=-1.0:LRA=11,"
+            "loudnorm=I=-11:TP=-0.8:LRA=11,"
             f"volume={gain:.3f}",
             f"atrim=start={start:.3f}:end={end:.3f},"
             f"volume={gain:.3f}",

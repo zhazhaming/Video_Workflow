@@ -50,11 +50,13 @@ remotion-engine/
 ```
 
 - `colors`：该镜背景两色（hex `#RRGGBB`），默认浅色纸感（浅底深墨 + 低饱和强调色），贴合该幕情绪；不要默认深底霓虹。
-- `lines`：每幕 1~3 句（上限 8），每句 ≤20 字（写稿规则见 video-script skill）。
+- `lines`：每幕 1~3 句（上限 8）；句长按 `video-script/references/script-rules.md`：20 字软目标、28 字硬上限，20–28 字正常，完整因果优先。
+  **`shots` 只是文案/配音单元，不是切镜点**：每个渲染镜覆盖哪些句由 `plan.shots[].lines`
+  显式声明（连续、无重叠、全覆盖），见 §6「分镜点」。
 - `lines[].evidence`（2026-11-22 起，可选）：research.json 节点 id，句子级事实溯源；
   `facts_audit.py --strict` 校验——数字对不上被引用节点 = `evidence_mismatch`（strict 退出码 1）。
-- 幕数参考：`clamp(round(target_seconds / 4), 8, 16)`（60 秒 ≈ 15 幕）；纯创作短 footage 可少于此值，但每幕至少 1 句。
-  科普/讲解类不走此公式，按台阶制（台阶数 = `clamp(round(target/15), 3, 5)`，幕数 台阶数+1 ~ 台阶数×2+1）。
+- 幕数只作参考：故事类 `clamp(round(target_seconds / 4), 8, 16)`，科普类按台阶数；**不为凑幕数切碎或强行合并**，
+  切点以「一句话/一个因果步骤不被劈开」为准。
 
 ### asset.json（真实素材登记表，批次二，2026-11-22 起）
 
@@ -80,7 +82,8 @@ business（LedgerBars/TimelineRail/MoneyFlow/ArchiveCard）。gen 场景优先 i
 `quote/who`（quote 节点必填，逐字原话）、`assets[]`（素材线索，视频制作阶段消费）、顶层 `as_of`（调研日期）。
 权威校验实现：`backend/tools/check_dossier.py`；审计实现：`backend/tools/facts_audit.py`
 （k/w 后缀、中文数字、evidence 句级溯源——2026-11-22 v2）。
-文案闸门全集：critic_script → check_opening → check_tone → check_explain → check_flow → facts_audit（六个退出码全 0 才交付）。
+文案闸门：`review_script.py` 主闸门（≥18/25、无维度≤2、无 high finding、复述测试通过）；
+`check_opening/tone/explain/flow` 统一 `--advisory` 只报告；`facts_audit.py --strict` 仍硬拦截。
 
 ## 3. line id 与时长/停顿公式
 
@@ -97,11 +100,15 @@ business（LedgerBars/TimelineRail/MoneyFlow/ArchiveCard）。gen 场景优先 i
 | pauseAfter | 0.50 | 0.55 | 0.38 | 0.20 | 0.40 | 0.30 |
 
 > 2026-11 P0+P1：不再所有句都写 0.4（旧值 + 0.45 缓冲会让每句静音约 1.1s，全片近一半在等）。
-> `build_props.py` 会按上表自动给 `pauseAfter`；`voice.py` / `timeline.ts` 只负责加 0.12 缓冲。
+> `build_props.py` 会按上表自动给 `pauseAfter`；`backend/app/timeline_spec.py` / `timeline.ts` 只负责加 0.12 缓冲。
 
 ## 4. props.json（渲染输入，RenderProps，camelCase）
 
 只有这份 JSON 喂给 `npx remotion render --props=`。由 `video-production` 阶段组装。
+
+> 本 schema 是 **DataVideo / TalkVideo** 的 props。**EditorialVideo（杂志编辑风）** 是另一套 props：
+> `shots[].asset` 选 12 个素材之一、每镜固定 `durationSec`，见
+> `video-production/references/engine-contract.md §3.5` 与 `video-style/references/editorial-motion-library.md`。
 
 ```json
 {
@@ -206,7 +213,7 @@ business（LedgerBars/TimelineRail/MoneyFlow/ArchiveCard）。gen 场景优先 i
               "items": null, "from": null, "to": null }],
   "look": { "mode": "dark", "bg": "dark", "accent": "#FFD166", "subtitleStyle": "bold" },
   "safeScale": 0.8, "grainOpacity": 0.045,
-  "bgm": { "src": "bgm/hove.mp3", "volume": 0.42, "bpm": 101.3, "beats": [0.0, 0.59] },
+  "bgm": { "src": "bgm/fluxxwave.mp3", "volume": 0.42, "bpm": 101.3, "beats": [0.0, 0.59] },
   "sfx": true
 }
 ```
@@ -239,20 +246,20 @@ business（LedgerBars/TimelineRail/MoneyFlow/ArchiveCard）。gen 场景优先 i
 - 现有闸门：`check_visual_density.py` 的 `purpose` 校验与句级覆盖会读 `plan.shots[].purpose` / `visual`，
   HUD/章节不影响文案闸门。
 
-## 5. 时间轴常量（timeline.ts ⇄ voice.py 强制同步）
+## 5. 时间轴常量（timeline.ts ⇄ timeline_spec.py 强制同步）
 
-`remotion-engine/src/dv/timeline.ts` 与 `backend/app/services/voice.py` 的预混音数学逐帧对齐：
+`remotion-engine/src/dv/timeline.ts` 与 `backend/app/timeline_spec.py` 的预混音数学逐帧对齐：
 `FPS=30`，`INTRO_FRAMES=48`(1.6s)，`TRACK_LEAD=0.45`，`TRACK_TAIL=0.4`，`TRACK_GAP=0.22`，
 `TRACK_PAUSE_BONUS=0.12`，转场重叠帧 `{whip:11, zoom:13, flash:7, cut:3, glitch:10, slide:12, dissolve:16}`。
 
-**offset 也必须落在拍网格上**：`offset = snap(max(2.0, (INTRO_FRAMES-15)/30), beats, 0.45)`。
+**offset 也必须落在拍网格上**：`titleCard=false → offset=0`；否则 `offset = snap(max(2.0, (INTRO_FRAMES-15)/30), beats, 0.45)`。
 110 BPM 时是 2.182s（旧逻辑取 2.0 会让所有切点整体偏 0.18s，BGM 重音再按绝对拍域吸附就晚了）。
-`build_props.py` 的切点算法必须与 `timeline.ts` / `voice.py` 完全一致：
+`build_props.py` 的切点算法必须与 `timeline.ts` / `timeline_spec.py` 完全一致：
 “保底（不侵入上一镜）→ 吸附 → 若吸附后仍低于保底，取保底之后的下一拍”。
 
 **这三处（timeline.ts / voice.py / build_props.py）任何一边改动必须同步另外两处**（预混整轨 `track.wav` 按同一套常量布局，否则人声、字幕、BGM 三轨漂移）。整轨预混由 `backend/tools/premix_track.py` 完成，它调用 voice.py，不复制数学。
 
-时长估算：成片总秒 ≈ `offset(≥2.0，按拍吸附) + Σ(每镜: 0.45 + Σ(句时长+句停顿+0.12) + tail 默认 0.4) + 1.0`，preview 用 `--frames 0-299`（前 10 秒）。
+时长估算：成片总秒 ≈ `offset(0 或 ≥2.0，按拍吸附) + Σ(每镜: 0.45 + Σ(句时长+句停顿+0.12) + tail 默认 0.4) + 1.0`，preview 用 `--frames 0-299`（前 10 秒）。
 
 ## 6. plan.json（风格/分镜方案 + 模板判定落库）
 
@@ -264,7 +271,8 @@ business（LedgerBars/TimelineRail/MoneyFlow/ArchiveCard）。gen 场景优先 i
   "safeScale": 0.8,
   "kicker": "...", "pacing": "节奏曲线一句话",
   "shots": [
-    { "hash": "可选，缓存用", "plan": { "camera": "push", "intensity": 1.0, "transition": "dissolve",
+    { "hash": "可选，缓存用", "lines": ["s01_0", "s01_1"],
+      "plan": { "camera": "push", "intensity": 1.0, "transition": "dissolve",
       "grade": {...}, "grain": 0.06, "overlay": null, "sfxMoment": null, "atmosphere": null,
       "emphasis": ["关键词"], "layout": "statement", "align": "left", "textStyle": "display" } }
   ]
@@ -272,8 +280,39 @@ business（LedgerBars/TimelineRail/MoneyFlow/ArchiveCard）。gen 场景优先 i
 ```
 
 props 可含 `sceneStarts`（各镜全局起点秒，已吸附拍上；build 工具写入，qa_report/卡点对齐消费）。
-组装 props 时把 `plan.shots[i].plan` 映射进 `RenderShot`（`intensity→camIntensity`、`transition→enterTransition`、`grain→顶层 grainOpacity 平均值`），并过滤 `emphasis` 为该句台词子串。
+组装 props 时先按 `plan.shots[i].lines` 展开本镜台词（缺 `lines` 直接报错，见 §6），再把 `plan.shots[i].plan` 映射进 `RenderShot`（`intensity→camIntensity`、`transition→enterTransition`、`grain→顶层 grainOpacity 平均值`），并过滤 `emphasis` 为该句台词子串。
 **`plan.safeScale` 默认 0.8**（抖音竖屏安全画幅，见 §4 与 `platform-presets.md`）；`camIntensity` 同步 ≤1.1。
+
+### 分镜点（2026-11 定稿：唯一入口）
+
+**切镜点只由 `plan.shots` 决定，代码不再按 script 的幕自动切镜**——旧「一幕一刀」入口、
+`cut` 开关、按秒数/句数判切镜的 V102/V103 与幕数闸门（`check_explain` 的 `shot_count`）全部删除。
+按幕机械切会把一句完整解释劈到两镜，切点两侧语意断裂。
+
+- **`plan.shots[i].lines`**：本镜覆盖的台词 id 数组，必须按播放顺序**连续、无重叠、无遗漏**
+  覆盖 script 的全部台词。切镜点 = 每个 plan 镜头的起点。
+- 一镜可跨多幕、1~8+ 句：把多幕的台词 id 连着写进同一镜即可；镜头属性
+  （`camera/scene/visual/label/colors`）取该镜第一句所属的幕（锚点幕）。
+- 配音 id 仍是 `s{幕号}_{句号}`，并镜不触发重新配音。
+- 缺 `lines` / 有缝 / 重叠 / 漏句 → `build_props` 与 `check_visual_density` 都直接报输入错误，
+  **不会静默回退成按幕切**；无 plan 的纯渲染才用 `script_spans` 做 1:1 兜底（不是切镜策略）。
+- 章节与 BGM 事件里的 `shot` 号都是**渲染镜号**（`plan.shots` 下标 1 基），不是 script 幕号。
+- 长镜仍要保证镜内推进：`cameraPerLine` 运镜、`visual` 卡、gen 场景节拍或 `motionPulse`；
+  一镜到底且画面不动按 V106/V101 拦（无画面载体，与切点无关）。
+- 旧项目迁移：`python -X utf8 backend/tools/migrate_plan_lines.py --apply`（按原 1:1 切点补 `lines`）。
+
+### 镜内元素（timeline）纪律（2026-12-03 起，硬规则）
+
+> 事故：ai-skill-07ca92 v2 的 shot3 用 `timeline` mask 把字幕「装一次，以后都按你的标准」又写了一遍，
+> 压在中场卡片上、被裁成半句，既重叠又像字幕重复。根因：把 timeline 当成“第二套字幕”用。
+
+- `plan.shots[].plan.timeline` 只承载**字幕之外**的内容：数字滚动（count）、图示路径（path）、
+  标签/编号、非文字图示；**禁止复述台词字幕**（`mask/cascade` 的 `text/words/lines` 与字幕重合 → V111）。
+- 文字类元素必须给 `y`，并避开字幕带（y>1400）与卡片区；常驻时间 ≤ 镜长 60%，不要全程压在画面上。
+- 一镜要“动”，优先用 gen 场景的 p 驱动动画或非文字原语（`path/count/depth/parallax`）；
+  靠重复文字条“制造动效”直接判不合格。
+- 确定性测量：`check_visual_density.py` 的 **V111**（strict 时是 error）；长镜（≥8s）既无 gen 场景、
+  也无 timeline 时由 **V112** 提示「只靠一张卡撑着、画面会停」。
 
 ## 7. 交付与验收基线
 
@@ -326,3 +365,11 @@ props 可含 `sceneStarts`（各镜全局起点秒，已吸附拍上；build 工
 自动回流：发布中心任务发布成功 → 自动登记（`publish_stats.register_published`）；
 每日一次 / `POST /api/publish/stats/sync` / `tools/publish_log.py sync` →
 创作者中心「内容管理」页抓表现数据按标题回填（同一台账条目一天最多一条）。
+
+## 7. 视频格式（Format v1）
+
+**格式的唯一事实源**：`../video-script/references/format-v1.md`（七件套、禁用项、90 秒配比、版本演进）。
+**机器闸门**：`backend/tools/format_lint.py`（`--stage script` / `--stage props`，只警告不阻断）。
+**视觉配方**：`../video-style/references/screen-proof.md`（实屏证据风格）。
+
+本文件不重复格式阈值；三处互相引用，改规则先改 format-v1.md，再同步闸门，其它文档不动。

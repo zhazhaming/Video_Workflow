@@ -6,7 +6,7 @@ script/research **重算**——facts_audit.json 只是落库快照，以服务�
 
 数字断言的提取范围：阿拉伯数字 + 常用计量/比较单位（%、倍、万、亿、年、美元、人…）
 + 网络计数后缀（16.5k / 3w，2026-11-22 v2 修复：此前 k/w 后缀被当成型号字母整条跳过）。
-中文数字（二十万、三点五亿）同样纳入。制作参数类数字（等 3 秒、每句 20 字、1080px）
+中文数字（二十万、三点五亿）同样纳入。制作参数类数字（等 3 秒、每句字数、1080px）
 不是事实断言，自动跳过；型号/规格（K70、5G、A18：字母紧贴数字）跳过。
 
 匹配规则（逐条放宽，命中即 verified 并回填来源 URL）：
@@ -176,7 +176,9 @@ def _close(a: float, b: float) -> bool:
 
 
 def _node_text(node: dict) -> str:
-    parts = [str(node.get(k) or "") for k in ("year", "title", "what", "why")]
+    # v2 节点（research.json v2）用 text 字段；v1 用 year/title/what/why。
+    # 不读 text 会让 v2 项目里每个数字都被判 evidence_mismatch（2026-12-02 修）。
+    parts = [str(node.get(k) or "") for k in ("year", "title", "what", "why", "text")]
     srcs = [s for s in (node.get("sources") or []) if isinstance(s, dict)]
     parts += [str(s.get("title") or "") for s in srcs]
     return _norm(" ".join(parts))

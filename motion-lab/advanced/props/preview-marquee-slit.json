@@ -1,0 +1,25 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "s1",
+      "asset": "marquee-slit",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "MARQUEE / 35MM",
+      "title": "VERTICAL\nINTEGRATION",
+      "meta": [
+        "BYD",
+        "2026",
+        "SHENZHEN"
+      ],
+      "caption": "08 / 12",
+      "image": "pic/projects/co-20261125-1/a3-byd-seal.jpg",
+      "number": "08"
+    }
+  ],
+  "bgm": null
+}

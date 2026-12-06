@@ -26,6 +26,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 
 from app.services import routes  # noqa: E402
+from app.services.shot_groups import plan_spans  # noqa: E402
 from app.timeline_spec import (  # noqa: E402
     DEFAULT_OVERLAP,
     FPS,
@@ -130,6 +131,9 @@ def main() -> int:
     ap.add_argument("--script", default="script.json", help="script 文件名（缺省 script.json；验证用 script.v2.json）")
     ap.add_argument("--durations", default="durations.json", help="实测时长文件名（缺省 durations.json）")
     ap.add_argument("--out", default=None, help="props 输出路径（缺省 storage/renders/<pid>/props.json）")
+    ap.add_argument("--timeline", default=None,
+                    help="镜内编排 sidecar（{\"镜号\": [TimelineItem...]}）；给了就覆盖/补进对应镜头，"
+                         "用于 A/B 预览而不改 plan.json")
     ap.add_argument("--emit-events", action="store_true", help="额外输出 gen_event_bgm 的 --events 参数串")
     args = ap.parse_args()
 
@@ -152,6 +156,12 @@ def main() -> int:
     cfg = json.loads((proj / "build_config.json").read_text(encoding="utf-8"))
     dur_file = proj / args.durations
     durations = json.loads(dur_file.read_text(encoding="utf-8")) if dur_file.exists() else {}
+    # 分镜点唯一入口：plan.shots[i].lines 显式声明本镜台词范围（不存在按幕自动切镜）。
+    try:
+        spans = plan_spans(script, plan)
+    except ValueError as e:
+        print(json.dumps({"error": str(e)}, ensure_ascii=False))
+        return 2
 
     pid = cfg.get("pid") or args.project
     bpm = float(cfg.get("bpm", 110.0))
@@ -164,8 +174,7 @@ def main() -> int:
     sweep_shot = int(cfg.get("sweep_shot", 1))
     bgm_events_cfg = cfg.get("bgm_events") or []
     safe_scale = cfg.get("safe_scale", plan.get("safeScale"))  # 抖音安全画幅：config 优先，缺省回落 plan.safeScale
-    plan_shots = [it.get("plan") or {} for it in plan.get("shots", [])]
-    chapters_cfg, shot_chapter = chapter_map(plan, cfg, len(script["shots"]))
+    chapters_cfg, shot_chapter = chapter_map(plan, cfg, len(spans))
     header = header_spec(plan, cfg)
 
     # 曲库曲的真实节拍网格（可选）：beats / beats_file 优先于等距网格，
@@ -185,35 +194,41 @@ def main() -> int:
     # 有片头卡时先 max(2.0,...)，再吸附到拍（不是"取下一个拍"）
     offset = 0.0 if intro_frames == 0 else snap(max(2.0, raw_off), beats_grid, 0.45)
 
+    # 每个 span = 一个渲染镜；切镜点只由 plan.shots 决定，不再按 script 幕切。
     shots, scenes_meta = [], []
     cursor = 0.0
-    for si, shot in enumerate(script["shots"], start=1):
-        p = plan_shots[si - 1] if si - 1 < len(plan_shots) else {}
+    for gi, span in enumerate(spans, start=1):
+        anchor = span["anchor"]
+        anchor_shot = script["shots"][anchor]
+        p = span["plan"]
         lines, t = [], TRACK_LEAD
         line_starts: list[float] = []
-        for li, line in enumerate(shot["lines"]):
-            lid = f"s{si:02d}_{li}"
-            dur = durations.get(lid) or max(0.8, len(line["text"]) / 4.5)
-            is_last = li == len(shot["lines"]) - 1
-            pa = pause_after(line["text"])
+        for li, ln in enumerate(span["lines"]):
+            lid, text = ln["id"], ln["text"]
+            dur = durations.get(lid) or max(0.8, len(text) / 4.5)
+            is_last = li == len(span["lines"]) - 1
+            pa = pause_after(text)
             pause = 0.0 if is_last else pa + TRACK_PAUSE_BONUS
-            emp = [w for w in (p.get("emphasis") or []) if w and w in line["text"]][:4]
+            emp = [w for w in (p.get("emphasis") or []) if w and w in text][:4]
             lines.append({
-                "id": lid, "text": line["text"], "durationSec": round(dur, 3),
+                "id": lid, "text": text, "durationSec": round(dur, 3),
                 "audio": f"voice/projects/{pid}/{lid}.wav",
                 "pauseAfter": pa, "emphasis": emp or None,
             })
             line_starts.append(round(t, 3))
             t += dur + (0.0 if is_last else pause)
         dur_s = t + TRACK_TAIL
-        scenes_meta.append({"shot": si, "unsnapped": cursor, "dur": dur_s, "line_starts": line_starts})
-        ci = shot_chapter.get(si)
+        scenes_meta.append({
+            "shot": gi, "anchor": anchor + 1, "lines": [ln["id"] for ln in span["lines"]],
+            "unsnapped": cursor, "dur": dur_s, "line_starts": line_starts,
+        })
+        ci = shot_chapter.get(gi)
         surface = p.get("surface") or (chapters_cfg[ci]["surface"] if ci is not None and ci < len(chapters_cfg) else None)
-        colors = list(shot["colors"])
+        colors = list(anchor_shot["colors"])
         if surface == "dark":
             colors = darken_colors(colors)
         shots.append({
-            "year": shot.get("year", ""), "label": shot.get("label", ""), "colors": colors,
+            "year": anchor_shot.get("year", ""), "label": anchor_shot.get("label", ""), "colors": colors,
             "tail": TRACK_TAIL, "lines": lines,
             "surface": surface,
             "camera": p.get("camera"), "camIntensity": p.get("intensity"),
@@ -224,7 +239,30 @@ def main() -> int:
             "scene": p.get("scene"),
             "sfxMoment": p.get("sfxMoment"), "atmosphere": p.get("atmosphere"),
         })
+        # 镜内编排（P1-A2）：plan 里写了 timeline 才带出去；没写就完全不加字段，
+        # 保证老项目的 props 与改动前逐字节一致。
+        _tl = p.get("timeline")
+        if _tl:
+            shots[-1]["timeline"] = _tl
         cursor += dur_s
+
+    # 镜内编排 sidecar：{"镜号": [TimelineItem...]}（镜号 1 起，对应 plan.shots 下标 +1）
+    if getattr(args, "timeline", None):
+        tl_path = Path(args.timeline)
+        if not tl_path.is_file():
+            print(f"timeline sidecar 不存在：{tl_path}", file=sys.stderr)
+            return 2
+        tl_map = json.loads(tl_path.read_text(encoding="utf-8"))
+        applied = 0
+        for k, items in (tl_map or {}).items():
+            try:
+                idx = int(k) - 1
+            except (TypeError, ValueError):
+                continue
+            if 0 <= idx < len(shots) and items:
+                shots[idx]["timeline"] = items
+                applied += 1
+        print(f"[timeline] 已合入 {applied} 个镜头", file=sys.stderr)
 
     # 切镜起点：全局拍域吸附（offset 也落在拍网格上），保底→吸附→保底后下一拍
     starts = [0.0]
@@ -242,23 +280,19 @@ def main() -> int:
         sm["start"] = round(starts[i], 3)
         sm["global_start"] = round(offset + starts[i], 3)
 
-    # 章节时间轴（HUD 用）：首镜起点 → 下一章首镜起点，末章到片尾
+    # 章节时间轴（HUD 用）：首镜起点 → 下一章首镜起点，末章到片尾。
+    # 章节里的 shot 号是渲染镜号（plan.shots 下标），不是 script 幕号。
+    group_chapter = [shot_chapter.get(i) for i in range(1, len(spans) + 1)]
     chapters_out: list[dict] = []
     for ci, ch in enumerate(chapters_cfg):
-        idxs = [s for s in ch["shots"] if 1 <= s <= len(scenes_meta)]
-        if not idxs:
+        gi = next((i for i, c in enumerate(group_chapter) if c == ci), None)
+        if gi is None:
             continue
-        first = min(idxs)
-        start = offset + scenes_meta[first - 1]["start"]
-        next_first = None
-        for later in range(ci + 1, len(chapters_cfg)):
-            cand = [s for s in chapters_cfg[later]["shots"] if 1 <= s <= len(scenes_meta)]
-            if cand:
-                next_first = min(cand)
-                break
+        start = offset + scenes_meta[gi]["start"]
+        next_gi = next((i for i in range(gi + 1, len(spans)) if (group_chapter[i] or 0) > ci), None)
         end = (
-            offset + scenes_meta[next_first - 1]["start"]
-            if next_first
+            offset + scenes_meta[next_gi]["start"]
+            if next_gi is not None
             else offset + sum(sm["dur"] for sm in scenes_meta) + 1.0
         )
         chapters_out.append(

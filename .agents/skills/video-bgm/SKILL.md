@@ -10,7 +10,7 @@ BGM 有两条路：**曲库选曲**（快）与**程序化生成**（可控卡�
 ## 流程
 
 1. **定情绪曲线**：从 script.json 提炼全片情绪（低谷→积蓄→爆发→收尾），标出 1~5 个"重点事件"（数据爆点/反转/高潮）及其期望出现位置。
-2. **路线 A · 曲库选曲**：`public/bgm/` 现有曲目按气质选（`warm_piano` 暖钢琴治愈、`tense_pad` 紧张铺底、`uplifting` 昂扬）；情绪词→搜曲词映射见 `references/music-knowledge.md`。在线 CC 曲库搜索（Openverse/Jamendo，NC/ND 过滤）需要时包装 `app/services/music_search.py`。BPM 未知时用 `backend/tools/beat_analyze.py` 分析节拍。
+2. **路线 A · 曲库选曲**：先读 `remotion-engine/public/bgm/INDEX.md`（自动列出现有曲目、时长、BPM、拍数），**以目录为准**，别凭记忆写曲名（曲库会被替换，旧名如 `warm_piano`/`tense_pad` 早已不在）。气质映射见 `references/music-knowledge.md`；BPM/beats 直接取同名 `.beats.json`，缺失时跑 `backend/tools/beat_analyze.py`。在线 CC 曲库搜索（Openverse/Jamendo，NC/ND 过滤）需要时包装 `app/services/music_search.py`。
 3. **路线 B · 程序化生成**（事件卡点首选）：
    ```bash
    cd backend && python tools/gen_event_bgm.py --bpm 120 --bars 30 \
@@ -18,6 +18,15 @@ BGM 有两条路：**曲库选曲**（快）与**程序化生成**（可控卡�
    ```
    产出 `public/bgm/<out>.mp3` + `<out>.beats.json`（节拍网格秒数 + 事件重音表）。事件秒数从分镜时间轴反推（见下）。
 4. **回填 props**：`bgm: {"src": "bgm/<out>.mp3", "volume": 0.7~0.8, "bpm": <bpm>, "beats": [<网格秒>...]}`——**beats 必须填**，渲染端据此把切镜吸附到拍上（容差 0.35s）。
+
+## 新增曲目（2026-12-03 起）
+
+曲库统一 mp3（渲染端最稳），每条必须配 `.beats.json`，否则切镜吸附不到拍：
+
+1. 转码：`ffmpeg -y -i "x.flac" -codec:a libmp3lame -b:a 256k -ar 44100 remotion-engine/public/bgm/<name>.mp3`
+2. 分析：`cd backend && python tools/beat_analyze.py --audio <name>.mp3`，把 stdout 的 JSON 原样写成 `public/bgm/<name>.beats.json`
+3. 建索引：`cd backend && python tools/bgm_index.py`（刷新 `public/bgm/INDEX.md`）
+4. 命名：小写 + 下划线，不带空格/版本号；非 CC 曲目在索引里注明「版权自核」，发布前确认授权
 
 ## 事件卡点的时间反推（关键，先于生成做）
 

@@ -433,12 +433,25 @@ def patch_plan(pid: str, beats: list[dict], ok_slugs: list[str], look: dict) -> 
     if not plan:
         return 0
     n = len(plan.get("shots") or [])
+    has_lines = any(isinstance(it, dict) and it.get("lines") for it in plan.get("shots") or [])
     scene = {"kind": "", "palette": list(look.get("palette") or []) or None, "accent": look.get("accent")}
     patched = 0
     for i, b in enumerate(beats):
         if i >= len(ok_slugs):
             break
-        idx = b["shot_index"] - 1
+        shot_no = b["shot_index"]
+        idx = shot_no - 1  # 旧缓存（无 lines）按 1:1
+        if has_lines:
+            # plan 镜头可跨幕：找到包含该幕任意一句的渲染镜
+            prefix = f"s{int(shot_no):02d}_"
+            idx = next(
+                (
+                    pi
+                    for pi, item in enumerate(plan["shots"])
+                    if any(str(lid).startswith(prefix) for lid in item.get("lines") or [])
+                ),
+                -1,
+            )
         if not (0 <= idx < n):
             continue
         item = plan["shots"][idx]

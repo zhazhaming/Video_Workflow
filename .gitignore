@@ -73,3 +73,13 @@ remotion-engine/public/_*.html
 
 # 会话临时脚本与对比产物（不入库）
 /.tmp/
+.tmp-douyin-frames/
+.tmp-douyin-analysis/
+.tmp-shot/
+.tmp-ref/
+.tmp-shot/
+.material-library/
+material library/
+backend/_tmp_*.py
+.acl-reports/
+motion-lab/videos/*.mp4

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "visual-keyboard-shortcut-04-tb-v",
+  "type": "hyperframes:component",
+  "title": "Visual Keyboard Shortcut (Vertical)",
+  "description": "Chips de teclas de atajo aparecen una a una con label debajo, en formato vertical 9:16",
+  "tags": [
+    "visual",
+    "keyboard",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "visual-keyboard-shortcut-04-tb-v.html",
+      "target": "compositions/components/visual-keyboard-shortcut-04-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-keyboard-shortcut-04-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-keyboard-shortcut-04-tb-v.png"
+  }
+}

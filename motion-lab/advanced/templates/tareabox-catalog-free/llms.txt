@@ -1,0 +1,53 @@
+# Tareabox HyperFrames Catalog
+
+> 100+ video composition items for HyperFrames (HTML-based video framework):
+> Blocks + components, each in vertical (9:16) + horizontal (16:9). By Natalie Digital (Natalie Abadie). See LICENSE.
+
+## What this repo provides
+
+Two types of items, both self-contained HTML files with embedded CSS, GSAP animations, and timeline data:
+
+- **Blocks** — full-screen scenes with their own background. Use as standalone composition (mount via `data-composition-src`).
+- **Components** — transparent overlays. Layer on top of any block, video, or composition (paste-inline per official `hyperframes-registry` skill).
+
+Both come in vertical (1080×1920 for Reels/TikTok/Shorts) and horizontal (1920×1080 for YouTube) variants.
+
+## Categories
+
+**Blocks** (full scenes):
+- **layout** — YouTube setups (PIP, watchlater, split-screen, tier-list), tutorials, recap, hooks
+- **conversationapp** — iMessage, WhatsApp, Discord, gif-chat, android/imessage-pure notifs (full-screen scenes)
+- **visual** — effects with integral video (meme-cutin, gif-burst, gif-stickers, gif-crumple, zoom-indicator, pov-meme)
+- **text** — neon-flashing, neon-glow, chapter-reveal (full-screen typography scenes)
+
+**Components** (transparent overlays):
+- **text** — typewriter, warp, kinetic, glitch, headline-highlight, fullscreen-statement, etc.
+- **conversationapp** — instagram-dm, ios-notif, instagram-comment, slack, tweet, tweet-quote (cards)
+- **visual** — callouts (tip/note/warning), keyboard-shortcut, progress-bar, timestamp-cue
+- **layout** — recap-card, lower-third, video-caption, video-hero, video-hook (overlay treatments)
+- **data** — checklist, metric-flip
+
+## Install
+
+Add to your project's `hyperframes.json`:
+```json
+{ "registry": "https://raw.githubusercontent.com/Tareabox/tareabox-catalog-free/main/registry" }
+```
+Then:
+```bash
+npx hyperframes add <name>
+```
+
+Blocks install to `compositions/<name>.html`. Components install to `compositions/components/<name>.html`.
+
+Or `git clone` and copy items manually from `registry/blocks/{name}/` (blocks) or `registry/components/{name}/` (components).
+
+## Live preview
+
+All items rendered: https://tareabox.com/hf-catalog-free/
+
+## Brand
+
+- Creator brand: **Natalie Digital** (YouTube/social)
+- Copyright holder: **Natalie Abadie** (see LICENSE)
+- Product: **Tareabox** (https://tareabox.com)

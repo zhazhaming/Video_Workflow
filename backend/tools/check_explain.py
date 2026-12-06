@@ -193,17 +193,11 @@ def check(lines: list[dict], mech: dict, target: float, strict: bool) -> dict:
     joined = "".join(it["text"] for it in lines)
     timed = estimate_times(lines)
 
-    # 1) 台阶与幕数
+    # 1) 台阶（内容结构参考值）。分镜点/幕数由 agent 按语意定，不再判 shot_count：
+    #    代码控制切句会把完整解释劈开，切点两侧语意断裂（2026-11 定稿，旧规则已删除）。
     steps_n = int(round(target / STEPS_PER))
     steps_n = max(STEPS_MIN, min(STEPS_MAX, steps_n))
     shot_n = len({it["shot"] for it in lines})
-    lo, hi = steps_n + 1, steps_n * 2 + 1
-    if not (lo <= shot_n <= hi):
-        issues.append({
-            "code": "shot_count",
-            "msg": f"{target:.0f}s 片有 {shot_n} 幕（{steps_n} 台阶 → 应 {lo}~{hi} 幕）",
-            "hint": "科普按 15s 一个台阶排：每台阶 1~2 镜，别按 4 秒一镜切碎解释空间",
-        })
 
     # 2) 因果推进率
     causal_idx = [i for i, it in enumerate(timed) if _has_any(it["text"], CAUSAL_WORDS)]
@@ -408,7 +402,7 @@ def judge(lines: list[dict], mech: dict) -> dict:
                     "model": model["model"],
                     "messages": [{"role": "user", "content": JUDGE_PROMPT.replace("{lines}", joined)}],
                     "temperature": 0.2,
-                    "max_tokens": 3000,  # 推理模型先输出 reasoning，太小的上限会让 content 为空
+                    "max_tokens": 3000 * (_attempt + 1),  # 推理模型先输出 reasoning；上限不足时 content 为空，重试加倍
                 },
                 timeout=90,
             )

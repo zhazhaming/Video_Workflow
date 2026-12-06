@@ -1,0 +1,30 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "conversationapp-instagram-dm-11-tb-v",
+  "type": "hyperframes:component",
+  "title": "Conversationapp Instagram DM (Vertical)",
+  "description": "Vertical 9:16 — Card de Instagram DM con avatar y mensaje gradient en formato vertical 9:16",
+  "tags": [
+    "conversationapp",
+    "instagram",
+    "dm",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "conversationapp-instagram-dm-11-tb-v.html",
+      "target": "compositions/components/conversationapp-instagram-dm-11-tb-v.html",
+      "type": "hyperframes:snippet"
+    },
+    {
+      "path": "tb-media/tb-natalie-digital-avatar.png",
+      "target": "assets/tb-media/tb-natalie-digital-avatar.png",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-instagram-dm-11-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-instagram-dm-11-tb-v.png"
+  }
+}

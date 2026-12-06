@@ -1,0 +1,26 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "s1",
+      "asset": "contact-sheet",
+      "durationSec": 4,
+      "theme": "light",
+      "kicker": "CONTACT / 35MM",
+      "title": "选片\nCONTACT",
+      "meta": [
+        "BYD",
+        "2026",
+        "SHENZHEN"
+      ],
+      "caption": "12 / 12",
+      "image": "pic/projects/co-20261125-1/a1-byd-battery.jpg",
+      "image2": "pic/projects/co-20261125-1/bg05-assembly-line.jpg",
+      "number": "3"
+    }
+  ],
+  "bgm": null
+}

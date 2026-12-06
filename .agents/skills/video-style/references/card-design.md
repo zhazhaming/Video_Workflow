@@ -2,7 +2,7 @@
 
 > 引擎已经开放卡片层：`visual.layout` + `visual.style` + `visual.render`。
 > 目标不是“每张卡都长一样”，而是**每张卡为台词服务**：该大就大、该让位就让位、该换排版就换排版。
-> 契约见 `video-production/references/engine-contract.md §3.1`。
+> 契约见 `../../video-production/references/engine-contract.md §3.1`。
 
 ## 1. 先选版式（layout）
 
@@ -59,3 +59,9 @@ plan 里写 `visual:{kind:"stat", render:"gen:<pid>:card01", layout:"poster", st
 - 这张卡是不是只是“把台词再写一遍”？是 → 删卡，把时间让给场景。
 - 同一镜有没有两个主角（场景主体 + 大卡）？有 → 卡片降级为角标或延后出现。
 - 全片卡片的版式/位置/进场是否至少有两种变化？全一样 = 新的模板感。
+
+## 19 种卡的版式与令牌（2026-12-03）
+
+新增 6 张卡（`progress/steps/versus/kpi/stack/ring`）的版式、数据约定与"什么时候用哪张"，
+见 `video-production/references/engine-contract.md §3.1` 与 `remotion-engine/src/dv/tokens.ts`。
+**新卡一律从 `tokens.ts` 取间距/圆角/字号，不许写裸数字。**

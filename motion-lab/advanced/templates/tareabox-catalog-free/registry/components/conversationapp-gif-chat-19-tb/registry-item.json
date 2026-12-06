@@ -1,0 +1,25 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "conversationapp-gif-chat-19-tb",
+  "type": "hyperframes:component",
+  "title": "Conversation App — GIF Chat (Horizontal)",
+  "description": "Horizontal 16:9 — Talking head con burbuja iMessage flotante con GIF de reacción en la esquina inferior izquierda. La cara queda a la derecha para no chocarse.",
+  "tags": [
+    "conversationapp",
+    "chat",
+    "gif",
+    "horizontal",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "conversationapp-gif-chat-19-tb.html",
+      "target": "compositions/components/conversationapp-gif-chat-19-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-gif-chat-19-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-gif-chat-19-tb.png"
+  }
+}

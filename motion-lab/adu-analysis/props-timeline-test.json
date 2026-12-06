@@ -1,0 +1,736 @@
+{
+ "title": "比亚迪：卖 427 万辆，一台车只赚 9400 块",
+ "shots": [
+  {
+   "year": "",
+   "label": "全球第一",
+   "colors": [
+    "#F8F2E7",
+    "#EADCC8"
+   ],
+   "lines": [
+    {
+     "id": "s01_0",
+     "text": "比亚迪 427 万辆，新能源第一。",
+     "durationSec": 3.031,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "427 万辆"
+     ]
+    },
+    {
+     "id": "s01_1",
+     "text": "卖 7771 亿，却只赚 402 亿。",
+     "durationSec": 3.484,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "402 亿"
+     ]
+    }
+   ],
+   "tail": 0.4,
+   "camera": "push",
+   "camIntensity": 1.08,
+   "enterTransition": "dissolve",
+   "grade": {
+    "contrast": 1.07,
+    "saturate": 1.08,
+    "brightness": 1.04,
+    "tintOpacity": 0.05
+   },
+   "visual": {
+    "kind": "timeline",
+    "title": "时间线 / auto-cut",
+    "items": [
+     "画面|0.35",
+     "字幕|0.9",
+     "配音|0.96",
+     "BGM|1"
+    ],
+    "at": 0.05,
+    "dur": 3.5
+   },
+   "surface": "light",
+   "sfxMoment": "impact",
+   "atmosphere": {
+    "kind": "dust",
+    "opacity": 0.05
+   },
+   "image": "pic/projects/co-20261125-1/bg01-hq-showcase.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "year": "",
+   "label": "单车净利",
+   "colors": [
+    "#F7EFE4",
+    "#E6D6C0"
+   ],
+   "lines": [
+    {
+     "id": "s02_0",
+     "text": "每台车只赚 9400，等于顶配手机。",
+     "durationSec": 2.806,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "9400"
+     ]
+    },
+    {
+     "id": "s02_1",
+     "text": "净利率只有 5.2%，所以钱难赚。",
+     "durationSec": 2.921,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "5.2%"
+     ]
+    }
+   ],
+   "tail": 0.4,
+   "camera": "still",
+   "camIntensity": 0.85,
+   "enterTransition": "cut",
+   "grade": {
+    "contrast": 1.08,
+    "saturate": 1.04,
+    "brightness": 1.03,
+    "tintOpacity": 0.08
+   },
+   "visual": {
+    "kind": "stat",
+    "title": "单车归母净利",
+    "value": 9400.0,
+    "unit": "元",
+    "at": 0.05,
+    "dur": 30.0
+   },
+   "surface": "light",
+   "image": "pic/projects/co-20261125-1/bg02-car.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "year": "",
+   "label": "电池起家",
+   "colors": [
+    "#F6F0E6",
+    "#DDE5E1"
+   ],
+   "lines": [
+    {
+     "id": "s03_0",
+     "text": "电池成本压到骨头里。",
+     "durationSec": 1.455,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "电池",
+      "骨头"
+     ]
+    },
+    {
+     "id": "s03_1",
+     "text": "比亚迪起家不靠车，靠电池。",
+     "durationSec": 2.073,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "电池"
+     ]
+    }
+   ],
+   "tail": 0.4,
+   "camera": "pan_right",
+   "camIntensity": 0.6,
+   "enterTransition": "slide",
+   "grade": {
+    "contrast": 1.04,
+    "saturate": 1.02,
+    "brightness": 1.04,
+    "tintOpacity": 0.05
+   },
+   "visual": {
+    "kind": "keyword",
+    "title": "起家不靠车",
+    "label": "电池",
+    "items": [
+     "电池|1995",
+     "二十个人|起点"
+    ],
+    "at": 0.05,
+    "dur": 30.0
+   },
+   "surface": "light",
+   "atmosphere": {
+    "kind": "dust",
+    "opacity": 0.04
+   },
+   "image": "pic/projects/co-20261125-1/bg08-battery.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "year": "1995",
+   "label": "二十个人",
+   "colors": [
+    "#F7F1E6",
+    "#E7D9C4"
+   ],
+   "lines": [
+    {
+     "id": "s04_0",
+     "text": "1995 年，王传福创业。",
+     "durationSec": 1.923,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "1995 年"
+     ]
+    },
+    {
+     "id": "s04_1",
+     "text": "二十个人做电池，才有了后来的车。",
+     "durationSec": 2.257,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "二十个人"
+     ]
+    }
+   ],
+   "tail": 0.4,
+   "camera": "diag_in",
+   "camIntensity": 0.75,
+   "enterTransition": "dissolve",
+   "grade": {
+    "contrast": 1.05,
+    "saturate": 1.04,
+    "brightness": 1.03,
+    "tintOpacity": 0.05
+   },
+   "visual": {
+    "kind": "keyword",
+    "title": "1995 · 创业",
+    "label": "",
+    "items": [
+     "王传福|深圳",
+     "镍镉电池|起点"
+    ],
+    "at": 0.05,
+    "dur": 30.0
+   },
+   "surface": "light",
+   "sfxMoment": "riser",
+   "atmosphere": {
+    "kind": "dust",
+    "opacity": 0.05
+   },
+   "image": "pic/projects/co-20261125-1/bg03-wang-chuanfu.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "year": "2002",
+   "label": "诺基亚供应商",
+   "colors": [
+    "#F4EFE7",
+    "#DCE4E6"
+   ],
+   "lines": [
+    {
+     "id": "s05_0",
+     "text": "2002 年，它成了诺基亚的电池供应商。",
+     "durationSec": 2.718,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "诺基亚"
+     ]
+    },
+    {
+     "id": "s05_1",
+     "text": "它想造车，所以 2003 年买下秦川汽车。",
+     "durationSec": 3.257,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "秦川汽车"
+     ]
+    }
+   ],
+   "tail": 0.4,
+   "camera": "push",
+   "camIntensity": 1.05,
+   "enterTransition": "zoom",
+   "grade": {
+    "contrast": 1.08,
+    "saturate": 1.06,
+    "brightness": 1.03,
+    "tintOpacity": 0.07
+   },
+   "visual": {
+    "kind": "keyword",
+    "title": "从电池到整车",
+    "label": "",
+    "items": [
+     "诺基亚|2002",
+     "秦川汽车|2003"
+    ],
+    "at": 0.05,
+    "dur": 30.0
+   },
+   "surface": "light",
+   "sfxMoment": "impact",
+   "atmosphere": {
+    "kind": "dust",
+    "opacity": 0.06
+   },
+   "image": "pic/projects/co-20261125-1/bg04-nokia-3310.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "year": "2022",
+   "label": "停掉燃油车",
+   "colors": [
+    "#F5F0E8",
+    "#DEE4DF"
+   ],
+   "lines": [
+    {
+     "id": "s06_0",
+     "text": "2022 年停掉纯燃油车，退路烧了。",
+     "durationSec": 2.834,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "2022 年",
+      "纯燃油车"
+     ]
+    },
+    {
+     "id": "s06_1",
+     "text": "电池、电机、电控，连关键材料都自己造。",
+     "durationSec": 3.202,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "关键材料"
+     ]
+    }
+   ],
+   "tail": 0.4,
+   "camera": "pan_left",
+   "camIntensity": 0.6,
+   "enterTransition": "dissolve",
+   "grade": {
+    "contrast": 1.05,
+    "saturate": 1.06,
+    "brightness": 1.03,
+    "tintOpacity": 0.05
+   },
+   "visual": {
+    "kind": "stat",
+    "title": "停售纯燃油车",
+    "value": 2022.0,
+    "unit": "年",
+    "at": 0.05,
+    "dur": 30.0
+   },
+   "surface": "light",
+   "atmosphere": {
+    "kind": "dust",
+    "opacity": 0.05
+   },
+   "image": "pic/projects/co-20261125-1/bg06-hq-building.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "year": "",
+   "label": "垂直整合",
+   "colors": [
+    "#F7F2E8",
+    "#E8DAC6"
+   ],
+   "lines": [
+    {
+     "id": "s07_0",
+     "text": "种菜、砌灶、开饭馆，不让外人层层加价。",
+     "durationSec": 3.371,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "种菜"
+     ]
+    },
+    {
+     "id": "s07_1",
+     "text": "垂直整合，成本才压得住，车才便宜。",
+     "durationSec": 2.819,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "垂直整合"
+     ]
+    }
+   ],
+   "tail": 0.4,
+   "camera": "diag_in",
+   "camIntensity": 0.75,
+   "enterTransition": "dissolve",
+   "grade": {
+    "contrast": 1.06,
+    "saturate": 1.08,
+    "brightness": 1.04,
+    "tintOpacity": 0.04
+   },
+   "visual": {
+    "kind": "keyword",
+    "title": "垂直整合",
+    "label": "",
+    "items": [
+     "电池|自研",
+     "电机·电控|自研",
+     "关键材料|自产"
+    ],
+    "at": 0.05,
+    "dur": 30.0
+   },
+   "surface": "light",
+   "atmosphere": {
+    "kind": "dust",
+    "opacity": 0.05
+   },
+   "image": "pic/projects/co-20261125-1/bg09-factory.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "year": "",
+   "label": "研发代价",
+   "colors": [
+    "#F4EEE5",
+    "#E5D5C2"
+   ],
+   "lines": [
+    {
+     "id": "s08_0",
+     "text": "可研发一年砸 541 亿。",
+     "durationSec": 2.217,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "541 亿"
+     ]
+    },
+    {
+     "id": "s08_1",
+     "text": "研发摊到每台车1.27万，比净利还高。",
+     "durationSec": 3.189,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "1.27万"
+     ]
+    }
+   ],
+   "tail": 0.4,
+   "camera": "pull",
+   "camIntensity": 0.9,
+   "enterTransition": "cut",
+   "grade": {
+    "contrast": 1.05,
+    "saturate": 1.02,
+    "brightness": 1.04,
+    "tintOpacity": 0.06
+   },
+   "visual": {
+    "kind": "chart",
+    "title": "2024 研发 vs 净利",
+    "unit": "亿元",
+    "items": [
+     "研发投入|541.79",
+     "归母净利|402.54"
+    ],
+    "at": 0.05,
+    "dur": 30.0
+   },
+   "surface": "light",
+   "atmosphere": {
+    "kind": "dust",
+    "opacity": 0.05
+   },
+   "image": "pic/projects/co-20261125-1/bg10-han-iaa.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ]
+  },
+  {
+   "year": "",
+   "label": "它赢在哪",
+   "colors": [
+    "#F8F3EA",
+    "#E9DDCB"
+   ],
+   "lines": [
+    {
+     "id": "s09_0",
+     "text": "车尾印着成就梦想，它却把价压下来。",
+     "durationSec": 2.852,
+     "pauseAfter": 0.38,
+     "emphasis": [
+      "梦想"
+     ]
+    },
+    {
+     "id": "s09_1",
+     "text": "所以它赢的不是品牌，是整条链攥手里。",
+     "durationSec": 2.865,
+     "pauseAfter": 0.38
+    }
+   ],
+   "tail": 0.4,
+   "camera": "still",
+   "camIntensity": 0.85,
+   "enterTransition": "cut",
+   "grade": {
+    "contrast": 1.04,
+    "saturate": 1.0,
+    "brightness": 1.03,
+    "tintOpacity": 0.06
+   },
+   "visual": {
+    "kind": "quote",
+    "title": "车尾的英文",
+    "label": "Build Your Dreams",
+    "at": 0.05,
+    "dur": 30.0,
+    "author": "比亚迪车尾标语",
+    "source": "byd.com"
+   },
+   "surface": "light",
+   "atmosphere": {
+    "kind": "dust",
+    "opacity": 0.04
+   },
+   "image": "pic/projects/co-20261125-1/bg07-atto3-rear.jpg",
+   "focal": [
+    0.5,
+    0.5
+   ]
+  }
+ ],
+ "route": "a",
+ "composition": "DataVideo",
+ "header": {
+  "series": "每日一家公司",
+  "episode": "2026-11-25",
+  "tag": "#公司大赏"
+ },
+ "chapters": [
+  {
+   "name": "起家",
+   "start": 0.0,
+   "end": 25.636,
+   "surface": "light"
+  },
+  {
+   "name": "转折",
+   "start": 25.636,
+   "end": 40.909,
+   "surface": "light"
+  },
+  {
+   "name": "怎么赚钱",
+   "start": 40.909,
+   "end": 56.182,
+   "surface": "light"
+  },
+  {
+   "name": "记住它",
+   "start": 56.182,
+   "end": 62.424,
+   "surface": "light"
+  }
+ ],
+ "bgm": {
+  "src": "bgm/co-20261125-1_soft_loud.mp3",
+  "volume": 1.2,
+  "bpm": 110.0,
+  "beats": [
+   0.395,
+   0.94,
+   1.486,
+   2.032,
+   2.577,
+   3.123,
+   3.669,
+   4.214,
+   4.76,
+   5.306,
+   5.851,
+   6.397,
+   6.943,
+   7.488,
+   8.034,
+   8.58,
+   9.125,
+   9.671,
+   10.217,
+   10.762,
+   11.308,
+   11.854,
+   12.399,
+   12.945,
+   13.491,
+   14.036,
+   14.582,
+   15.128,
+   15.673,
+   16.219,
+   16.765,
+   17.31,
+   17.856,
+   18.402,
+   18.947,
+   19.493,
+   20.039,
+   20.584,
+   21.13,
+   21.676,
+   22.221,
+   22.767,
+   23.313,
+   23.859,
+   24.404,
+   24.95,
+   25.496,
+   26.041,
+   26.587,
+   27.133,
+   27.678,
+   28.224,
+   28.77,
+   29.315,
+   29.861,
+   30.407,
+   30.952,
+   31.498,
+   32.044,
+   32.589,
+   33.135,
+   33.681,
+   34.226,
+   34.772,
+   35.318,
+   35.863,
+   36.409,
+   36.955,
+   37.5,
+   38.046,
+   38.592,
+   39.137,
+   39.683,
+   40.229,
+   40.774,
+   41.32,
+   41.866,
+   42.411,
+   42.957,
+   43.503,
+   44.048,
+   44.594,
+   45.14,
+   45.685,
+   46.231,
+   46.777,
+   47.322,
+   47.868,
+   48.414,
+   48.959,
+   49.505,
+   50.051,
+   50.596,
+   51.142,
+   51.688,
+   52.233,
+   52.779,
+   53.325,
+   53.87,
+   54.416,
+   54.962,
+   55.507,
+   56.053,
+   56.599,
+   57.144,
+   57.69,
+   58.236,
+   58.781,
+   59.327,
+   59.873,
+   60.418,
+   60.964,
+   61.51,
+   62.055,
+   62.601,
+   63.147,
+   63.692,
+   64.238,
+   64.784,
+   65.329,
+   65.875,
+   66.421,
+   66.966,
+   67.512,
+   68.058
+  ]
+ },
+ "titleCard": false,
+ "grainOpacity": 0.035,
+ "look": {
+  "accent": "#B23A2E",
+  "palette": [
+   "#F7F1E6",
+   "#EADFCB"
+  ],
+  "typography": {
+   "display": "\"Songti SC\", \"SimSun\", \"STSong\", \"Noto Serif SC\", serif",
+   "body": "\"Microsoft YaHei\", \"PingFang SC\", \"Noto Sans SC\", sans-serif",
+   "mono": "\"Cascadia Mono\", Consolas, \"Microsoft YaHei\", monospace"
+  },
+  "vignette": 0.14,
+  "subtitleStyle": "bold",
+  "bg": "paper",
+  "atmosphere": {
+   "kind": "dust",
+   "opacity": 0.04
+  },
+  "preset": "paper",
+  "mode": "light",
+  "ink": "#1B2430"
+ },
+ "kicker": "每日一家公司 · 2026-11-25",
+ "sfx": true,
+ "narrationAudio": {
+  "src": "voice/projects/co-20261125-1/track.wav",
+  "volume": 1.0
+ },
+ "safeScale": 0.8,
+ "motionPulse": true,
+ "sceneStarts": [
+  0.0,
+  8.182,
+  15.273,
+  20.182,
+  25.636,
+  33.273,
+  40.909,
+  49.091,
+  56.182
+ ]
+}

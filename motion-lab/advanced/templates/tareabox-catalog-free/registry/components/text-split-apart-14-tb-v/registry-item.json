@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-split-apart-14-tb-v",
+  "type": "hyperframes:component",
+  "title": "Text Split Apart (Vertical)",
+  "description": "Palabras convergen desde afuera para formar frase, mantienen, y explotan separadas, en formato vertical 9:16",
+  "tags": [
+    "text",
+    "split",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-split-apart-14-tb-v.html",
+      "target": "compositions/components/text-split-apart-14-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-split-apart-14-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-split-apart-14-tb-v.png"
+  }
+}

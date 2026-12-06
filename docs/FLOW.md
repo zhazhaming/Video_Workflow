@@ -17,7 +17,7 @@
 | 步骤 | 做什么 | 产物 | 确认动作 |
 |---|---|---|---|
 | 1 搜索 | 围绕主题联网搜索（Bing）+ 抓正文，AI 整理 8~10 个关键节点 | `research.json` + `research.md`（节点带出处链接） | `POST /flow/research/approve` |
-| 2 编排 | 文章 → 通俗视频文案（一幕一幕，行 ≤20 字），选配音方式 | `script.json`（可继续手编）、`flow.json.audio_mode` | `POST /flow/copy/approve` |
+| 2 编排 | 文章 → 通俗视频文案（一幕一幕，句长按 script-rules：20 软目标/28 硬上限），选配音方式 | `script.json`（可继续手编）、`flow.json.audio_mode` | `POST /flow/copy/approve` |
 | 3 找图 | 每幕出检索词 → Openverse/Wikimedia 搜免版权图 | `images.json`（候选+许可+来源），选中图下载到 `public/pic/projects/<pid>/` | `POST /flow/images/approve` |
 | 4 定样式 | AI 出 3 个差别大的风格 → 各渲 1 张竖屏样图 → 选定后 AI 写分镜（卡拍子） | `renders/style_sample_1..3.png`、`styles.json`、`director.json` | `POST /flow/styles/approve`（分镜须已生成） |
 | 5 检查 | AI 终审：偏题 / 逐句对照文章核属实 / 风格贴合 / 结构 | `review.json`（问题分级+建议） | `POST /flow/review/confirm` |
@@ -33,11 +33,13 @@ API 前缀：`/api/projects/{pid}/flow`。重活全部走任务线程（`TaskMan
 - 年份、人名、数字、原话都必须有出处：sources 逐字引用给定检索资料的 URL，写在节点里；**找不到可靠出处的节点删掉**。
 - 资料矛盾以更权威来源为准并注明分歧。
 
-### 第 2 步 · 编排（`FLOW_COPY_SYSTEM`）
-- 角色：抖音知识视频的编剧，擅长把复杂的事讲给完全不懂的人听。
-- 竖屏、观众只看画面上的字（配音乐）：**一屏不超过 20 个字**（超长自动按标点切句）。
-- 结构：开头先抛一个问题让观众猜；中间当故事讲，用至少一个生活里的比方，安排一次反转；结尾落到普通人身上。
-- **avoid**：不解释就用专业术语；文章里没有的事实。
+### 第 2 步 · 编排（已下线，2026-11-26）
+
+> **旧 AI 生成文案已移除**：原 `FLOW_COPY_SYSTEM` + `generate_flow_copy` + `_copy_to_script`
+> 按「≥6 字遇逗号」机械切句，把因果句切碎（逗号落行首、词中间硬切）。
+> 现在文案走 `video-script` skill 产出 `script.json`，分句由模型按语义决定；
+> 代码只测量（`review_script.py`：超 20 字提示、超 28 字硬拦）。
+> 旧步骤只剩下方「保存文案」与手工编辑入口，`POST /flow/copy` 返回 410。
 
 ### 第 3 步 · 找图（`IMAGE_QUERY_SYSTEM` + `pic_search`）
 - 每一幕都要有一张真实的图（老照片、人物肖像、论文首页、机器的样子、实物/现场照片）。

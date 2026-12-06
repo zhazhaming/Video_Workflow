@@ -1,0 +1,27 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "conversationapp-whatsapp-10-tb",
+  "type": "hyperframes:component",
+  "title": "Conversationapp Whatsapp",
+  "description": "Efecto Tareabox: Conversationapp Whatsapp",
+  "tags": [
+    "conversationapp",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "conversationapp-whatsapp-10-tb.html",
+      "target": "compositions/components/conversationapp-whatsapp-10-tb.html",
+      "type": "hyperframes:snippet"
+    },
+    {
+      "path": "tb-media/tb-tareabox-logo.png",
+      "target": "assets/tb-media/tb-tareabox-logo.png",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-whatsapp-10-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-whatsapp-10-tb.png"
+  }
+}

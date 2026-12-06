@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-vhs-16-tb",
+  "type": "hyperframes:component",
+  "title": "Text Vhs",
+  "description": "Efecto Tareabox: Text Vhs",
+  "tags": [
+    "text",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-vhs-16-tb.html",
+      "target": "compositions/components/text-vhs-16-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-vhs-16-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-vhs-16-tb.png"
+  }
+}

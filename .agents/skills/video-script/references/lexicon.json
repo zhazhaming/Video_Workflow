@@ -11,7 +11,7 @@
     "window": 3,
     "contrast_from": 1,
     "contrast_to": 4,
-    "first_line_soft_max": 24
+    "first_line_soft_max": 28
   },
   "tone": {
     "big_words": ["赋能", "颠覆", "重新定义", "新纪元", "革命性", "划时代", "生态闭环", "降维打击", "底层逻辑", "顶层设计", "强势来袭"],
@@ -27,7 +27,8 @@
     "uniform_min_lines": 10,
     "uniform_min_line_len": 4,
     "uniform_band": 3,
-    "uniform_ratio": 0.8
+    "uniform_ratio": 0.8,
+    "uniform_span_max": 6
   },
   "explain": {
     "causal_words": ["因为", "所以", "于是", "因此", "结果", "导致", "才", "只能", "这就", "那就", "不然", "否则", "也就是说", "意思是", "换句话说", "相当于", "等于", "这意味着", "越", "一旦", "代价是"],
@@ -53,5 +54,10 @@
     "ungrounded_min": 2,
     "order_min": 1,
     "coherence_max": 2
+  },
+  "screen": {
+    "note": "屏上文字（字幕/引语卡/场景词）黑名单：技术原文不许上屏，命中即 check_copy_rules R5（P1）",
+    "jargon_terms": ["frontmatter", "yaml", "schema", "生命周期", "解析", "布尔", "目录条目", "字节码", "序列化", "调用栈", "上下文窗口", "tokenizer"],
+    "whitelist": ["SKILL.md", "SKILL", "agents"]
   }
 }

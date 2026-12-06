@@ -1,0 +1,25 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-typewriter-light-02-tb-v",
+  "type": "hyperframes:component",
+  "title": "Text Typewriter Light (Vertical)",
+  "description": "Headline con typewriter sobre fondo claro y cursor underline, en formato vertical 9:16",
+  "tags": [
+    "text",
+    "typewriter",
+    "light",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-typewriter-light-02-tb-v.html",
+      "target": "compositions/components/text-typewriter-light-02-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-typewriter-light-02-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-typewriter-light-02-tb-v.png"
+  }
+}

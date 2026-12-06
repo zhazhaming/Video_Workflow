@@ -218,7 +218,7 @@ def build_agent_prompt(pid: str, brief: dict, target_seconds: int = 60,
         + date.today().isoformat()
         + "，请独立完成一条竖屏短视频的全部制作。",
         "",
-        "【第一步（必须）】先读工作区根目录的 AGENTS.md 与 .agents/skills/video-producer/SKILL.md，"
+        "【第一步（必须）】先跑 `python -X utf8 backend/tools/check_setup.py`（有 FAIL 就停），再读工作区根目录的 AGENTS.md 与 .agents/skills/video-producer/SKILL.md，"
         "严格按其中的流程、目录契约与产物 schema 制作（需要时再读对应阶段 skill）。",
         "",
     ]
@@ -232,10 +232,18 @@ def build_agent_prompt(pid: str, brief: dict, target_seconds: int = 60,
         f"1. 本条视频的项目 pid 固定为 {pid}，全程不得更改（所有产物目录都以它命名）。",
         "2. 按 skill 六阶段走完整流程：选题细化（标题/角度/钩子）→ 文案 script.json → BGM →"
         " 配音 TTS → 风格 plan.json（含模板相关性判定）→ 渲染成片 → 自检。",
-        f"3. 口播文案每句 ≤20 字，成片时长约 {target_seconds} 秒；开场 0–5 秒必须「数字 → 反差 → 代价」，"
-        "前 5 秒禁止自我介绍/「本期/今天/大家好」/栏目名；落盘后必须跑 "
-        "`python -X utf8 backend/tools/check_opening.py --script backend/storage/projects/" + pid + "/script.json`，"
-        "退出码为 0 才能继续（不通过就回改首镜，不要改选题）。",
+        f"3. 口播文案每句以 20 字为软目标、28 字为硬上限；20–28 字是正常区间，完整因果优先；"
+        "不许为凑 20 字拆散因果，也不许为凑字数删背景/定语/因果词。成片时长约 " + str(target_seconds) + " 秒；"
+        "开场 0–5 秒必须「数字 → 反差 → 代价」，"
+        "前 5 秒禁止自我介绍/「本期/今天/大家好」/栏目名。"
+        "落盘后必须跑 `python -X utf8 backend/tools/check_opening.py --script backend/storage/projects/"
+        + pid + "/script.json`（退出码 0 才能继续，不通过就回改首镜、不要改选题），"
+        "并跑 `python -X utf8 backend/tools/check_tone.py --script backend/storage/projects/" + pid
+        + "/script.json --strict --advisory`（findings 逐条响应，重点查等长节奏/清单体）。",
+        "3b. 主闸门（审稿人，渲染前必须通过）：`python -X utf8 backend/tools/review_script.py"
+        " --script backend/storage/projects/" + pid + "/script.json --out backend/storage/projects/"
+        + pid + "/review.json`——总分 ≥18/25、无维度 ≤2、无 high finding、无超过 28 字的长句；"
+        "不通过就按 findings 改稿后重跑（只批判不改稿的闸门，改稿由你完成）。",
         "4. 模板相关性判定（AGENTS.md ★ 规则）必须执行，结论落 plan.json 的 template 字段；"
         "热点时事类选题一律按「无关 → from_scratch」处理，禁止注入行星/宇宙等领域动效。",
         "5. 夜间无人值守：不要编写 gen 场景（remotion-engine/src/gen/），画面用渲染引擎内置排版/渐变；"
@@ -1522,6 +1530,15 @@ class DailyPipelineService:
         """
         log_path.parent.mkdir(parents=True, exist_ok=True)
         cmd = f'"{agent_cmd}" --profile {agent_profile} --json -'
+        # dsh 的临时根目录必须：① 在工作区外（Windows ACL 沙箱的硬性约束）；
+        # ② 不落在 C 盘（项目「全在 D 盘、不碰 C 盘」的约定）。
+        # 取工作区所在盘的兄弟目录（默认 D:\Work\.dsh-tmp），可用 DSH_TMP_DIR 覆盖。
+        _workspace_root = BACKEND_DIR.parent
+        _dsh_tmp = Path(os.environ.get("DSH_TMP_DIR") or (_workspace_root.parent / ".dsh-tmp"))
+        _dsh_tmp.mkdir(parents=True, exist_ok=True)
+        _child_env = dict(os.environ)
+        for _k in ("TMP", "TEMP", "TMPDIR"):
+            _child_env[_k] = str(_dsh_tmp)
         final_text = ""
         last_error = ""
         with open(log_path, "a" if append else "w", encoding="utf-8") as lf:
@@ -1530,6 +1547,7 @@ class DailyPipelineService:
                 cmd,
                 cwd=str(BACKEND_DIR.parent),
                 shell=True,
+                env=_child_env,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,

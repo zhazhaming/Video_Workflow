@@ -42,7 +42,7 @@ BGM_VOLUME = 0.7
 GRAIN = 0.035
 ACCENT = "#C8452D"
 
-# ---------------- 文案（12 镜；每句 ≤20 字；数字均出自 briefs/nasdaq-crash-vibe-facts.md） ----------------
+# ---------------- 文案（12 镜；每句按 script-rules：20 软目标/28 硬上限；数字均出自 briefs/nasdaq-crash-vibe-facts.md） ----------------
 SCRIPT = {
     "title": "一夜蒸发2.3万亿：纳指怎么了",
     "shots": [
@@ -186,7 +186,11 @@ def build_plan(script: ScriptDraft) -> dict:
                 "speed": speed,
             },
         }
-        shot_plans.append({"hash": director.shot_hash(sh, sk), "plan": plan})
+        shot_plans.append({
+            "hash": director.shot_hash(sh, sk),
+            "lines": [f"s{si + 1:02d}_{li}" for li in range(len(sh.lines))],
+            "plan": plan,
+        })
     return {
         "v": 2,
         "script_hash": director.script_fingerprint(script),

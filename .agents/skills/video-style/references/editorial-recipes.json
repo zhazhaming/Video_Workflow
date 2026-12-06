@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "updated": "2026-11-30",
+  "note": "EditorialVideo 逐镜素材序列：一镜一 asset，6–9 镜；镜头之间的转场另用 motion-lab 转场或硬切。配合 check_editorial.py 校验。",
+  "library": "remotion-engine/src/ed/catalog.json",
+  "rules": {
+    "shots": [6, 9],
+    "duration_sec": [1.5, 12],
+    "no_adjacent_same_asset": true,
+    "theme": ["dark", "light", "red"],
+    "image_required_for": [
+      "split-columns", "glass-panel", "card-flock", "halftone-collage",
+      "marquee-slit", "paparazzi-flash", "iris-shutter", "liquid-metal", "contact-sheet"
+    ],
+    "title_required": true
+  },
+  "sequences": {
+    "editorial-story": {
+      "name": "杂志故事 9 镜",
+      "use": "品牌 / 公司 / 人物故事（有真实照片）",
+      "shots": [
+        {"asset": "split-columns", "role": "封面", "sec": "3-5", "why": "四分栏揭示，先把人/产品立住"},
+        {"asset": "duotone-number", "role": "数据", "sec": "3-4", "why": "红黑双调 + 超大数字，给第一个可验证事实"},
+        {"asset": "photo-fill", "role": "关键词", "sec": "3-4", "why": "照片填字，章节转折"},
+        {"asset": "glass-panel", "role": "故事", "sec": "4-5", "why": "毛玻璃卡讲机制，画面不空"},
+        {"asset": "card-flock", "role": "合集", "sec": "4-5", "why": "多图回顾/证据墙"},
+        {"asset": "index-list", "role": "目录", "sec": "4-5", "why": "把要点排成目录，观众能记"},
+        {"asset": "halftone-collage", "role": "回顾", "sec": "3-4", "why": "半调拼贴，时间纵深"},
+        {"asset": "paparazzi-flash", "role": "爆点", "sec": "3-4", "why": "三次闪光，落在反转/结论"},
+        {"asset": "liquid-metal", "role": "收尾", "sec": "4-5", "why": "品牌收束，留在最后一帧"}
+      ]
+    },
+    "editorial-data": {
+      "name": "杂志数据 7 镜",
+      "use": "数据/结论为主的品牌片（少人物）",
+      "shots": [
+        {"asset": "split-columns", "role": "封面", "sec": "3-5", "why": "开场立主体"},
+        {"asset": "duotone-number", "role": "核心数字", "sec": "3-4", "why": "只留一个数字，别堆"},
+        {"asset": "glass-panel", "role": "因果", "sec": "4-5", "why": "卡里讲机制"},
+        {"asset": "index-list", "role": "拆解", "sec": "4-5", "why": "3–5 条要点"},
+        {"asset": "halftone-collage", "role": "证据", "sec": "3-4", "why": "多图证据"},
+        {"asset": "paparazzi-flash", "role": "判断", "sec": "3-4", "why": "结论落在闪光后"},
+        {"asset": "liquid-metal", "role": "收尾", "sec": "4-5", "why": "品牌收束"}
+      ]
+    },
+    "editorial-review": {
+      "name": "杂志盘点 9 镜",
+      "use": "年度盘点 / 选片 / 多图回顾",
+      "shots": [
+        {"asset": "contact-sheet", "role": "选片", "sec": "4-5", "why": "六格印相，先给全貌"},
+        {"asset": "iris-shutter", "role": "章节", "sec": "3-4", "why": "快门开场，换章节"},
+        {"asset": "marquee-slit", "role": "口号", "sec": "3-4", "why": "跑马灯给主题词"},
+        {"asset": "card-flock", "role": "条目", "sec": "4-5", "why": "多图卡堆叠"},
+        {"asset": "photo-fill", "role": "关键词", "sec": "3-4", "why": "填字换气口"},
+        {"asset": "duotone-number", "role": "数字", "sec": "3-4", "why": "一个关键数字"},
+        {"asset": "halftone-collage", "role": "回顾", "sec": "3-4", "why": "半调拼贴"},
+        {"asset": "paparazzi-flash", "role": "爆点", "sec": "3-4", "why": "反转/结论"},
+        {"asset": "liquid-metal", "role": "收尾", "sec": "4-5", "why": "品牌收束"}
+      ]
+    }
+  }
+}

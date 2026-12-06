@@ -97,10 +97,11 @@ class TestCheck:
         result = check(_lines(texts), MECH, 60.0, strict=False)
         assert any(i["code"] == "fact_no_explain" for i in result["issues"])
 
-    def test_shot_count_by_step(self):
-        # 60s → 4 台阶 → 5~9 幕；22 句塞进 2 幕应判 shot_count
+    def test_shot_count_is_not_a_gate(self):
+        # 分镜点/幕数由 agent 按语意定：代码不再按台阶数判 shot_count
         result = check(_lines(GOOD, [11, 11]), MECH, 60.0, strict=False)
-        assert any(i["code"] == "shot_count" for i in result["issues"])
+        codes = {i["code"] for i in result["issues"]} | {w["code"] for w in result["warnings"]}
+        assert "shot_count" not in codes
 
     def test_uncovered_step_fails(self):
         texts = [t.replace("波长", "频率").replace("越短", "越久").replace("越细", "越粗") for t in GOOD]

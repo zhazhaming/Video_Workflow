@@ -107,6 +107,7 @@ def test_assemble_props_passes_tool_card():
     plan = {
         "shots": [
             {
+                "lines": ["s01_0", "s01_1"],
                 "plan": {
                     "layout": "tools",
                     "tool": {
@@ -122,7 +123,7 @@ def test_assemble_props_passes_tool_card():
                     },
                 }
             },
-            {"plan": {}},
+            {"lines": ["s02_0"], "plan": {}},
         ]
     }
     props = assemble_props(script, {}, [None, None], plan=plan)
@@ -139,6 +140,7 @@ def test_assemble_props_market_payload_and_beat_duration():
     plan = {
         "shots": [
             {
+                "lines": ["s01_0", "s01_1"],
                 "plan": {
                     "layout": "market",
                     "durationSec": 9.5,
@@ -148,7 +150,7 @@ def test_assemble_props_market_payload_and_beat_duration():
                     },
                 }
             },
-            {"plan": {}},
+            {"lines": ["s02_0"], "plan": {}},
         ]
     }
     market = MarketData.model_validate(

@@ -3,6 +3,10 @@
 一条片子只走一条路线。路线决定 **props 形状** 与 **合成 id**，不是"风格选项"。
 开关只有一个：`backend/storage/projects/<pid>/route.json`。
 
+> 另有 **C 包装素材库**（Editorial 12 素材）和 **`ExplainVideo` 参考实现**，两者都**不是路线**、不参与 route.json：
+> C 只做封面/章节/收尾；解释型证据能力已通过 A/B 共用的 `visual.kind` 证据卡复用。
+> 配方见 `../../video-style/references/explainer-recipes.md`，路线适配见 `../../video-production/references/explainer-route.md`。
+
 ## 1. 怎么选
 
 | 事实 | 路线 | 合成 | 时间轴来源 |
@@ -58,14 +62,14 @@ python -X utf8 backend/tools/route_select.py --list        # 看路线与风格
 python -X utf8 backend/tools/check_opening.py --script backend/storage/projects/<pid>/script.json
 python -X utf8 backend/tools/check_tone.py --script ... --strict
 python -X utf8 backend/tools/check_explain.py --script ... --target-seconds 60
-python -X utf8 backend/tools/check_visual_density.py --script ...        # 画面密度（5 秒必变）
+python -X utf8 backend/tools/check_visual_density.py --script ...        # 画面密度（句级覆盖 + 画面类型多样性，不按秒数强制切镜）
 python -X utf8 backend/tools/tts_gen.py --pid <pid> --script ...
 python -X utf8 backend/tools/build_props.py --project <pid>
 python -X utf8 backend/tools/premix_track.py --pid <pid> --props ...
 python -X utf8 backend/tools/render_video.py --comp auto --props ... --out ...
 ```
 
-**画面事件（硬规则）**：`plan.json` 每镜写 `visual`，渲染端在镜内定时弹出数据卡：
+**画面事件（硬规则）**：`plan.json` 每镜必须有句级画面目标（`visual` 或 `scene`/`overlay`；优先 `visual`），渲染端在镜内定时弹出数据卡：
 
 ```json
 {"visual": {"kind": "stat", "title": "前三家份额", "value": 90, "unit": "%", "at": 0.1, "dur": 3.2}}
@@ -82,7 +86,8 @@ python -X utf8 backend/tools/render_video.py --comp auto --props ... --out ...
 - **句级覆盖（硬闸门）**：每条字幕必须有画面目标；`purpose` 必须与控件匹配
   （`real-comparison` 只能配 compare，`ordered-process` 不能配 quote/keyword）；
   `visual.at` 太靠后（开口后 >max(0.75s, 首句 20%)）算主体晚入场，`--strict` 直接失败。
-- 闸门：单镜 >8s 失败、>5.5s 警告；前 3 镜无数字型画面警告；密度 <9 次/分钟警告；
+- 闸门：**分镜点只由 `plan.shots[].lines` 声明**（旧按幕自动切、V102/V103 时长线已删除；切点由 agent 按语意定）；
+  前 3 镜无数字型画面警告；密度 <9 次/分钟警告；
   `--strict` 把「缺 visual / 晚入场 / 缺句级目标」升级为失败（建议交付前用）。
 
 **系列 HUD + 章节配色（可选，建议系列号用）**：
@@ -109,7 +114,7 @@ python -X utf8 backend/tools/ingest_talkinghead.py --project <pid> --video D:\cl
 #    有 Whisper/WhisperX 转写时（推荐，字幕更准）：
 python -X utf8 backend/tools/ingest_talkinghead.py --project <pid> --video ... --transcript asr.json
 # ② props（字幕/章标/数据卡/BGM）
-python -X utf8 backend/tools/build_talk_props.py --project <pid> --bgm bgm/hove.mp3 --volume 0.42
+python -X utf8 backend/tools/build_talk_props.py --project <pid> --bgm bgm/fluxxwave.mp3 --volume 0.42
 # ③ 渲染（comp 自动 = TalkVideo）
 python -X utf8 backend/tools/render_video.py --comp auto --props backend/storage/renders/<pid>/props.json --out backend/storage/renders/<pid>/preview.mp4 --frames 0-299
 ```

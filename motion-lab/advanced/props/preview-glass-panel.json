@@ -1,0 +1,25 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "s1",
+      "asset": "glass-panel",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "STORY / 04",
+      "title": "垂直\n整合",
+      "meta": [
+        "研发投入",
+        "2026"
+      ],
+      "caption": "04 / 12",
+      "image": "pic/projects/co-20261125-1/a2-byd-factory.jpg",
+      "number": "541",
+      "unit": "亿"
+    }
+  ],
+  "bgm": null
+}

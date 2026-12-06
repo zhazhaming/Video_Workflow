@@ -1,0 +1,100 @@
+Tareabox Free Catalog License v1.0
+Copyright (c) 2026 Natalie Abadie ("Natalie Digital") · tareabox.com
+
+This catalog contains video composition blocks for HyperFrames
+(https://hyperframes.heygen.com — Apache 2.0).
+
+PERMITTED USE
+You are free to use the blocks in your own video projects, personal or
+commercial. You may:
+  - Install any block into your HyperFrames project (via `hyperframes add`,
+    git clone, or manual copy).
+  - Modify a block's CSS, text, variables, or assets to fit your design.
+  - Embed the rendered output in any platform (YouTube, Instagram, TikTok,
+    LinkedIn, websites, paid courses, client deliverables, etc.).
+  - Use the blocks for commercial purposes including client work and
+    monetized content.
+
+PROHIBITED USE
+You may NOT:
+  - Redistribute the blocks as a standalone product, package, asset bundle,
+    or catalog (free or paid).
+  - Resell individual blocks, modified versions of them, or any derivative
+    catalog built primarily from them.
+  - Remove the copyright header from block HTML files when distributing or
+    sharing source code publicly.
+  - Use the "Tareabox" or "Natalie Digital" names, marks, or logos to imply
+    endorsement, partnership, or affiliation with your derivative work
+    without written permission.
+  - Train machine-learning models on the blocks for the purpose of
+    generating competing block catalogs.
+
+ATTRIBUTION
+Attribution is appreciated but not required. A "Made with Tareabox blocks"
+mention in your project README, video description, or credits is welcome.
+
+THIRD-PARTY DEPENDENCIES
+The blocks depend on HyperFrames (Apache 2.0), GSAP (via CDN, Standard
+"no-charge" license for many uses), the Geist font (SIL Open Font License),
+and stream demo assets from the Pexels CDN (Pexels License, attribution
+not required). End users are responsible for complying with those licenses
+in their own projects.
+
+TRADEMARKS & NON-AFFILIATION
+"HyperFrames" is a trademark of Heygen Inc. This catalog is an independent,
+third-party project. It is NOT affiliated with, sponsored by, endorsed by,
+or officially supported by Heygen or HyperFrames. Use of the "HyperFrames"
+name in this repository is purely descriptive (to identify the framework
+this catalog targets) and constitutes nominative fair use.
+
+"GSAP" is a trademark of Webflow Inc. (formerly GreenSock). This catalog
+references GSAP only as an external dependency via CDN; no GSAP code is
+redistributed by this catalog.
+
+"Pexels" is a trademark of Pexels GmbH. This catalog streams demo videos
+from the Pexels CDN under the Pexels License; no Pexels content is
+redistributed or hosted by this catalog.
+
+All other product names, logos, and brands referenced are property of
+their respective owners.
+
+EXPERIMENTAL STATUS
+This catalog is a personal experimental project. The author publishes
+blocks that worked for her own video production. Code quality varies —
+some blocks are polished, others are quick experiments saved because
+they were useful. There is no promise of consistency, completeness, or
+production-readiness across the catalog.
+
+NO WARRANTY
+THE BLOCKS ARE PROVIDED "AS IS" AND "AS AVAILABLE", WITHOUT WARRANTY OF
+ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT,
+ACCURACY, RELIABILITY, OR AVAILABILITY. The author does not warrant that
+the blocks will meet your requirements, work in your environment, render
+correctly on all systems, remain compatible with future HyperFrames
+versions, or be free of defects.
+
+NO OBLIGATION TO MAINTAIN OR SUPPORT
+The author has NO obligation to:
+  - Provide technical support, bug fixes, or feature requests.
+  - Maintain backward compatibility when updating blocks.
+  - Respond to issues, pull requests, emails, or messages.
+  - Keep this catalog available, public, or unchanged at any future date.
+
+Issues and pull requests may be opened, but acceptance is at the author's
+sole discretion. Feedback is welcome; entitlement to action is not granted.
+
+LIMITATION OF LIABILITY
+IN NO EVENT SHALL THE AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES, OR OTHER LIABILITY (INCLUDING DIRECT, INDIRECT, INCIDENTAL,
+CONSEQUENTIAL, SPECIAL, EXEMPLARY, OR PUNITIVE DAMAGES) ARISING FROM,
+OUT OF, OR IN CONNECTION WITH:
+  - The blocks themselves, their use, or inability to use them.
+  - Any errors, omissions, or defects in the blocks.
+  - Any business losses, revenue losses, or production delays caused by
+    using or relying on the blocks.
+  - Any third-party services the blocks depend on (HyperFrames, GSAP,
+    Pexels CDN, Google Fonts) becoming unavailable or changing.
+
+By using these blocks, you accept full responsibility for testing them
+in your own environment and verifying they meet your needs.

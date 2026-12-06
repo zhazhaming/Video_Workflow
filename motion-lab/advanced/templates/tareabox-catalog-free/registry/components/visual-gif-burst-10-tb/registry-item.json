@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "visual-gif-burst-10-tb",
+  "type": "hyperframes:component",
+  "title": "Visual Gif Burst (Horizontal)",
+  "description": "Talking head con 7 GIFs que explotan desde el centro con stagger y rotacion, en formato horizontal 16:9",
+  "tags": [
+    "visual",
+    "gif",
+    "horizontal",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "visual-gif-burst-10-tb.html",
+      "target": "compositions/components/visual-gif-burst-10-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-gif-burst-10-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-gif-burst-10-tb.png"
+  }
+}

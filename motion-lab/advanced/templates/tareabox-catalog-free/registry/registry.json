@@ -1,0 +1,775 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry.json",
+  "name": "tareabox",
+  "homepage": "https://tareabox.com",
+  "items": [
+    {
+      "name": "conversationapp-android-notif-17-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-android-notif-17-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-discord-13-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-discord-13-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-gif-chat-19-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-gif-chat-19-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-imessage-09-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-imessage-09-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-imessage-pure-18-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "conversationapp-imessage-pure-18-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "conversationapp-instagram-comment-15-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-instagram-comment-15-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-instagram-dm-11-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-instagram-dm-11-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-ios-notif-12-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-ios-notif-12-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-reels-frame-20-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-reels-frame-20-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-scan-app-22-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-scan-app-22-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-search-results-23-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-search-results-23-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-slack-14-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-slack-14-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-tweet-08-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-tweet-08-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-tweet-quote-16-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-tweet-quote-16-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-websearch-21-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-websearch-21-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-whatsapp-10-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "conversationapp-whatsapp-10-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "data-checklist-02-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "data-checklist-02-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "data-folder-counter-24-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "data-folder-counter-24-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "data-metric-flip-03-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "data-metric-flip-03-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "data-step-tracker-01-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "data-step-tracker-01-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-perspective-scroll-14-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-phone-showcase-18-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-phone-showcase-18-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-recap-card-03-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-recap-card-03-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-split-annotation-02-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-split-annotation-02-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-split-compare-16-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-split-compare-16-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-step-timeline-20-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-step-timeline-20-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-swipe-carousel-19-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-swipe-carousel-19-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-tutorial-step-01-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-tutorial-step-01-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-video-caption-04-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-video-caption-04-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-video-hero-01-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-video-hero-01-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-video-hook-05-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-video-hook-05-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-video-pip-03-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-video-pip-03-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-video-split-02-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-vs-react-17-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-vs-react-17-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-code-theater-05-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-code-theater-05-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-concept-cards-07-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-concept-cards-07-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-kinetic-caption-04-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-kinetic-caption-04-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-lower-third-03-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-yt-lower-third-03-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "layout-yt-pip-face-01-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-pip-face-01-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-reaction-title-06-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-reaction-title-06-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-split-screen-02-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-split-screen-02-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-tier-list-08-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-tier-list-08-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-watchlater-12-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-watchlater-12-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-watchlater-grid-13-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-watchlater-grid-13-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "layout-yt-watchlater-persp-15-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-behind-subject-30-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-behind-subject-30-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-behind-subject-live-32-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-behind-subject-live-32-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-bounce-stairs-34-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-bounce-stairs-34-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-caption-box-29-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-caption-box-29-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-chapter-reveal-21-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-chapter-reveal-21-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-definition-22-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-definition-22-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-delete-rewrite-07-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-delete-rewrite-07-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-echo-stack-33-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-echo-stack-33-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-elastic-11-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-elastic-11-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-freeze-pop-24-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-fullscreen-statement-20-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-fullscreen-statement-20-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-glitch-brackets-05-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-glitch-brackets-05-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-gravity-drop-15-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-gravity-drop-15-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-headline-highlight-09-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-headline-highlight-09-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-keyword-box-25-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-keyword-box-25-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-kinetic-08-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-kinetic-08-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-morph-06-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-morph-06-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-neon-flashing-12-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-neon-flashing-12-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-neon-glow-03-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-neon-glow-03-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-outline-to-fill-13-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-outline-to-fill-13-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-popup-words-28-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-pro-tip-23-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-pro-tip-23-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-split-apart-14-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-split-apart-14-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-terminal-chat-23-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-terminal-chat-23-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-terminal-prompt-25-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-terminal-prompt-25-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "text-typewriter-dark-01-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-typewriter-dark-01-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-typewriter-light-02-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-typewriter-light-02-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-typewriter-wide-19-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-typewriter-wide-19-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-vhs-16-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-vhs-16-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-warp-arc-18-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-warp-arc-18-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-warp-diagonal-wave-10-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-warp-diagonal-wave-10-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-warp-scurve-17-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "text-warp-scurve-17-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-callout-note-03-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-callout-note-03-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-callout-tip-01-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-callout-tip-01-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-callout-warning-02-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-callout-warning-02-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-cursor-glow-12-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-cursor-glow-12-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-device-showcase-14-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-device-showcase-14-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-flash-zoom-15-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-flash-zoom-15-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-flashlight-reveal-22-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "visual-flashlight-reveal-22-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "visual-freeze-peel-17-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-freeze-peel-17-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-gif-burst-10-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-gif-burst-10-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-gif-crumple-11-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-gif-crumple-11-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-gif-stickers-08-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-gif-stickers-08-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-icon-float-23-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "visual-icon-float-23-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "visual-icon-wheel-18-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-icon-wheel-18-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-keyboard-shortcut-04-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-keyboard-shortcut-04-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-meme-cutin-09-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-meme-cutin-09-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-pov-bold-20-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "visual-pov-marker-19-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "visual-pov-minimal-21-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "visual-pricing-card-16-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-pricing-card-16-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-progress-bar-05-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-progress-bar-05-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-spotlight-focus-13-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "visual-spotlight-focus-13-tb-v",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "visual-timestamp-cue-07-tb",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-timestamp-cue-07-tb-v",
+      "type": "hyperframes:component"
+    },
+    {
+      "name": "visual-zoom-indicator-06-tb",
+      "type": "hyperframes:block"
+    },
+    {
+      "name": "visual-zoom-indicator-06-tb-v",
+      "type": "hyperframes:block"
+    }
+  ]
+}

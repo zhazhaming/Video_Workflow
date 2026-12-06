@@ -1194,7 +1194,7 @@ export const HotspotRadar = ({
                       {t.opening_number ? (
                         <span className="chip">开场数字 {t.opening_number}</span>
                       ) : (
-                        <span className="chip" style={{ background: "#fff6e5", color: "#b54708" }}>
+                        <span className="chip" style={{ background: "#d2992218", color: "#d29922", borderColor: "#d2992244" }}>
                           ⚠ 缺开场数字
                         </span>
                       )}
@@ -1361,7 +1361,7 @@ export const HotspotRadar = ({
                             {t.opening_number ? (
                               <span className="chip">开场数字 {t.opening_number}</span>
                             ) : (
-                              <span className="chip" style={{ background: "#fff6e5", color: "#b54708" }}>
+                              <span className="chip" style={{ background: "#d2992218", color: "#d29922", borderColor: "#d2992244" }}>
                                 ⚠ 缺开场数字
                               </span>
                             )}

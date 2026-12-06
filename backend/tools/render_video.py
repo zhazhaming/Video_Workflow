@@ -35,7 +35,7 @@ load_dotenv(BACKEND_DIR / ".env")
 from app.services import renderer  # noqa: E402
 
 _FPS = 30
-COMPOSITIONS = ["DataVideo", "MotionShow", "CinemaVideo", "FourThreeVideo", "TalkVideo"]
+COMPOSITIONS = ["DataVideo", "MotionShow", "CinemaVideo", "FourThreeVideo", "TalkVideo", "EditorialVideo", "ExplainVideo", "WorkflowScreen"]
 AUTO = "auto"
 
 

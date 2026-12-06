@@ -17,11 +17,12 @@
 
 实测 Remotion 合成器把嵌套 `<Sequence><Audio/>` 切成 ~1.5s 碎片且段间掉声；根级整段 Audio 始终完好。因此渲染前把逐句 wav 按渲染时间轴混成单轨 `track.wav`（DataVideo）/ `motion_track.wav`（MotionShow），经 `narrationAudio` 播放并清空逐句 audio。混音失败自动回退逐句路径（宁可错位不可没声）。
 
-**时间轴常量两处同步**：`voice.py _TRACK_*/_MOTION_*` ⇄ `remotion-engine/src/dv/timeline.ts`。改一边必须改另一边（AGENTS.md 强制）。
+**时间轴常量两处同步**：`backend/app/timeline_spec.py`（权威 Python 常量）⇄ `remotion-engine/src/dv/timeline.ts`；
+`voice.py` 只消费这些常量。改一边必须改另一边（AGENTS.md 强制）。
 
 ## 逐句落点公式（预混与字幕共用）
 
-镜内首句 start=0.45s（TRACK_LEAD）；句间 = pauseAfter + 0.12s（TRACK_PAUSE_BONUS，末句不加）；镜尾 +0.4s（TRACK_TAIL）；镜起点节拍吸附（±0.35s）且不侵入上一镜（overlap/30 - 0.3 缓冲）。常量权威值（INTRO_FRAMES=48 / LEAD 0.45 / TAIL 0.4 / GAP 0.22 / PAUSE_BONUS 0.12）见总入口 `pipeline-contracts.md §5`；核对可跑 `backend/tools/timeline_check.py`。
+镜内首句 start=0.45s（TRACK_LEAD）；句间 = pauseAfter + 0.12s（TRACK_PAUSE_BONUS，末句不加）；镜尾 +0.4s（TRACK_TAIL）；镜起点节拍吸附（±0.35s）且不侵入上一镜（overlap/30 - 0.3 缓冲）。常量权威值见 `backend/app/timeline_spec.py`（INTRO_FRAMES=48 / LEAD 0.45 / TAIL 0.4 / GAP 0.22 / PAUSE_BONUS 0.12），文档表见 `../../video-producer/references/pipeline-contracts.md §5`；核对可跑 `backend/tools/timeline_check.py`。
 
 ## 克隆音色链（voice_clone.py · 百炼声音复刻/预置音色，2026-11-15 接入）
 
@@ -34,7 +35,7 @@
   已用 ASR 回读实证（s11_0 →「出杰森能接CI」）。新读错词直接往 dict 加。
 - **逐镜情绪指令**：`storage/projects/<pid>/voice_direction.json`（{"1": "兴奋...", ...}）→
   input.instruction；**仅 qwen-audio-3.1-tts 系支持**（代码已按模型名守卫，CosyVoice 不会误发）。
-- 与 edge 的差异：无 WordBoundary → 不能整场合成为一段再切句，逐句直合（≤20 字短句稳定）。
+- 与 edge 的差异：无 WordBoundary → 不能整场合成为一段再切句，逐句直合（≤20 字是配音技术上限，不是写稿字数规则）。
 - 后处理完全复用 voice.py（裁静音 + loudnorm -13 LUFS + 实测时长），逐句 wav 契约与下游零改动。
 - 重试/超时与 edge 同参（TTS_RETRIES / TTS_TIMEOUT_SECONDS / TTS_RETRY_DELAY）；超时用 daemon 线程兜底不挂死流水线。
 - 成本：CosyVoice v2 预置约 2 元/万字符 → 日更一条约 3 分钱/天。

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "data-checklist-02-tb-v",
+  "type": "hyperframes:component",
+  "title": "Data Checklist (Vertical)",
+  "description": "Checklist animada en formato vertical 9:16",
+  "tags": [
+    "data",
+    "checklist",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "data-checklist-02-tb-v.html",
+      "target": "compositions/components/data-checklist-02-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-data-checklist-02-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-data-checklist-02-tb-v.png"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "s1",
+      "asset": "iris-shutter",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "SHUTTER / 1/8000",
+      "title": "7 纳米\n的车",
+      "meta": [
+        "BYD",
+        "2026",
+        "SHENZHEN"
+      ],
+      "caption": "10 / 12",
+      "image": "pic/projects/co-20261125-1/a2-byd-factory.jpg",
+      "title2": "MECHANICAL / APERTURE",
+      "number": "10"
+    }
+  ],
+  "bgm": null
+}

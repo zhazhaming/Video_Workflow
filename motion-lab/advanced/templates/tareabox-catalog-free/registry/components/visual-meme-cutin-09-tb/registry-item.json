@@ -1,0 +1,25 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "visual-meme-cutin-09-tb",
+  "type": "hyperframes:component",
+  "title": "Visual Meme Cutin (Horizontal)",
+  "description": "Talking head con meme/GIF fullscreen que entra cortando la accion, en formato horizontal 16:9",
+  "tags": [
+    "visual",
+    "meme",
+    "gif",
+    "horizontal",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "visual-meme-cutin-09-tb.html",
+      "target": "compositions/components/visual-meme-cutin-09-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-meme-cutin-09-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-meme-cutin-09-tb.png"
+  }
+}

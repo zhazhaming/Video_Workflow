@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-outline-to-fill-13-tb",
+  "type": "hyperframes:component",
+  "title": "Text Outline To Fill",
+  "description": "Efecto Tareabox: Text Outline To Fill",
+  "tags": [
+    "text",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-outline-to-fill-13-tb.html",
+      "target": "compositions/components/text-outline-to-fill-13-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-outline-to-fill-13-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-outline-to-fill-13-tb.png"
+  }
+}

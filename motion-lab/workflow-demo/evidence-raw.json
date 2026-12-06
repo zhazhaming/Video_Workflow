@@ -1,0 +1,106 @@
+[
+ {
+  "id": "01-hook-result",
+  "page": "list",
+  "scroll": 0,
+  "crop": [
+   48,
+   298,
+   1214,
+   700
+  ],
+  "pan": 70,
+  "raw": "motion-lab\\workflow-demo\\raw\\shots\\01-hook-result\\raw.webm"
+ },
+ {
+  "id": "02-pipeline",
+  "page": "detail",
+  "pageY": 120,
+  "crop": [
+   48,
+   100,
+   1080,
+   600
+  ],
+  "pan": 60,
+  "raw": "motion-lab\\workflow-demo\\raw\\shots\\02-pipeline\\raw.webm"
+ },
+ {
+  "id": "03-step-lock",
+  "page": "detail",
+  "pageY": 560,
+  "crop": [
+   48,
+   100,
+   1080,
+   440
+  ],
+  "pan": 50,
+  "raw": "motion-lab\\workflow-demo\\raw\\shots\\03-step-lock\\raw.webm"
+ },
+ {
+  "id": "04-waveform",
+  "page": "detail",
+  "pageY": 1040,
+  "crop": [
+   48,
+   100,
+   1080,
+   410
+  ],
+  "pan": 45,
+  "raw": "motion-lab\\workflow-demo\\raw\\shots\\04-waveform\\raw.webm"
+ },
+ {
+  "id": "05-timeline",
+  "page": "detail",
+  "pageY": 3620,
+  "crop": [
+   48,
+   100,
+   1080,
+   470
+  ],
+  "pan": 45,
+  "raw": "motion-lab\\workflow-demo\\raw\\shots\\05-timeline\\raw.webm"
+ },
+ {
+  "id": "06-beforeafter",
+  "page": "detail",
+  "pageY": 1480,
+  "crop": [
+   48,
+   100,
+   1080,
+   330
+  ],
+  "pan": 40,
+  "raw": "motion-lab\\workflow-demo\\raw\\shots\\06-beforeafter\\raw.webm"
+ },
+ {
+  "id": "07-outputs",
+  "page": "list",
+  "scroll": 620,
+  "crop": [
+   48,
+   298,
+   1214,
+   700
+  ],
+  "pan": 70,
+  "raw": "motion-lab\\workflow-demo\\raw\\shots\\07-outputs\\raw.webm"
+ },
+ {
+  "id": "08-recap",
+  "page": "detail",
+  "pageY": 4150,
+  "crop": [
+   48,
+   100,
+   1080,
+   850
+  ],
+  "pan": 40,
+  "raw": "motion-lab\\workflow-demo\\raw\\shots\\08-recap\\raw.webm"
+ }
+]

@@ -132,7 +132,7 @@ def main() -> int:
         }
         if meta["visual"]:
             p["visual"] = meta["visual"]
-        plan_shots.append({"plan": p})
+        plan_shots.append({"lines": [f"s{ni:02d}_{li}" for li in range(len(lines))], "plan": p})
 
     script = {
         "title": "T3 Code：手机发一句，电脑自己写代码（重剪版）",

@@ -18,8 +18,10 @@ from ..schemas import (
     SceneSpec,
     ScriptDraft,
     TimedLine,
+    TimelineItem,
     ToolSpec,
 )
+from .shot_groups import plan_spans, script_spans
 
 DEFAULT_TAIL = 0.6
 LINE_GAP = 0.35
@@ -117,6 +119,42 @@ def _market_shot_spec(s) -> Optional[MarketShot]:
     return MarketShot(**payload) if payload else None
 
 
+def _timeline_items(raw) -> Optional[list[TimelineItem]]:
+    """镜内编排透传：只认 {el,...} 的 dict（或已解析的 TimelineItem）列表。
+
+    缺省/空/格式不对一律返回 None —— 没有 timeline 的 props 与改动前完全一致。
+    单条坏数据只丢该条，不阻断整片渲染（渲染端还有 clamp 兜底）。
+    """
+    if not isinstance(raw, list):
+        return None
+    out: list[TimelineItem] = []
+    for it in raw:
+        if isinstance(it, TimelineItem):
+            out.append(it)
+            continue
+        if not isinstance(it, dict):
+            continue
+        el = it.get("el")
+        if not isinstance(el, str) or not el.strip():
+            continue
+        try:
+            out.append(
+                TimelineItem(
+                    el=el.strip(),
+                    at=float(it.get("at") or 0.0),
+                    dur=float(it.get("dur") or 1.0),
+                    props=it.get("props") if isinstance(it.get("props"), dict) else None,
+                    x=float(it["x"]) if it.get("x") is not None else None,
+                    y=float(it["y"]) if it.get("y") is not None else None,
+                    w=float(it["w"]) if it.get("w") is not None else None,
+                    ease=it["ease"] if isinstance(it.get("ease"), str) else None,
+                )
+            )
+        except (TypeError, ValueError):
+            continue
+    return out or None
+
+
 def _look_spec(plan: dict) -> Optional[LookSpec]:
     look = plan.get("look")
     if not isinstance(look, dict):
@@ -164,43 +202,46 @@ def assemble_props(
     with_line_audio: 无配音/自带配音模式置 False（逐句 TTS 音频路径不再写入）。
     """
     plan_items = (plan or {}).get("shots") or []
-    plan_shots = [it.get("plan") or {} for it in plan_items if isinstance(it, dict)]
+    # 分镜点唯一入口：plan.shots[i].lines 声明每镜台词范围；无 plan 时按幕 1:1 兜底。
+    span_script = {"shots": [s.model_dump() for s in script.shots]}
+    spans = plan_spans(span_script, plan) if plan_items else script_spans(span_script)
     shots: list[RenderShot] = []
-    for si, shot in enumerate(script.shots):
+    for span in spans:
+        anchor = script.shots[span["anchor"]]
+        p = span["plan"]
         timed: list[TimedLine] = []
-        for li, line in enumerate(shot.lines):
-            lid = line_id(si, li)
+        for ln in span["lines"]:
+            lid, text = ln["id"], ln["text"]
             dur = durations.get(lid)
             if not dur or dur <= 0:
-                est = max(0.8, len(line.text) / 4.5)
+                est = max(0.8, len(text) / 4.5)
                 dur = round(est, 3)
-            p = plan_shots[si] if si < len(plan_shots) else {}
             # 强调词按句过滤（只保留本句台词的子串），AI 未给/全不匹配时正则兜底
             emp = [
-                w for w in (p.get("emphasis") or []) if w and w in line.text
+                w for w in (p.get("emphasis") or []) if w and w in text
             ]
-            emphasis = emp[:4] or _default_emphasis(line.text)
+            emphasis = emp[:4] or _default_emphasis(text)
             timed.append(
                 TimedLine(
                     id=lid,
-                    text=line.text,
+                    text=text,
                     duration_sec=round(dur, 3),
                     audio=(
                         f"voice/projects/{_PID_PLACEHOLDER}/{lid}.wav"
                         if with_line_audio
                         else None
                     ),
-                    pause_after=pause_after(line.text),
+                    pause_after=pause_after(text),
                     emphasis=emphasis,
                 )
             )
-        p = plan_shots[si] if si < len(plan_shots) else {}
+        img = image_rels[span["anchor"]] if span["anchor"] < len(image_rels) else None
         shots.append(
             RenderShot(
-                year=shot.year,
-                label=shot.label,
-                image=image_rels[si] if si < len(image_rels) else None,
-                colors=shot.colors,
+                year=anchor.year,
+                label=anchor.label,
+                image=img,
+                colors=anchor.colors,
                 lines=timed,
                 tail=DEFAULT_TAIL,
                 duration_sec=p.get("durationSec") or p.get("duration_sec"),
@@ -222,7 +263,7 @@ def assemble_props(
                 # 选定了真实图片的幕：图优先，代码场景让位（Remotion 端 scene 优先级更高）
                 scene=(
                     None
-                    if (prefer_images and si < len(image_rels) and image_rels[si])
+                    if (prefer_images and img)
                     else _scene_spec(p.get("scene"))
                 ),
                 layout=p.get("layout"),
@@ -232,6 +273,8 @@ def assemble_props(
                 scene3d=_scene3d_spec(p.get("scene3d")),
                 tool=_tool_spec(p.get("tool")),
                 market=_market_shot_spec(p.get("market")),
+                # 镜内编排：plan 优先；plan 没写时用脚本幕上的 timeline；都没有=None（不写字段）
+                timeline=_timeline_items(p.get("timeline")) or _timeline_items(anchor.timeline),
             )
         )
     plan_dict = plan or {}

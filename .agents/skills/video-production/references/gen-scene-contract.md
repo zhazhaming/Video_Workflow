@@ -65,7 +65,7 @@ layout?: {
 卡组件只画卡内内容，位置/尺寸/进出场由 `style` 控制；tsc 会做类型校验（暂无 still 闸门）。
 
 **禁令**：`Math.random`、`Date.now`、网络/外部图片；随机只准 `rand(seed+k)` 家族；
-只允许改 `src/gen/<pid>/` 下的文件，**不许手改 registry.ts 以外路径的引擎文件**。
+只允许改 `src/gen/<pid>/` 下的文件；**不许手改 `registry.ts`（后端自动生成），也不许改 `src/gen/` 之外的引擎文件**。
 
 **文字例外（场景即内容）**：默认禁止画面内文字（背景场景规范，避免与字幕打架）。当 gen 场景
 本身就是信息主体（如图表、数据可视化）时，允许场景渲染必要的数字/日期/坐标标签，但必须：
@@ -83,9 +83,9 @@ layout?: {
 1~2 万点（Canvas 逐点 fillRect/arc 30fps 可承受，still 抽验确认不掉帧即可）；但非粒子的标注/交互元素
 （连线、数字、锁定框等）仍按 ≤220 计。
 
-## 3. registry 注册（重写，勿手改累积）
+## 3. registry 注册（由后端重写，勿手改）
 
-`src/gen/registry.ts` 由你重写生成，格式：
+`src/gen/registry.ts` 由后端在 tsc/still 校验通过后自动重写，格式如下（仅供核对，不要手动编辑）：
 
 ```ts
 import type { GenSceneComponent } from "./types";

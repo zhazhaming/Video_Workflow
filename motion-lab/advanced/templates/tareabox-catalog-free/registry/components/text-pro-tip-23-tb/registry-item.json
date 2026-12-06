@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-pro-tip-23-tb",
+  "type": "hyperframes:component",
+  "title": "Text Pro Tip",
+  "description": "Efecto Tareabox: Text Pro Tip",
+  "tags": [
+    "text",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-pro-tip-23-tb.html",
+      "target": "compositions/components/text-pro-tip-23-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-pro-tip-23-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-pro-tip-23-tb.png"
+  }
+}

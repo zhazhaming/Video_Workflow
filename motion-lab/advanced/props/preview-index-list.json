@@ -1,0 +1,27 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "s1",
+      "asset": "index-list",
+      "durationSec": 4,
+      "theme": "light",
+      "kicker": "INDEX / 目录",
+      "title": "一家公司的\n五个切面",
+      "meta": [
+        "销量|427 万辆",
+        "净利|9400 元",
+        "研发|541 亿",
+        "净利率|5.2%",
+        "成立|1995"
+      ],
+      "caption": "06 / 12",
+      "image": "pic/projects/co-20261125-1/a1-byd-battery.jpg",
+      "number": "06"
+    }
+  ],
+  "bgm": null
+}

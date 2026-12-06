@@ -56,3 +56,33 @@ def test_measure_flags_short_window_and_question_ending():
     assert m["has_number_in_head"] is True
     assert m["ending_question"] is False
     assert m["over_20_chars"] == []
+
+
+# ---------- 行宽闸门（2026-11-26）：>28 硬拦，20~28 只提示 ----------
+
+_CLEAN = {
+    "scores": {"hook": 4, "clarity": 4, "logic": 4, "tone": 4, "value": 4},
+    "total": 20,
+    "findings": [],
+}
+
+
+def test_verdict_blocks_line_over_hard_limit():
+    m = {"over_20_chars": [{"line_id": "s01_0", "chars": 31, "text": "x" * 31}]}
+    ok, reasons = verdict(_CLEAN, {"judge_pass": True}, 18, m)
+    assert ok is False
+    assert any("超过 28 字" in r for r in reasons)
+
+
+def test_verdict_allows_soft_over20():
+    m = {"over_20_chars": [{"line_id": "s01_0", "chars": 24, "text": "x" * 24}]}
+    ok, reasons = verdict(_CLEAN, {"judge_pass": True}, 18, m)
+    assert ok is True
+    assert reasons == []
+
+
+def test_verdict_offline_still_blocks_hard_line():
+    m = {"over_20_chars": [{"line_id": "s01_0", "chars": 30, "text": "x" * 30}]}
+    ok, reasons = verdict(None, None, 18, m)
+    assert ok is False
+    assert any("超过 28 字" in r for r in reasons)

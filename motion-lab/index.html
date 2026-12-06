@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>motion-lab · 10 个动效改进版</title>
+<style>
+  :root { --bg:#101114; --card:#181a1f; --ink:#e9e9ec; --sub:#a6a7ad; --accent:#e0402f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif; }
+  header { padding:36px 5vw 18px; border-bottom:1px solid #26282e; }
+  h1 { margin:0 0 8px; font-size:28px; letter-spacing:.5px; }
+  p { margin:6px 0; color:var(--sub); }
+  a { color:#f0b429; text-decoration:none; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:22px; padding:26px 5vw 60px; }
+  .card { background:var(--card); border:1px solid #26282e; border-radius:14px; overflow:hidden; display:flex; flex-direction:column; }
+  .card video { width:100%; aspect-ratio:9/16; background:#000; display:block; }
+  .meta { padding:12px 14px 16px; }
+  .tag { display:inline-block; font-size:12px; color:#fff; background:var(--accent); border-radius:999px; padding:2px 10px; margin-bottom:8px; }
+  .meta h2 { font-size:16px; margin:0 0 6px; }
+  .meta small { color:var(--sub); display:block; }
+  .wide { grid-column:1/-1; }
+  .wide video { aspect-ratio:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>motion-lab · 比亚迪这期 × 10 个动效模板</h1>
+  <p>同一期历史成片、同一文案/配音/BGM，只改动效层。先看原片，再按 01→10 对比切点与运镜。</p>
+  <p>说明与复现：<a href="./README.md">README.md</a> · 模板库索引：<a href="./templates/README.md">templates/README.md</a> · 19 个动效清单：<a href="./sources-motion-techniques.md">sources-motion-techniques.md</a></p>
+  <p style="margin-top:10px;color:#e9e9ec">新：<a href="./advanced/index.html">NOIR EDITORIAL · 12 个杂志编辑风高级素材</a>（玻璃 / 液态金属 / 半调拼贴 / 快门 / 跑马灯…）</p>
+</header>
+
+<section class="grid">
+  <div class="card">
+    <video controls preload="metadata" src="./videos/00-original.mp4"></video>
+    <div class="meta"><span class="tag">基线</span><h2>00 原片</h2><small>未改动效 · 64s</small></div>
+  </div>
+  <div class="card">
+    <video controls preload="metadata" src="./videos/01-whip-pan.mp4"></video>
+    <div class="meta"><span class="tag">01</span><h2>甩镜位移 Whip Pan</h2><small>whip_pan ×8 · pan 逐句交替</small></div>
+  </div>
+  <div class="card">
+    <video controls preload="metadata" src="./videos/02-zoom-blur.mp4"></video>
+    <div class="meta"><span class="tag">02</span><h2>光学变焦模糊 Zoom Blur</h2><small>zoom_blur ×8 · dolly_zoom / push / pull</small></div>
+  </div>
+  <div class="card">
+    <video controls preload="metadata" src="./videos/03-luma-wipe.mp4"></video>
+    <div class="meta"><span class="tag">03</span><h2>亮度擦除 Luma Wipe</h2><small>luma_wipe ×8 · parallax / orbit</small></div>
+  </div>
+  <div class="card">
+    <video controls preload="metadata" src="./videos/04-mask-reveal.mp4"></video>
+    <div class="meta"><span class="tag">04</span><h2>圆形遮罩展开 Mask Reveal</h2><small>mask_reveal ×8 · orbit / tracking</small></div>
+  </div>
+  <div class="card">
+    <video controls preload="metadata" src="./videos/05-flip-3d.mp4"></video>
+    <div class="meta"><span class="tag">05</span><h2>3D 翻页 Page Flip</h2><small>flip_3d ×8 · tracking / orbit</small></div>
+  </div>
+  <div class="card">
+    <video controls preload="metadata" src="./videos/06-glitch-split.mp4"></video>
+    <div class="meta"><span class="tag">06</span><h2>RGB 故障错位 Glitch Split</h2><small>glitch_split ×8 · handheld / punch</small></div>
+  </div>
+  <div class="card">
+    <video controls preload="metadata" src="./videos/07-blur-slide.mp4"></video>
+    <div class="meta"><span class="tag">07</span><h2>纵向模糊推移 Blur Slide</h2><small>blur_slide ×8 · tilt_up / tilt_down</small></div>
+  </div>
+  <div class="card">
+    <video controls preload="metadata" src="./videos/08-light-leak.mp4"></video>
+    <div class="meta"><span class="tag">08</span><h2>漏光过渡 Light Leak</h2><small>light_leak ×8 · push / pull / dolly_zoom</small></div>
+  </div>
+  <div class="card">
+    <video controls preload="metadata" src="./videos/09-kinetic-type.mp4"></video>
+    <div class="meta"><span class="tag">09</span><h2>逐词弹入 Kinetic Type</h2><small>cut ×8 · punch · kinetic ×3</small></div>
+  </div>
+  <div class="card">
+    <video controls preload="metadata" src="./videos/10-countup-punch.mp4"></video>
+    <div class="meta"><span class="tag">10</span><h2>数字冲击 Count-up Punch</h2><small>cut/flash · punch · countup ×3</small></div>
+  </div>
+  <div class="card wide">
+    <video controls preload="metadata" src="./videos/_compare-transitions.mp4"></video>
+    <div class="meta"><span class="tag">对比</span><h2>10 版同一转场 5×2 并排</h2><small>按 01→10 顺序，左上到右下</small></div>
+  </div>
+</section>
+</body>
+</html>

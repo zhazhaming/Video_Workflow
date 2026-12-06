@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "conversationapp-slack-14-tb",
+  "type": "hyperframes:component",
+  "title": "Conversationapp Slack",
+  "description": "Efecto Tareabox: Conversationapp Slack",
+  "tags": [
+    "conversationapp",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "conversationapp-slack-14-tb.html",
+      "target": "compositions/components/conversationapp-slack-14-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-slack-14-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-slack-14-tb.png"
+  }
+}

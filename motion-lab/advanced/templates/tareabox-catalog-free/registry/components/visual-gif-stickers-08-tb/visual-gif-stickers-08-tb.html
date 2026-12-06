@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[
+  {"id":"label1","type":"string","label":"Sticker 1 label","default":"OMG"},
+  {"id":"label2","type":"string","label":"Sticker 2 label","default":"CLAP"},
+  {"id":"label3","type":"string","label":"Sticker 3 label","default":"MIND BLOWN"},
+  {"id":"accent","type":"color","label":"Accent color","default":"#EA9F84"},
+  {"id":"bg","type":"string","label":"Background (color or \"transparent\")","default":"transparent"}
+]'>
+<head>
+  <!--
+  © 2026 Natalie Digital · tareabox.com · Tareabox Pack Natalie
+  visual-gif-stickers-08-tb (horizontal 1920x1080)
+  Talking head + 3 stickers tipo polaroid con SVG animado inline (NO GIFs externos).
+  Diseño Creativa Studio: coral / sage / cream con tilt intencional + shadow.
+  REQUIRES: gsap (CDN)
+-->
+  <meta charset="UTF-8" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700;800;900&display=block" rel="stylesheet" />
+</head>
+<body>
+<div id="visual-gif-stickers-08-tb" data-composition-id="visual-gif-stickers-08-tb"
+       data-width="1920" data-height="1080"
+       data-start="0" data-duration="6">
+<style>
+    /* ═══════════════════════════════════════════════════════ */
+    /* 🎨 CUSTOMIZE HERE                                       */
+    /* ═══════════════════════════════════════════════════════ */
+    [data-composition-id="visual-gif-stickers-08-tb"] {
+      --tb-bg:           transparent;
+      --tb-text:         #ffffff;
+      --tb-font-display: var(--tb-brand-font-display, "Geist", sans-serif);
+
+      /* Paleta Creativa Studio (override-able) */
+      --tb-accent:       var(--tb-brand-accent, #EA9F84); /* coral */
+      --c-coral:         #EA9F84;
+      --c-sage:          #5D9493;
+      --c-cream:         #FFEDE5;
+
+      --label-1: "OMG";
+      --label-2: "CLAP";
+      --label-3: "MIND BLOWN";
+
+      /* GIFs reales locales (ship con el pack — honest demo) */
+      --gif-1-src: url("https://videos.pexels.com/video-files/7688636/7688636-sd_240_426_25fps.mp4");
+      --gif-2-src: url("https://videos.pexels.com/video-files/7077405/7077405-sd_426_240_25fps.mp4");
+      --gif-3-src: url("https://videos.pexels.com/video-files/4587903/4587903-sd_426_240_25fps.mp4");
+    }
+    /* ═══════════════════════════════════════════════════════ */
+    /* ⛔ EFFECT CODE                                           */
+    /* ═══════════════════════════════════════════════════════ */
+    [data-composition-id="visual-gif-stickers-08-tb"] {
+      position: relative; width: 100%; height: 100%;
+      background: var(--tb-bg);
+      overflow: hidden;
+      font-family: var(--tb-font-display);
+    }
+    [data-composition-id="visual-gif-stickers-08-tb"] * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    [data-composition-id="visual-gif-stickers-08-tb"] .bg-video {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover; object-position: center 25%;
+    }
+
+    [data-composition-id="visual-gif-stickers-08-tb"] .vig {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,0.4) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* ═══ STICKER · polaroid style (todo vmin para multi-format) ═══ */
+    [data-composition-id="visual-gif-stickers-08-tb"] .sticker {
+      position: absolute;
+      width: 32vmin; height: 38vmin;
+      border-radius: 1.6vmin;
+      background: white;
+      padding: 1.5vmin 1.5vmin 4.6vmin 1.5vmin;
+      box-shadow:
+        0 2vmin 5vmin rgba(0,0,0,0.55),
+        0 0.4vmin 1.2vmin rgba(0,0,0,0.35);
+      opacity: 0;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+    }
+    /* Horizontal: orden de aparición L → bottom-center → R (ojo viaja izq → der) */
+    [data-composition-id="visual-gif-stickers-08-tb"] .sticker.s1 { top: 14%;  left: 4%; }
+    [data-composition-id="visual-gif-stickers-08-tb"] .sticker.s2 { bottom: 6%; left: 41%; }
+    [data-composition-id="visual-gif-stickers-08-tb"] .sticker.s3 { top: 14%;  right: 4%; }
+
+    [data-composition-id="visual-gif-stickers-08-tb"] .frame {
+      flex: 1;
+      border-radius: 1vmin;
+      position: relative;
+      overflow: hidden;
+      background-color: #1a1a1a;
+    }
+    [data-composition-id="visual-gif-stickers-08-tb"] .frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+    }
+
+    [data-composition-id="visual-gif-stickers-08-tb"] .sticker .label {
+      position: absolute;
+      bottom: 1.2vmin; left: 0; right: 0;
+      text-align: center;
+      font-weight: 900;
+      font-size: clamp(22px, 2.6vmin, 36px);
+      color: #1a1a1a;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    [data-composition-id="visual-gif-stickers-08-tb"] .sticker.s1 .label { color: #c2543a; }
+    [data-composition-id="visual-gif-stickers-08-tb"] .sticker.s2 .label { color: #2d6361; }
+    [data-composition-id="visual-gif-stickers-08-tb"] .sticker.s3 .label { color: #c44a14; }
+
+    [data-composition-id="visual-gif-stickers-08-tb"] .pin {
+      position: absolute;
+      top: -0.8vmin; left: 50%;
+      transform: translateX(-50%);
+      width: 2.2vmin; height: 2.2vmin;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff5e5e 0%, #d63333 70%, #8a1f1f 100%);
+      box-shadow: 0 0.4vmin 0.8vmin rgba(0,0,0,0.4);
+      z-index: 2;
+    }
+    [data-composition-id="visual-gif-stickers-08-tb"] .sticker.s2 .pin { background: radial-gradient(circle at 35% 35%, #5fb8b6 0%, #2d6361 70%, #1a3e3c 100%); }
+    [data-composition-id="visual-gif-stickers-08-tb"] .sticker.s3 .pin { background: radial-gradient(circle at 35% 35%, #ffb074 0%, #c44a14 70%, #6b2607 100%); }
+</style>
+
+
+    <!--
+      ASSET (vertical) — demo from Pexels (free license, attribution in README).
+      To use your own footage, replace the `src` with one of these:
+        Public URL:   src="https://yourdomain.com/your-video.mp4"
+        Local path:   src="../assets/tb-media/your-video.mp4"
+                      (the `..` walks up from compositions/ to the project root)
+    -->
+    <video class="bg-video" id="n13h-bg"
+           data-start="0" data-duration="6" data-track-index="0"
+           src="https://videos.pexels.com/video-files/5940726/5940726-hd_1920_1080_25fps.mp4" crossorigin="anonymous" data-tb-asset="horizontal"
+           muted playsinline></video>
+
+    <div class="vig"></div>
+
+    <!-- Sticker 1 · OMG (GIF real) -->
+    <div class="sticker s1" id="n13h-s1">
+      <div class="pin"></div>
+      <div class="frame"><video id="n13h-g1" src="https://videos.pexels.com/video-files/7688636/7688636-sd_240_426_25fps.mp4" data-start="0" data-duration="6" data-track-index="11" muted playsinline loop></video></div>
+      <span class="label" id="n13h-l1"></span>
+    </div>
+
+    <!-- Sticker 2 · CLAP (GIF real) -->
+    <div class="sticker s2" id="n13h-s2">
+      <div class="pin"></div>
+      <div class="frame"><video id="n13h-g2" src="https://videos.pexels.com/video-files/7077405/7077405-sd_426_240_25fps.mp4" data-start="0" data-duration="6" data-track-index="12" muted playsinline loop></video></div>
+      <span class="label" id="n13h-l2"></span>
+    </div>
+
+    <!-- Sticker 3 · MIND BLOWN (GIF real) -->
+    <div class="sticker s3" id="n13h-s3">
+      <div class="pin"></div>
+      <div class="frame"><video id="n13h-g3" src="https://videos.pexels.com/video-files/4587903/4587903-sd_426_240_25fps.mp4" data-start="0" data-duration="6" data-track-index="13" muted playsinline loop></video></div>
+      <span class="label" id="n13h-l3"></span>
+    </div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+    window.__timelines = window.__timelines || {};
+    window.__timelines["visual-gif-stickers-08-tb"] = (function () {
+      const root = document.querySelector('[data-composition-id="visual-gif-stickers-08-tb"]');
+      const cs   = getComputedStyle(root);
+      const $    = (s) => root.querySelector(s);
+      const G    = (v) => cs.getPropertyValue(v).trim().replace(/^["']|["']$/g,"");
+
+      /* Native HyperFrames variables → override CSS custom properties */
+      const V = (window.__hyperframes && window.__hyperframes.getVariables)
+        ? window.__hyperframes.getVariables() : {};
+      const setStr = (cssVar, val) => {
+        if (val !== undefined && val !== null && val !== "")
+          root.style.setProperty(cssVar, '"' + String(val) + '"');
+      };
+      const setRaw = (cssVar, val) => {
+        if (val !== undefined && val !== null && val !== "")
+          root.style.setProperty(cssVar, String(val));
+      };
+      setStr("--label-1", V.label1);
+      setStr("--label-2", V.label2);
+      setStr("--label-3", V.label3);
+      setRaw("--tb-accent", V.accent);
+      setRaw("--tb-bg",     V.bg);
+
+      $("#n13h-l1").textContent = G("--label-1");
+      $("#n13h-l2").textContent = G("--label-2");
+      $("#n13h-l3").textContent = G("--label-3");
+
+      /* Override src from CSS vars (if customized) */
+      const stripUrl = (s) => s.trim().replace(/^url\(["']?|["']?\)$/g, "");
+      [["#n13h-g1","--gif-1-src"],["#n13h-g2","--gif-2-src"],["#n13h-g3","--gif-3-src"]].forEach(([sel, v]) => {
+        const p = stripUrl(cs.getPropertyValue(v));
+        if (p && p.length > 3) $(sel).src = p;
+      });
+
+      const TOTAL = 6;
+      const tl = gsap.timeline({ paused: true });
+
+      const stickers = [
+        { sel: "#n13h-s1", at: 0.5, rot: -8,  fromX:  60, fromY: -40 },
+        { sel: "#n13h-s2", at: 1.6, rot:  6,  fromX: -60, fromY:  20 },
+        { sel: "#n13h-s3", at: 2.7, rot: -5,  fromX:  40, fromY:  60 }
+      ];
+
+      stickers.forEach(({ sel, at, rot, fromX, fromY }) => {
+        const el = $(sel);
+        gsap.set(el, {
+          scale: 0.4, rotation: rot * 1.8,
+          x: fromX, y: fromY,
+          transformOrigin: "center center"
+        });
+        tl.to(el, {
+          opacity: 1,
+          scale: 1,
+          rotation: rot,
+          x: 0, y: 0,
+          duration: 0.55,
+          ease: "back.out(2.4)"
+        }, at);
+        tl.to(el, {
+          rotation: rot - 4,
+          duration: 1.6,
+          yoyo: true, repeat: 1, ease: "sine.inOut"
+        }, at + 0.6);
+        tl.to(el, {
+          opacity: 0,
+          scale: 0.85,
+          rotation: rot * 2.2,
+          y: -30,
+          duration: 0.4,
+          ease: "back.in(1.5)"
+        }, at + 2.5);
+      });
+
+      return tl;
+    })();
+  </script>
+</div>
+</body>
+</html>

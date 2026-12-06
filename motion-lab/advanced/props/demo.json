@@ -1,0 +1,158 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "demo1",
+      "asset": "split-columns",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "封面 / COVER STORY",
+      "title": "电\n动",
+      "meta": [
+        "BYD",
+        "2026",
+        "SHENZHEN"
+      ],
+      "caption": "01 / 09",
+      "image": "pic/projects/co-20261125-1/a3-byd-seal.jpg",
+      "title2": "一家公司，改写一条产业链",
+      "number": "01"
+    },
+    {
+      "id": "demo2",
+      "asset": "duotone-number",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "数据 / NUMBERS",
+      "title": "一台车\n净利",
+      "meta": [
+        "单车净利",
+        "2026"
+      ],
+      "caption": "02 / 09",
+      "image": "pic/projects/co-20261125-1/bg02-han-ev.jpg",
+      "number": "9400",
+      "unit": "元"
+    },
+    {
+      "id": "demo3",
+      "asset": "photo-fill",
+      "durationSec": 4,
+      "theme": "light",
+      "kicker": "品牌 / BRAND",
+      "title": "BYD",
+      "meta": [
+        "1995—2026",
+        "VERTICAL INTEGRATION"
+      ],
+      "caption": "03 / 09",
+      "image": "pic/projects/co-20261125-1/a3-byd-seal.jpg",
+      "title2": "从电池到整车，垂直整合二十年。",
+      "number": "03"
+    },
+    {
+      "id": "demo4",
+      "asset": "glass-panel",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "STORY / 04",
+      "title": "垂直\n整合",
+      "meta": [
+        "研发投入",
+        "2026"
+      ],
+      "caption": "04 / 09",
+      "image": "pic/projects/co-20261125-1/a2-byd-factory.jpg",
+      "number": "541",
+      "unit": "亿"
+    },
+    {
+      "id": "demo5",
+      "asset": "card-flock",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "合集 / SIX FRAMES",
+      "title": "427\n万辆",
+      "meta": [
+        "新能源第一",
+        "2026"
+      ],
+      "caption": "05 / 09",
+      "image": "pic/projects/co-20261125-1/bg02-car.jpg",
+      "number": "05"
+    },
+    {
+      "id": "demo6",
+      "asset": "index-list",
+      "durationSec": 4,
+      "theme": "light",
+      "kicker": "INDEX / 目录",
+      "title": "一家公司的\n五个切面",
+      "meta": [
+        "销量",
+        "净利",
+        "研发",
+        "净利率",
+        "成立"
+      ],
+      "caption": "06 / 09",
+      "image": "pic/projects/co-20261125-1/a1-byd-battery.jpg",
+      "number": "06"
+    },
+    {
+      "id": "demo7",
+      "asset": "halftone-collage",
+      "durationSec": 4,
+      "theme": "light",
+      "kicker": "COLLAGE / CUT",
+      "title": "二十\n年",
+      "meta": [
+        "GRAIN 9PX",
+        "OFFSET 08 / 06"
+      ],
+      "caption": "07 / 09",
+      "image": "pic/projects/co-20261125-1/a2-byd-factory.jpg",
+      "number": "07"
+    },
+    {
+      "id": "demo8",
+      "asset": "marquee-slit",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "MARQUEE / 35MM",
+      "title": "VERTICAL\nINTEGRATION",
+      "meta": [
+        "BYD",
+        "2026",
+        "SHENZHEN"
+      ],
+      "caption": "08 / 09",
+      "image": "pic/projects/co-20261125-1/a3-byd-seal.jpg",
+      "number": "08"
+    },
+    {
+      "id": "demo9",
+      "asset": "liquid-metal",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "LIQUID / METAL",
+      "title": "电\n动",
+      "meta": [
+        "BYD",
+        "2026",
+        "SHENZHEN"
+      ],
+      "caption": "09 / 09",
+      "image": "pic/projects/co-20261125-1/a3-byd-seal.jpg",
+      "title2": "SURFACE / PRECISION",
+      "number": "11"
+    }
+  ],
+  "bgm": {
+    "src": "bgm/co-20261125-1_soft_loud.mp3",
+    "volume": 0.32
+  }
+}

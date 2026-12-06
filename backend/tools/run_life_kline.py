@@ -248,7 +248,11 @@ def main() -> None:
                     "slowFrames": mo["slowFrames"],
                 })
             plan["market"] = spec
-        shot_plans.append({"hash": director.shot_hash(sh, sk), "plan": plan})
+        shot_plans.append({
+            "hash": director.shot_hash(sh, sk),
+            "lines": [f"s{si + 1:02d}_{li}" for li in range(len(sh.lines))],
+            "plan": plan,
+        })
 
     plan = {
         "v": 2, "script_hash": director.script_fingerprint(script), "style_key": sk,

@@ -107,7 +107,9 @@ export const TalkVideo: React.FC<TalkProps> = () => {
 
   const spec: VisualSpec | null = card
     ? {
-        kind: card.kind,
+        // TalkCard.kind 是自由字符串（B 路线卡片合同），落到 VisualSpec 时收窄；
+        // 未知 kind 在 DVVisual 里会走 default 分支（只显示 label），不会崩。
+        kind: card.kind as VisualSpec["kind"],
         title: card.title ?? null,
         label: card.label ?? null,
         value: card.value ?? null,

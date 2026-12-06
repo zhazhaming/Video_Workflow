@@ -45,35 +45,47 @@ def main() -> int:
 
     draft = ScriptDraft.model_validate(json.loads(args.script.read_text(encoding="utf-8")))
 
-    default_clone_voice = os.getenv("TTS_CLONE_VOICE", TTS_CLONE_VOICE)
-    if args.voice is None and default_clone_voice:
-        # 默认音色（Bella 新闻播报）：不传 --voice 时自动走克隆链路，无需显式 flag
-        from app.services.voice_clone import generate_script_voices_clone
+    # 克隆音色（CosyVoice）优先；失败/欠费自动回退 edge-tts，不让整条流水线卡死。
+    # 2026-12-02：阿里云百炼欠费，克隆链路 17/17 全失败 —— 默认回退在用户明确充值前生效。
+    EDGE_FALLBACK = os.getenv("TTS_EDGE_FALLBACK_VOICE") or "zh-CN-YunjianNeural"
 
-        durations = generate_script_voices_clone(
-            args.pid,
-            draft.shots,
-            voice_id=default_clone_voice,
-            model=args.clone_model,
-            rate=args.rate,
-        )
-    elif args.voice and args.voice.startswith("clone:"):
-        from app.services.voice_clone import generate_script_voices_clone
-
-        durations = generate_script_voices_clone(
-            args.pid,
-            draft.shots,
-            voice_id=args.voice.split(":", 1)[1].strip(),
-            model=args.clone_model,
-            rate=args.rate,
-        )
-    else:
-        kwargs = {}
-        if args.voice:
-            kwargs["voice"] = args.voice
+    def _edge(fallback_from: str = "") -> dict:
+        if fallback_from:
+            print(f"[voice] 克隆音色不可用（{fallback_from}），回退 edge-tts：{EDGE_FALLBACK}", file=sys.stderr)
+        kwargs = {"voice": EDGE_FALLBACK}
         if args.rate:
             kwargs["rate"] = args.rate
-        durations = generate_script_voices(args.pid, draft.shots, **kwargs)
+        return generate_script_voices(args.pid, draft.shots, **kwargs)
+
+    def _clone(voice_id: str) -> dict:
+        from app.services.voice_clone import generate_script_voices_clone
+
+        return generate_script_voices_clone(
+            args.pid,
+            draft.shots,
+            voice_id=voice_id,
+            model=args.clone_model,
+            rate=args.rate,
+        )
+
+    try:
+        default_clone_voice = os.getenv("TTS_CLONE_VOICE", TTS_CLONE_VOICE)
+        if args.voice is None and default_clone_voice:
+            # 默认音色：不传 --voice 时自动走克隆链路
+            durations = _clone(default_clone_voice)
+        elif args.voice and args.voice.startswith("clone:"):
+            durations = _clone(args.voice.split(":", 1)[1].strip())
+        else:
+            kwargs = {}
+            if args.voice:
+                kwargs["voice"] = args.voice
+            if args.rate:
+                kwargs["rate"] = args.rate
+            durations = generate_script_voices(args.pid, draft.shots, **kwargs)
+    except Exception as exc:  # 欠费/限流/无网络都走这里
+        if args.voice and not args.voice.startswith("clone:"):
+            raise  # 用户显式指定了 edge 音色还失败，就是真失败，交给上层报错
+        durations = _edge(f"{type(exc).__name__}: {str(exc)[:120]}")
 
     from app.config import REMOTION_PUBLIC, VOICE_PUBLIC_SUBDIR
 

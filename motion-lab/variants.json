@@ -1,0 +1,72 @@
+[
+  {
+    "id": "01-whip-pan",
+    "name": "甩镜位移 Whip Pan",
+    "borrow": "remocn · whip-pan / gl-transitions · WhipPan",
+    "props": "motion-lab\\props\\01-whip-pan.json",
+    "audio": "voice/projects/co-20261125-1/motion-lab/01-whip-pan.wav"
+  },
+  {
+    "id": "02-zoom-blur",
+    "name": "光学变焦模糊 Zoom Blur",
+    "borrow": "remocn · zoom-blur / gl-transitions · CrossZoom",
+    "props": "motion-lab\\props\\02-zoom-blur.json",
+    "audio": "voice/projects/co-20261125-1/motion-lab/02-zoom-blur.wav"
+  },
+  {
+    "id": "03-luma-wipe",
+    "name": "亮度擦除 Luma Wipe",
+    "borrow": "gl-transitions · LumaWipe",
+    "props": "motion-lab\\props\\03-luma-wipe.json",
+    "audio": "voice/projects/co-20261125-1/motion-lab/03-luma-wipe.wav"
+  },
+  {
+    "id": "04-mask-reveal",
+    "name": "圆形遮罩展开 Mask Reveal",
+    "borrow": "remocn · mask-reveal-up",
+    "props": "motion-lab\\props\\04-mask-reveal.json",
+    "audio": "voice/projects/co-20261125-1/motion-lab/04-mask-reveal.wav"
+  },
+  {
+    "id": "05-flip-3d",
+    "name": "3D 翻页 Page Flip",
+    "borrow": "remocn · page-turn / gl-transitions · InvertedPageCurl",
+    "props": "motion-lab\\props\\05-flip-3d.json",
+    "audio": "voice/projects/co-20261125-1/motion-lab/05-flip-3d.wav"
+  },
+  {
+    "id": "06-glitch-split",
+    "name": "RGB 故障错位 Glitch Split",
+    "borrow": "gl-transitions · GlitchMemories / remocn · rgb-glitch-text",
+    "props": "motion-lab\\props\\06-glitch-split.json",
+    "audio": "voice/projects/co-20261125-1/motion-lab/06-glitch-split.wav"
+  },
+  {
+    "id": "07-blur-slide",
+    "name": "纵向模糊推移 Blur Slide",
+    "borrow": "shorts-kit · wipe-transitions",
+    "props": "motion-lab\\props\\07-blur-slide.json",
+    "audio": "voice/projects/co-20261125-1/motion-lab/07-blur-slide.wav"
+  },
+  {
+    "id": "08-light-leak",
+    "name": "漏光过渡 Light Leak",
+    "borrow": "remocn · light-leak",
+    "props": "motion-lab\\props\\08-light-leak.json",
+    "audio": "voice/projects/co-20261125-1/motion-lab/08-light-leak.wav"
+  },
+  {
+    "id": "09-kinetic-type",
+    "name": "逐词弹入 Kinetic Type",
+    "borrow": "codrops-kinetic-typo · Type.js / shorts-kit 字幕卡",
+    "props": "motion-lab\\props\\09-kinetic-type.json",
+    "audio": "voice/projects/co-20261125-1/motion-lab/09-kinetic-type.wav"
+  },
+  {
+    "id": "10-countup-punch",
+    "name": "数字冲击 Count-up Punch",
+    "borrow": "remotion-bits · BasicCounter / shorts-kit · beat-cut-moves",
+    "props": "motion-lab\\props\\10-countup-punch.json",
+    "audio": "voice/projects/co-20261125-1/motion-lab/10-countup-punch.wav"
+  }
+]

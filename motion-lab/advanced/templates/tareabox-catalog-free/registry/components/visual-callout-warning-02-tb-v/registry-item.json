@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "visual-callout-warning-02-tb-v",
+  "type": "hyperframes:component",
+  "title": "Visual Callout Warning (Vertical)",
+  "description": "Tarjeta de advertencia con borde rojo glass e icono triangular, en formato vertical 9:16",
+  "tags": [
+    "visual",
+    "callout",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "visual-callout-warning-02-tb-v.html",
+      "target": "compositions/components/visual-callout-warning-02-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-callout-warning-02-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-callout-warning-02-tb-v.png"
+  }
+}

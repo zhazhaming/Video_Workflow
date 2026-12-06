@@ -132,20 +132,22 @@ def check(lines: list[dict], strict: bool = False) -> dict:
                 "hint": "收尾词重复，改写其中一句",
             })
 
-    # 等长节奏：≥10 句且 ≥80% 集中在中位 ±3 字（拉丁字符也算长度，Maus 类词会稀释，故带宽取 ±3）
+    # 等长节奏：≥10 句、≥80% 集中在中位 ±3 字，且整体跨度 ≤6 字（拉丁字符也算长度，Maus 类词会稀释，故带宽取 ±3）
     min_len = int(_TONE.get("uniform_min_line_len") or 4)
     min_lines = int(_TONE.get("uniform_min_lines") or 10)
     band_width = int(_TONE.get("uniform_band") or 3)
     ratio_max = float(_TONE.get("uniform_ratio") or 0.8)
+    span_max = int(_TONE.get("uniform_span_max") or 6)
     lens = [len(c) for c in cores if len(c) >= min_len]
     if len(lens) >= min_lines:
         med = sorted(lens)[len(lens) // 2]
         band = sum(1 for L in lens if abs(L - med) <= band_width)
-        if band / len(lens) >= ratio_max:
+        span = max(lens) - min(lens)
+        if span <= span_max and band / len(lens) >= ratio_max:
             warnings.append({
                 "line_id": "all", "code": "uniform_rhythm",
                 "msg": f"{band}/{len(lens)} 句长度集中在 {med}±{band_width} 字（等长节奏）",
-                "hint": "句子长短交错：背景句 16~20 字、结论句 6~10 字，均匀节奏是 AI 稿的听感特征",
+                "hint": "句子长短交错：背景/定义/因果句 16~28 字、结论句 6~10 字；不要为凑 20 字拆散完整因果。",
             })
 
     blocked = bool(issues) or (strict and bool(warnings))

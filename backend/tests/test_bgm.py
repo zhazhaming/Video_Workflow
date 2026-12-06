@@ -51,6 +51,34 @@ def test_meta_and_list_tracks(bgm_env):
     assert t["bpm"] == 120.0
 
 
+def test_ban_filters_track_out_of_library(bgm_env):
+    """黑名单：拉黑后 list_tracks 不再返回该曲，供选曲逻辑过滤。"""
+    d = bgm.BGM_DIR
+    d.mkdir(parents=True)
+    (d / "bad.mp3").write_bytes(b"x")
+    (d / "good.mp3").write_bytes(b"x")
+
+    names = [t["name"] for t in bgm.list_tracks()]
+    assert names == ["bad", "good"]
+
+    bgm.set_banned("bad", True, reason="用户不喜欢")
+    assert [t["name"] for t in bgm.list_tracks()] == ["good"]
+
+    all_tracks = bgm.list_tracks(include_banned=True)
+    bad = next(t for t in all_tracks if t["name"] == "bad")
+    assert bad["banned"] is True
+    assert bad["ban_reason"] == "用户不喜欢"
+
+    bgm.set_banned("bad", False)
+    assert [t["name"] for t in bgm.list_tracks()] == ["bad", "good"]
+
+
+def test_ban_unknown_track_raises(bgm_env):
+    bgm.BGM_DIR.mkdir(parents=True)
+    with pytest.raises(FileNotFoundError):
+        bgm.set_banned("nope", True)
+
+
 def _make_sine_wav(path, seconds=3.0):
     """用自带 ffmpeg 的 sine 滤镜生成测试音频。"""
     assert FFMPEG_BIN.exists(), "测试需要 Remotion 自带 ffmpeg"

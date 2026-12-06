@@ -1,0 +1,17 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "layout-perspective-scroll-14-tb",
+  "type": "hyperframes:block",
+  "title": "Layout Perspective Scroll Phone (Horizontal)",
+  "description": "Phone mockup floating in 3D perspective with scrolling content feed. Tilted device with cards, real thumbnails via YouTube CDN, gentle floating animation. Trendy 2026 app showcase style.",
+  "tags": ["layout", "phone", "mockup", "perspective", "3d", "scroll", "app", "horizontal", "tareabox"],
+  "dimensions": {"width": 1920, "height": 1080},
+  "duration": 8.0,
+  "files": [
+    {"path": "layout-perspective-scroll-14-tb.html", "target": "compositions/layout-perspective-scroll-14-tb.html", "type": "hyperframes:composition"}
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-perspective-scroll-14-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-perspective-scroll-14-tb.png"
+  }
+}

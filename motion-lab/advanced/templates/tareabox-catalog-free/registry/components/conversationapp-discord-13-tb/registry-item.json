@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "conversationapp-discord-13-tb",
+  "type": "hyperframes:component",
+  "title": "Conversationapp Discord",
+  "description": "Efecto Tareabox: Conversationapp Discord",
+  "tags": [
+    "conversationapp",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "conversationapp-discord-13-tb.html",
+      "target": "compositions/components/conversationapp-discord-13-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-discord-13-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-discord-13-tb.png"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-warp-arc-18-tb-v",
+  "type": "hyperframes:component",
+  "title": "Text Warp Arc (Vertical)",
+  "description": "Vertical 9:16 — Texto recorre un arco semicircular tipo arco iris anclado debajo de pantalla",
+  "tags": [
+    "text",
+    "warp",
+    "arc",
+    "svg",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-warp-arc-18-tb-v.html",
+      "target": "compositions/components/text-warp-arc-18-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-warp-arc-18-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-warp-arc-18-tb-v.png"
+  }
+}

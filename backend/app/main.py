@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .config import ensure_dirs
-from .routers import bgm, company, comfy, flow, hotspot, model_settings, music_chart, pipeline, projects, publish, scripts, tasks
+from .routers import bgm, company, comfy, flow, hotspot, model_settings, music_chart, pipeline, projects, publish, scripts, tasks, weekly
 from .services import daily as daily_pipeline
 from .services import hotspot as hotspot_service
 from .services import music_chart as music_chart_service
@@ -38,6 +38,7 @@ app.include_router(pipeline.router)
 app.include_router(company.router)
 app.include_router(publish.router)
 app.include_router(flow.router)
+app.include_router(weekly.router)
 
 # ---- 访问口令校验（远程部署/隧道暴露时防止信息泄露）----
 # .env 的 ACCESS_TOKEN 非空时启用：除 health/login 外所有 /api 请求须携带口令，

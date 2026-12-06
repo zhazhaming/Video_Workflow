@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 """双路线注册表：A 合成口播（无真人）/ B 真人素材口播（自动包装）。
 
+C 杂志编辑风（EditorialVideo）不走本表：它由 editorial.json + build_editorial_props.py 驱动，
+素材库见 remotion-engine/src/ed/ 与 video-style/references/editorial-motion-library.md。
+
 为什么要有路线：
 - A 路线（faceless）用 TTS + Remotion 场景出片，稳定、可全自动，适合 AI 分享/科普；
 - B 路线（talking-head）必须吃真人素材，时间轴由真实音频驱动，字幕/叠层/包装仍然自动，
@@ -74,7 +77,7 @@ ROUTES: dict[str, RouteDef] = {
             ),
             StylePreset(
                 id="editorial",
-                label="杂志拼贴",
+                label="杂志拼贴（纸感 A，非 EditorialVideo）",
                 look={"mode": "light", "bg": "paper", "subtitleStyle": "pill", "vignette": 0.3},
             ),
         ),

@@ -45,6 +45,12 @@ import type {
   StoryboardShot,
   StyleProposal,
   TaskStatus,
+  WeeklyPlan,
+  WeeklyPlanSummary,
+  WeeklyCard,
+  WeeklySlot,
+  WeeklyTemplate,
+  WeeklyTopic,
 } from "./types";
 
 // ---- 访问口令（远程部署/隧道暴露时的应用层认证）----
@@ -544,12 +550,6 @@ export const startFlowResearch = (pid: string, topic: string, modelId?: string) 
 export const approveFlowResearch = (pid: string) =>
   request<{ gates: FlowGates }>(`/api/projects/${pid}/flow/research/approve`, { method: "POST" });
 
-export const startFlowCopy = (pid: string, modelId?: string) =>
-  request<{ task_id: string }>(`/api/projects/${pid}/flow/copy`, {
-    method: "POST",
-    body: JSON.stringify({ model_id: modelId || null }),
-  });
-
 export const approveFlowCopy = (pid: string) =>
   request<{ gates: FlowGates }>(`/api/projects/${pid}/flow/copy/approve`, { method: "POST" });
 
@@ -746,3 +746,40 @@ export const companySchedule = (date: string, now = false) =>
     method: "POST",
     body: JSON.stringify({ now }),
   });
+
+// ---- 每周计划（Format v1）----
+export const weeklyTemplate = () => request<WeeklyTemplate>("/api/weekly/template");
+
+export const weeklyTopics = (pillar?: string) =>
+  request<{ version: string; updated: string; count: number; topics: WeeklyTopic[] }>(
+    "/api/weekly/topics" + (pillar ? `?pillar=${pillar}` : ""),
+  );
+
+export const weeklyPlans = () => request<{ plans: WeeklyPlanSummary[] }>("/api/weekly/plans");
+
+export const weeklyPlan = (week: string) => request<WeeklyPlan>(`/api/weekly/plans/${week}`);
+
+export const weeklyTopicCard = (tid: string) =>
+  request<WeeklyCard>(`/api/weekly/topics/${tid}/card`);
+
+export const weeklyCreatePlan = (start?: string) =>
+  request<WeeklyPlan>("/api/weekly/plans", {
+    method: "POST",
+    body: JSON.stringify(start ? { start } : {}),
+  });
+
+export const weeklyPatchSlot = (
+  week: string,
+  index: number,
+  body: { topic_id?: string; status?: string; note?: string },
+) =>
+  request<WeeklyPlan>(`/api/weekly/plans/${week}/slots/${index}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+  });
+
+export const weeklyToday = () =>
+  request<{ slot: (WeeklySlot & { week: string; date: string }) | null; date: string }>(
+    "/api/weekly/today",
+  );
+

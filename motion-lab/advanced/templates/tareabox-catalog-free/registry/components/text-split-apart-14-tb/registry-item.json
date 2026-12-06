@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-split-apart-14-tb",
+  "type": "hyperframes:component",
+  "title": "Text Split Apart",
+  "description": "Efecto Tareabox: Text Split Apart",
+  "tags": [
+    "text",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-split-apart-14-tb.html",
+      "target": "compositions/components/text-split-apart-14-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-split-apart-14-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-split-apart-14-tb.png"
+  }
+}

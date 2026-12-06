@@ -128,13 +128,14 @@ export const DVAtmosphere: React.FC<{ spec?: AtmosphereSpec | null; frame: numbe
 const GRAIN_TILE = 256;
 
 export const DVGrain: React.FC<{ opacity: number }> = ({ opacity }) => {
-  const frame = useCurrentFrame();
+  // 颗粒不需要 30fps 的位移；15fps 足够保持胶片感，也让 SVG 噪声滤镜少做一半重算。
+  const frame = Math.floor(useCurrentFrame() / 2);
   if (opacity <= 0) return null;
   const dx = (frame * 37) % GRAIN_TILE;
   const dy = (frame * 61) % GRAIN_TILE;
   return (
     <AbsoluteFill style={{ opacity, mixBlendMode: "overlay", pointerEvents: "none" }}>
-      <svg width={W} height={H}>
+      <svg width={W} height={H} shapeRendering="optimizeSpeed">
         <defs>
           <filter id="grainNoise">
             <feTurbulence

@@ -29,7 +29,6 @@ import {
   selectFlowStyle,
   setFlowAudioMode,
   startFlowAiImages,
-  startFlowCopy,
   startFlowFull,
   startFlowImages,
   startFlowPreview,
@@ -785,18 +784,14 @@ export const FlowPanel: React.FC<Props> = ({ pid, modelId, onTaskChange }) => {
   const renderStep2 = () => (
     <>
       <div className="row" style={{ flexWrap: "wrap" }}>
-        <button
-          className="btn primary"
-          disabled={busy}
-          onClick={() => startTask(() => startFlowCopy(pid, modelId))}
-        >
-          {shotCount > 0 ? "重新生成文案" : "AI 生成文案"}
-        </button>
-        <button className="btn" disabled={busy || !scriptDirty} onClick={saveScriptNow}>
+        <button className="btn primary" disabled={busy || !scriptDirty} onClick={saveScriptNow}>
           保存文案
         </button>
         {scriptMsg && <span className="good">{scriptMsg}</span>}
-        <span className="hint">生成后可在下方直接编辑；确认进入下一步前会自动保存。</span>
+        <span className="hint">
+          旧「AI 生成文案」已下线（代码切句会把因果句切碎）：请用 video-script skill 产出
+          script.json，或在下方直接编辑后保存；确认进入下一步前会自动保存。
+        </span>
       </div>
 
       {script && script.shots.length > 0 && (

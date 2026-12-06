@@ -1,0 +1,26 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "s1",
+      "asset": "liquid-metal",
+      "durationSec": 4,
+      "theme": "dark",
+      "kicker": "LIQUID / METAL",
+      "title": "电\n动",
+      "meta": [
+        "BYD",
+        "2026",
+        "SHENZHEN"
+      ],
+      "caption": "11 / 12",
+      "image": "pic/projects/co-20261125-1/a3-byd-seal.jpg",
+      "title2": "SURFACE / PRECISION",
+      "number": "11"
+    }
+  ],
+  "bgm": null
+}

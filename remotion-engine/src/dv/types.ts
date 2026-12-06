@@ -66,12 +66,74 @@ export type VisualStyleSpec = {
   maxItems?: number | null;
 };
 
+export type ScreenMark = {
+  at: number; // 镜内秒
+  dur?: number | null; // 默认 2.4
+  type: "highlight" | "spotlight" | "chip" | "underline";
+  rect?: [number, number, number, number] | null; // 源帧归一化 x/y/w/h
+  text?: string | null;
+  color?: string | null;
+};
+
+export type ScreenCamera = {
+  t: number; // 镜内秒
+  zoom?: number | null; // 1~3.2
+  cx?: number | null; // 相机中心在基础裁切框内的归一化位置（0~1）
+  cy?: number | null;
+};
+
+export type ScreenSpec = {
+  src: string;
+  crop?: [number, number, number, number] | null;
+  zoom?: number | null;
+  srcW?: number | null;
+  srcH?: number | null;
+  srcFps?: number | null;
+  start?: number | null;
+  end?: number | null;
+  speed?: number | null;
+  fit?: "cover" | "contain" | null;
+  label?: string | null;
+  /** 相机关键帧：让录屏不是“一张静止截图”，而是被镜头扫过 */
+  camera?: ScreenCamera[] | null;
+  /** 标注：高亮框/聚光/标签，坐标是源帧归一化，会跟着相机走 */
+  marks?: ScreenMark[] | null;
+  /** 放大镜焦点（源帧归一化）：右下角会弹出一个放大的细节窗 */
+  focus?: [number, number, number, number] | null;
+};
+
+/** 画面卡类型（与 backend/tools/check_visual_density.py 的 VALID_KINDS 一一对应）。
+ *  C3 新增：progress | steps | versus | kpi | stack | ring（dv/cards2.tsx）。 */
+export type VisualKind =
+  | "stat"
+  | "compare"
+  | "chart"
+  | "keyword"
+  | "quote"
+  | "cutaway"
+  | "tasks"
+  | "pipeline"
+  | "waveform"
+  | "timeline"
+  | "beforeafter"
+  | "outputs"
+  | "screen"
+  | "progress"
+  | "steps"
+  | "versus"
+  | "kpi"
+  | "stack"
+  | "ring"
+  | "none";
+
 export type VisualSpec = {
-  kind: string; // stat|compare|chart|keyword|quote|cutaway
+  kind: VisualKind; // 见 VisualKind（与密度闸门的合法 kind 列表一致）
+  /** 整屏证据版式：hero=标题/窗口/数据带；screen=录屏铺满+标题压在上面；number=大数字+窗口 */
+  variant?: "hero" | "screen" | "number" | null;
   /** P2：自定义卡组件 slug（gen:<pid>:cardNN）；缺省走内置版式 */
   render?: string | null;
-  /** 版式：card=默认卡片；poster=大数字/大字居中（无壳）；stack=纵向列表 */
-  layout?: "card" | "poster" | "stack" | null;
+  /** 版式：card=默认卡片；poster=大数字/大字居中（无壳）；stack=纵向列表；full=整屏证据 */
+  layout?: "card" | "poster" | "stack" | "full" | null;
   /** 视觉覆盖：位置/尺寸/颜色/字体倍率/进场动画，AI 可逐卡定制 */
   style?: VisualStyleSpec | null;
   title?: string | null;
@@ -88,7 +150,8 @@ export type VisualSpec = {
   image?: string | null; // 相对 public/ 的素材路径（cutaway）
   source?: string | null; // 出处文本（屏上角标，如「来源：阿里 2026 财年业绩公告」）
   author?: string | null; // 引语说话人（quote）
-}
+  screen?: ScreenSpec | null; // kind=screen：真实录屏 + 裁切窗口
+};
 
 export type ToolSpec = {
   index: number;
@@ -142,6 +205,20 @@ export type NarrationAudioSpec = {
   volume: number;
 }
 
+/** 镜内编排项（P1-A2）：一个镜头内的单个元素，按镜内秒数 出场 → 停留 → 离场。
+ *  由 dv/ShotTimeline.tsx 渲染；未知 el 返回 null（不崩）。 */
+export type TimelineItem = {
+  /** 原语别名：count|path|mask|cascade|parallax|depth（见 ShotTimeline 的 EL_MAP） */
+  el: string;
+  at: number; // 出场秒（镜内相对）
+  dur: number; // 整段生命（含进场/离场）秒
+  props?: any; // 原语自己的参数，原样透传
+  x?: number | null; // 左边界 px（缺省水平居中）
+  y?: number | null; // 上边界 px（缺省画面 32% 高度）
+  w?: number | null; // 宽度 px
+  ease?: string | null; // dv/ease.ts 的曲线名（缺省 softOut）
+};
+
 export type RenderShot = {
   year?: string;
   label?: string;
@@ -169,6 +246,8 @@ export type RenderShot = {
   focal?: number[] | null; // 图片焦点 0~1
   textStyle?: string | null;
   tool?: ToolSpec | null;
+  /** 镜内元素编排（P1-A2）：缺省=不渲染这一层，老 props 行为零变化。 */
+  timeline?: TimelineItem[] | null;
 }
 
 export type BgmSpec = {
@@ -222,7 +301,7 @@ export type TalkChapter = {
 }
 
 export type TalkCard = {
-  kind: string; // stat|compare|chart|keyword|quote|cutaway
+  kind: string; // stat|compare|chart|keyword|quote|cutaway|tasks|pipeline|waveform|timeline|beforeafter|outputs|screen
   start: number;
   end: number;
   title?: string | null;
@@ -236,6 +315,7 @@ export type TalkCard = {
   image?: string | null;
   source?: string | null;
   author?: string | null;
+  screen?: ScreenSpec | null;
 }
 
 export type TalkVideoSpec = {

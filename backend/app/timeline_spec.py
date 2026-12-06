@@ -26,6 +26,15 @@ OVERLAP = {
     "glitch": 10,
     "slide": 12,
     "dissolve": 16,
+    # motion-lab 模板转场（与 remotion-engine/src/dv/timeline.ts 同步）
+    "whip_pan": 12,
+    "luma_wipe": 15,
+    "mask_reveal": 16,
+    "flip_3d": 13,
+    "zoom_blur": 14,
+    "glitch_split": 11,
+    "blur_slide": 12,
+    "light_leak": 10,
 }
 DEFAULT_OVERLAP = 16
 

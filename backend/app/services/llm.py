@@ -33,9 +33,9 @@ SYSTEM_PROMPT = """你是资深竖屏短视频编导。你只输出 JSON，不�
 }
 
 规则：
-1. 每镜 1~3 句台词，每句不超过 20 个字（超过就拆句），短句、口语、有画面感，适合逐句 TTS 配音
+1. 每镜 1~3 句台词；每句以 20 字为软目标、28 字为硬上限，20–28 字正常；一句话讲完一个完整因果再断，不要为凑 20 字拆句；口语、有画面感，适合逐句 TTS 配音
 2. 避免书面语、成语堆砌、 emoji、括号说明
-3. 整体结构：钩子开场 → 递进 → 转折/高潮 → 收尾互动引导（"评论区"类 CTA 最多一句）
+3. 整体结构：钩子开场 → 递进 → 转折/高潮 → 收尾给判断或动作（“评论区”类 CTA 最多一句，不能代替结论）
 4. colors 用两个协调的 hex 颜色（#开头），贴合该镜情绪；默认浅色纸感/编辑风
    （浅底 + 深墨字 + 一个低饱和强调色），不要默认深色底 + 霓虹色
 5. 台词里不要出现引号、书名号
@@ -43,7 +43,10 @@ SYSTEM_PROMPT = """你是资深竖屏短视频编导。你只输出 JSON，不�
    前 5 秒禁止自我介绍、「本期/今天/大家好/这期聊」、栏目名
 7. 片长默认 60 秒（常规 45~75 秒，硬上限 90 秒），台阶数 = clamp(round(片长/15), 3, 5)，
    每台阶先给结论再给证据；第 10 秒前必须交付第一个完整价值
-8. 全片不写固定开场白/结束语，不出现固定主持人式的人设句"""
+8. 全片不写固定开场白/结束语，不出现固定主持人式的人设句
+9. 说话像一个真的人在给朋友讲东西：保留具体动作、现场反应和有判断的短句；少用“赋能、解放双手、提升效率、适合你的、一句话生成”等宣传套话
+10. 允许长短句交替，允许偶尔用“你把…丢给它”“它先问你…”这类自然口语，但每句必须有信息，不要为了口语堆“其实、然后、这样、大家”
+11. 每个工具至少保留一个可想象的操作场景和一个明确的取舍或限制；不要把功能说明改成广告口号"""
 
 IMAGE_PROMPT_SYSTEM = """你是资深 AI 绘画提示词工程师，为竖屏短视频分镜撰写文生图提示词（用于豆包图片生成）。
 
@@ -362,9 +365,35 @@ def _chat(
     return data["choices"][0]["message"]["content"]
 
 
+_COPY_PROMISE_MARKERS = (
+    "这能帮你", "你会知道", "看完你就能", "看完你就", "教你", "让你",
+    "省下", "别再", "少踩", "三分钟看懂", "一句话讲清",
+)
+_COPY_TAKE_MARKERS = (
+    "去用", "试试", "打开", "搜", "装", "下载", "照着做", "第一步", "先", "需要", "如果",
+)
+
+
+def _validate_script_content(script: ScriptDraft) -> ScriptDraft:
+    """生成/优化 API 的轻量内容闸门；深度审稿仍由 review_script 主闸门完成。"""
+    lines = [line.text.strip() for shot in script.shots for line in shot.lines if line.text.strip()]
+    if not lines:
+        raise ValueError("生成结果没有有效台词")
+    too_long = [len(line) for line in lines if len(line) > 28]
+    if too_long:
+        raise ValueError(f"生成结果有台词超过 28 字（最长 {max(too_long)} 字），请按语义重写")
+    opening = "".join(lines[:3])
+    if not any(marker in opening for marker in _COPY_PROMISE_MARKERS):
+        raise ValueError("生成结果前 3 句没有收益承诺，请明确观众看完能得到什么")
+    ending = "".join(lines[-2:])
+    if not any(marker in ending for marker in _COPY_TAKE_MARKERS) and not any(ch.isdigit() for ch in ending):
+        raise ValueError("生成结果结尾没有可带走的动作、步骤或具体判断")
+    return script
+
+
 def generate_script(req: GenRequest) -> ScriptDraft:
     raw = _chat(req.model_id, build_generate_user_prompt(req), temperature=0.9)
-    return ScriptDraft.model_validate(_extract_json(raw))
+    return _validate_script_content(ScriptDraft.model_validate(_extract_json(raw)))
 
 
 def generate_image_prompts(script: ScriptDraft, model_id: str | None) -> list[str]:
@@ -807,7 +836,7 @@ def optimize_script(req: OptimizeRequest) -> ScriptDraft:
         f"当前脚本：\n{req.script.model_dump_json(indent=1)}"
     )
     raw = _chat(req.model_id, user, temperature=0.6)
-    return ScriptDraft.model_validate(_extract_json(raw))
+    return _validate_script_content(ScriptDraft.model_validate(_extract_json(raw)))
 
 
 HOTSPOT_BRIEFING_SYSTEM = """你是资深短视频编导，为「今日早报」的热点做深度点评，帮创作者快速决定怎么拍。
@@ -895,24 +924,6 @@ RESEARCH_SYSTEM = """你是知识科普作者，最在意事实准确。
 4. 资料互相矛盾时以更权威来源为准，并在 why 里注明分歧
 5. 只输出 JSON"""
 
-FLOW_COPY_SYSTEM = """你是抖音知识视频的编剧，擅长把复杂的事讲给完全不懂的人听。
-把知识文章改写成视频文案。
-
-只输出 JSON，不输出任何其他文字：
-{"title": "视频标题（≤24字，口语化有钩子）",
- "shots": [{"year": "时间/时期（≤16字，可为空）", "label": "本幕小标题（≤12字）",
-   "colors": ["#RRGGBB", "#RRGGBB"], "lines": [{"text": "台词"}]}]}
-
-规则：
-1. 这是一条竖屏视频：观众只看画面上的字（配音乐），所以每句话都要短、一看就懂，
-   一屏不超过 20 个字；每幕 1~3 句
-2. 分成一幕一幕（按目标时长控制幕数）：开头先抛一个问题让观众猜；中间当故事讲，
-   用至少一个生活里的比方，安排一次反转；结尾落到普通人身上
-3. 不解释就用的专业术语，一律换成大白话或当场用一句话讲清
-4. 只允许使用文章里出现的事实；文章没有的不要编
-5. colors 两个 hex 贴合本幕情绪（暖=亮/燃，冷=暗/沉）
-6. 只输出 JSON"""
-
 IMAGE_QUERY_SYSTEM = """你是科普视频的资料图片策划。为分镜的每一幕给出找图检索词。
 
 只输出 JSON，不输出任何其他文字：
@@ -995,17 +1006,6 @@ def generate_research(topic: str, context: str, model_id: str | None) -> dict:
         head = json.dumps(data, ensure_ascii=False)[:120]
         raise ValueError(f"模型未返回知识节点（资料可能不相关或过少）；模型输出开头：{head}")
     return data
-
-
-def generate_flow_copy(article_text: str, target_seconds: int, model_id: str | None) -> dict:
-    """第 2 步：知识文章 → 通俗视频文案（ScriptDraft 形状）。"""
-    act_counts = max(8, min(22, round(target_seconds / 9)))
-    user = (
-        f"知识文章：\n{article_text[:12000]}\n\n"
-        f"目标时长约 {target_seconds} 秒，建议分 {act_counts} 幕左右。\n"
-        "请输出视频文案 JSON。"
-    )
-    return _chat_json(model_id, user, 0.8, FLOW_COPY_SYSTEM)
 
 
 def generate_image_queries(script: ScriptDraft, model_id: str | None) -> dict:

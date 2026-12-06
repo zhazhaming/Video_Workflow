@@ -50,8 +50,8 @@ def _ensure_registry(props_paths: list[Path]) -> None:
         return  # 质量对比工具需要手动控制 registry（最小集 vs 全量集）
     try:
         scene_registry.ensure_for_props_files(props_paths, _GEN_DIR)
-    except Exception as e:  # noqa: BLE001 — 注册表收窄失败不阻断渲染（只是慢）
-        print(f"[renderer] 最小注册表生成失败，沿用现有 registry：{e}", file=sys.stderr, flush=True)
+    except Exception as e:  # noqa: BLE001 — 注册表失败会让 gen 场景静默丢失，必须阻断
+        raise RuntimeError(f"最小注册表生成失败，已阻止渲染：{e}") from e
 
 
 def _run_batch(spec: dict, log_path: Path, timeout: int) -> int:

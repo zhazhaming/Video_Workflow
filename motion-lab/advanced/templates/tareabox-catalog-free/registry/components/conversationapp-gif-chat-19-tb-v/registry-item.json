@@ -1,0 +1,25 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "conversationapp-gif-chat-19-tb-v",
+  "type": "hyperframes:component",
+  "title": "Conversationapp Gif Chat (Vertical)",
+  "description": "Vertical 9:16 — Talking head con bubble iMessage flotante y GIF reaction adentro en formato vertical 9:16",
+  "tags": [
+    "conversationapp",
+    "imessage",
+    "gif",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "conversationapp-gif-chat-19-tb-v.html",
+      "target": "compositions/components/conversationapp-gif-chat-19-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-gif-chat-19-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-gif-chat-19-tb-v.png"
+  }
+}

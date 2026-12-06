@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "visual-callout-note-03-tb",
+  "type": "hyperframes:component",
+  "title": "Visual Callout Note",
+  "description": "Efecto Tareabox: Visual Callout Note",
+  "tags": [
+    "visual",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "visual-callout-note-03-tb.html",
+      "target": "compositions/components/visual-callout-note-03-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-callout-note-03-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-callout-note-03-tb.png"
+  }
+}

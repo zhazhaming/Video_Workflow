@@ -1,0 +1,25 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "conversationapp-instagram-comment-15-tb-v",
+  "type": "hyperframes:component",
+  "title": "Conversationapp Instagram Comment (Vertical)",
+  "description": "Vertical 9:16 — Comentario de Instagram con likes y heart animation en formato vertical 9:16",
+  "tags": [
+    "conversationapp",
+    "instagram",
+    "comment",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "conversationapp-instagram-comment-15-tb-v.html",
+      "target": "compositions/components/conversationapp-instagram-comment-15-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-instagram-comment-15-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-instagram-comment-15-tb-v.png"
+  }
+}

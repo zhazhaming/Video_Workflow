@@ -1,15 +1,20 @@
 // 画面事件卡（A 路线）：把「每 5 秒必须变一次」落到可渲染组件上。
 // 与 backend/tools/check_visual_density.py 的 visual.kind 一一对应：
 //   stat | compare | chart | keyword | quote | cutaway
+//   tasks | pipeline | waveform | timeline | beforeafter | outputs（解释型证据卡，A/B 通用）
+// C3 扩容：progress | steps | versus | kpi | stack | ring（dv/cards2.tsx，
+//   同一套 body 也供 gen/_lib/templates.tsx 复用，避免两套实现漂移）
 // 位置固定在安全区上半部（y 360~760），不压底部字幕，不撞顶部镜标签。
 // 批次二（2026-11-22）：quote/cutaway 升级为「真实素材卡」——
 //   quote   = 逐字引语 + 说话人 + 来源角标（素材管线的真实引用出口）
 //   cutaway = 照片/截图框 + 出处角标（asset.json 的 file/page_url 落屏）
 import React from "react";
-import { Img, staticFile } from "remotion";
+import { AbsoluteFill, Img, OffthreadVideo, staticFile, useVideoConfig } from "remotion";
 import { clamp } from "./atmosphere";
 import type { VisualSpec } from "./types";
 import { GEN_CARDS } from "../gen/registry";
+import { CARD2_KINDS, Cards2Body } from "./cards2";
+import type { Card2Kind } from "./cards2";
 
 const FONT =
   '"Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif';
@@ -29,6 +34,182 @@ function parseItems(items?: string[] | null): Item[] {
   });
 }
 
+const EVIDENCE_KINDS = new Set([
+  "tasks",
+  "pipeline",
+  "waveform",
+  "timeline",
+  "beforeafter",
+  "outputs",
+]);
+
+const splitItem = (raw: string) => String(raw).split("|").map((s) => s.trim());
+
+const EvidenceBody: React.FC<{
+  kind: string;
+  items: string[];
+  label: string;
+  accent: string;
+  ink: string;
+  sub: string;
+  fs: (n: number) => number;
+  paper: boolean;
+}> = ({ kind, items, accent, ink, sub, fs, paper }) => {
+  const line = paper ? "rgba(27,24,21,0.14)" : "rgba(255,255,255,0.13)";
+  const panel = paper ? "rgba(27,24,21,0.035)" : "rgba(255,255,255,0.035)";
+
+  if (kind === "tasks") {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {items.slice(0, 6).map((raw, i) => {
+          const [name, status, time] = splitItem(raw);
+          return (
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 10px", borderBottom: `1px solid ${line}` }}>
+              <span style={{ fontFamily: "Consolas,monospace", fontSize: fs(15), color: sub, width: 30 }}>{String(i + 1).padStart(2, "0")}</span>
+              <span style={{ fontSize: fs(21), fontWeight: 800, color: ink, flex: 1 }}>{name}</span>
+              {time ? <span style={{ fontFamily: "Consolas,monospace", fontSize: fs(13), color: sub }}>{time}</span> : null}
+              {status ? <span style={{ fontFamily: "Consolas,monospace", fontSize: fs(12), color: accent, border: `1px solid ${accent}66`, padding: "2px 7px", borderRadius: 3 }}>{status}</span> : null}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (kind === "pipeline") {
+    return (
+      <div style={{ display: "flex", gap: 10 }}>
+        {items.slice(0, 4).map((raw, i) => {
+          const [code, name, text] = splitItem(raw);
+          return (
+            <div key={i} style={{ flex: 1, background: panel, border: `1px solid ${line}`, borderRadius: 8, padding: "12px 10px" }}>
+              <div style={{ fontFamily: "Consolas,monospace", fontSize: fs(12), color: sub }}>{code || `0${i + 1}`}</div>
+              <div style={{ marginTop: 6, fontSize: fs(22), fontWeight: 800, color: i === 0 ? accent : ink }}>{name}</div>
+              {text ? <div style={{ marginTop: 6, fontSize: fs(13), color: sub, lineHeight: 1.4 }}>{text}</div> : null}
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (kind === "waveform") {
+    const [stat = "", stat2 = "", stat3 = ""] = splitItem(items[0] || "");
+    const bars = 48;
+    return (
+      <div>
+        <div style={{ display: "flex", alignItems: "center", gap: 2, height: 100, padding: "0 2px" }}>
+          {Array.from({ length: bars }).map((_, i) => {
+            const h = 0.25 + 0.7 * Math.abs(Math.sin(i * 1.7 + 0.4));
+            return <div key={i} style={{ flex: 1, height: `${h * 100}%`, background: i < bars * 0.62 ? accent : line, borderRadius: 2, opacity: i < bars * 0.62 ? 0.9 : 0.55 }} />;
+          })}
+        </div>
+        <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
+          {[stat, stat2, stat3].filter(Boolean).map((t, i) => (
+            <div key={i} style={{ flex: 1, background: panel, border: `1px solid ${line}`, borderRadius: 6, padding: "8px 10px", fontFamily: "Consolas,monospace", fontSize: fs(13), color: i === 2 ? accent : sub }}>
+              {t}
+            </div>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === "timeline") {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+        {items.slice(0, 5).map((raw, i) => {
+          const [name, width] = splitItem(raw);
+          const w = Math.max(0.08, Math.min(1, Number(width) || 0.6));
+          return (
+            <div key={i} style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <span style={{ fontFamily: "Consolas,monospace", fontSize: fs(12), color: sub, width: 44 }}>{name}</span>
+              <div style={{ flex: 1, height: 14, background: panel, borderRadius: 4, overflow: "hidden" }}>
+                <div style={{ width: `${w * 100}%`, height: "100%", background: i === 0 ? accent : i === 1 ? "#A78BFA" : i === 2 ? "#FFC857" : "#5B8DEF", opacity: 0.8 }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  if (kind === "beforeafter") {
+    return (
+      <div style={{ display: "flex", gap: 10 }}>
+        {items.slice(0, 2).map((raw, i) => {
+          const [name, text] = splitItem(raw);
+          const color = i === 0 ? "#E23A2E" : accent;
+          return (
+            <div key={i} style={{ flex: 1, background: panel, border: `1px solid ${color}55`, borderRadius: 8, padding: "12px 12px" }}>
+              <div style={{ fontFamily: "Consolas,monospace", fontSize: fs(12), color, letterSpacing: "0.12em" }}>{name}</div>
+              <div style={{ marginTop: 8, fontSize: fs(16), color: ink, lineHeight: 1.5 }}>{text}</div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+
+  // outputs
+  return (
+    <div style={{ display: "flex", gap: 8 }}>
+      {items.slice(0, 5).map((raw, i) => {
+        const [name, status] = splitItem(raw);
+        return (
+          <div key={i} style={{ flex: 1, background: panel, border: `1px solid ${line}`, borderRadius: 6, padding: "10px 8px" }}>
+            <div style={{ height: 46, borderRadius: 4, background: `linear-gradient(150deg, ${i % 2 ? "#1B2A3B" : "#23362A"}, transparent)`, border: `1px solid ${line}`, display: "flex", alignItems: "center", justifyContent: "center", color: accent, fontSize: fs(16) }}>▶</div>
+            <div style={{ marginTop: 6, fontFamily: "Consolas,monospace", fontSize: fs(10), color: sub }}>{name}</div>
+            {status ? <div style={{ marginTop: 3, fontFamily: "Consolas,monospace", fontSize: fs(10), color: accent }}>{status}</div> : null}
+          </div>
+        );
+      })}
+    </div>
+  );
+};
+
+// 整屏证据的窗口/相机/标注都拆到 evidence.tsx（动效层唯一实现）
+import { ScreenPanel, FullEvidence } from "./evidence";
+export { FullEvidence };
+
+// 紧凑卡片里的录屏：面板 + 最多 3 个说明块
+const ScreenBody: React.FC<{
+  spec: VisualSpec;
+  accent: string;
+  paper: boolean;
+  ink: string;
+  sub: string;
+  fs: (n: number) => number;
+}> = ({ spec, accent, paper, sub, fs }) => {
+  const items = (spec.items ?? []).map((x) => String(x));
+  return (
+    <div>
+      <ScreenPanel spec={spec} accent={accent} paper={paper} />
+      {items.length > 0 ? (
+        <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
+          {items.slice(0, 3).map((t, i) => (
+            <div
+              key={i}
+              style={{
+                flex: 1,
+                background: paper ? "rgba(27,24,21,0.04)" : "rgba(255,255,255,0.04)",
+                border: `1px solid ${paper ? "rgba(27,24,21,0.12)" : "rgba(255,255,255,0.12)"}`,
+                borderRadius: 6,
+                padding: "8px 10px",
+                fontFamily: "Consolas,monospace",
+                fontSize: fs(13),
+                color: i === 0 ? accent : sub,
+              }}
+            >
+              {t}
+            </div>
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+};
+
 export const DVVisual: React.FC<{
   spec: VisualSpec;
   accent: string;
@@ -44,9 +225,9 @@ export const DVVisual: React.FC<{
 }> = ({ spec, accent, paper, age, placement = "upper", font, inkColor }) => {
   const kind = String(spec.kind || "");
   if (!kind || kind === "none") return null;
-  const enter = clamp(age / 10, 0, 1);
-  const ease = enter * enter * (3 - 2 * enter);
   const style = spec.style ?? {};
+  const enter = (style as { enter?: string }).enter === "none" ? 1 : clamp(age / 10, 0, 1);
+  const ease = enter * enter * (3 - 2 * enter);
   const maxItems = Math.max(1, Math.min(8, Number(style.maxItems ?? (spec.kind === "keyword" ? 3 : 4))));
   const items = parseItems((spec.items ?? []).slice(0, maxItems));
   const ink = style.ink || inkColor || (paper ? "#1B1B22" : "#FFFFFF");
@@ -98,7 +279,50 @@ export const DVVisual: React.FC<{
         ? String(Math.round(shotValue))
         : shotValue.toFixed(1);
 
+  if (layout === "full") {
+    // 整屏证据与 DataVideo 的场景层共用同一个渲染器，避免两套实现漂移
+    return (
+      <AbsoluteFill style={{ opacity: ease, transform, zIndex: 100 }}>
+        <FullEvidence spec={spec} accent={accent} paper={paper} font={font} />
+      </AbsoluteFill>
+    );
+  }
+
   const body = (() => {
+    if (kind === "screen") {
+      return <ScreenBody spec={spec} accent={accent} paper={paper} ink={ink} sub={sub} fs={fs} />;
+    }
+    // C3：六张新卡（progress/steps/versus/kpi/stack/ring）共用一套 body
+    if (CARD2_KINDS.has(kind)) {
+      return (
+        <Cards2Body
+          kind={kind as Card2Kind}
+          spec={spec}
+          // 生长进度给 72 帧（2.4s）慢一档；age 另传一份给「持续流动」的元素用
+          p={clamp(age / 72, 0, 1)}
+          age={Math.max(0, age)}
+          accent={accent}
+          ink={ink}
+          sub={sub}
+          paper={paper}
+          fs={fs}
+        />
+      );
+    }
+    if (EVIDENCE_KINDS.has(kind)) {
+      return (
+        <EvidenceBody
+          kind={kind}
+          items={(spec.items ?? []).map((x) => String(x))}
+          label={label}
+          accent={accent}
+          ink={ink}
+          sub={sub}
+          fs={fs}
+          paper={paper}
+        />
+      );
+    }
     // P2：AI 自定义卡组件（src/gen/<pid>/CardNN.tsx）优先；外壳仍由 style 控制
     const CustomCard = spec.render ? GEN_CARDS[String(spec.render)] : null;
     if (CustomCard) {
@@ -114,6 +338,24 @@ export const DVVisual: React.FC<{
           width={width ?? maxWidth}
           height={layout === "poster" ? 520 : 360}
         />
+      );
+    }
+    if (spec.render) {
+      return (
+        <div
+          style={{
+            padding: "24px 28px",
+            border: `2px solid ${accent}`,
+            borderRadius: 12,
+            color: ink,
+            background: bg,
+            fontFamily: font || FONT,
+            fontSize: fs(24),
+            fontWeight: 800,
+          }}
+        >
+          动效卡未注册：{String(spec.render)}
+        </div>
       );
     }
     if (layout === "poster") {
@@ -346,7 +588,7 @@ export const DVVisual: React.FC<{
           >
             <Img
               src={staticFile(String(spec.image))}
-              style={{ width: "100%", height: imgH, objectFit: "cover", display: "block" }}
+              style={{ width: "100%", height: imgH, objectFit: "contain", background: "#0B0E14", display: "block" }}
             />
           </div>
           {spec.title ? (
@@ -395,7 +637,7 @@ export const DVVisual: React.FC<{
           textAlign: align,
         }}
       >
-        {label && kind !== "quote" && layout !== "poster" ? (
+        {label && kind !== "quote" && !CARD2_KINDS.has(kind) && layout !== "poster" ? (
           <div style={{ fontSize: fs(24), fontWeight: 700, color: sub, marginBottom: 8, letterSpacing: 1 }}>
             {label}
           </div>

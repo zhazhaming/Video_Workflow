@@ -1,0 +1,25 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "layout-yt-lower-third-03-tb-v",
+  "type": "hyperframes:component",
+  "title": "Layout Yt Lower Third (Vertical)",
+  "description": "Face cam con lower-third animado: barra accent + nombre y rol, en formato vertical 9:16",
+  "tags": [
+    "layout",
+    "yt",
+    "lower-third",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "layout-yt-lower-third-03-tb-v.html",
+      "target": "compositions/components/layout-yt-lower-third-03-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-yt-lower-third-03-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-yt-lower-third-03-tb-v.png"
+  }
+}

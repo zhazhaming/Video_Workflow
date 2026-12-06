@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-delete-rewrite-07-tb-v",
+  "type": "hyperframes:component",
+  "title": "Text Delete Rewrite (Vertical)",
+  "description": "Efecto Tareabox: Text Delete Rewrite en formato vertical 9:16",
+  "tags": [
+    "text",
+    "typewriter",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-delete-rewrite-07-tb-v.html",
+      "target": "compositions/components/text-delete-rewrite-07-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-delete-rewrite-07-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-delete-rewrite-07-tb-v.png"
+  }
+}

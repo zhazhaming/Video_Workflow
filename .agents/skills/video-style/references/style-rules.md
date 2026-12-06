@@ -7,10 +7,13 @@
  "accent": "#C8452D", "palette": ["#F2EDE4", "#E6DCCB"], "ink": "#14110F",
  "vignette": 0.3, "subtitleStyle": "bold|pill",
  "atmosphere": {"kind": "none|stars|rain|dust|embers", "opacity": 0.5},
- "type": {"display": "...", "body": "...", "mono": "..."},
+ "typography": {"display": "...", "body": "...", "mono": "..."},
  "grid": {"margin": 96, "columns": 6, "baseline": 12},
  "texture": {"grain": 0.05, "paper": 0.35, "halftone": 0.0, "vignette": 0.12}}
 ```
+
+> P2 引擎实际读取：`accent/palette/typography/vignette/subtitleStyle/bg/mode/atmosphere/ink`。
+> `grid/texture` 目前只是设计令牌元数据（引擎不读），不要依赖它们产生画面差异；字体用 `typography`，不是 `type`。
 
 五套 preset：**paper 暖白纸感（默认）**、editorial 编辑衬线、cinema 中性电影暗调、graphic 海报图形、dark 深色。只有悬疑/夜景/科技发布会确实需要才选 dark。
 
@@ -33,3 +36,7 @@
 - 浅色纸感底 + 深墨字 + 朱红强调（**红涨绿跌**：涨用 accent 红、跌用深绿 `#1E7A46` 系）；
 - 数字是主角：emphasis 高亮 + counter 浮层给关键数值；图表类 gen 场景与 look 同色系；
 - 情绪转折用 palette 微变表达（低谷段次色转冷，反弹段转暖），不要整段换风格。
+
+## Format v1 的实屏配方
+
+见 `screen-proof.md`：真实素材 ≥4、任意 30 秒不断档、纸感只做标题/章节卡、前后对比用 `visual.kind = compare`。

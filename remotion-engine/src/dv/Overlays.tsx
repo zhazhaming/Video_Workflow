@@ -246,6 +246,137 @@ export const DVOverlay: React.FC<{ spec: OverlaySpec; accent: string }> = ({ spe
         </Card>
       );
     }
+    case "kinetic": {
+      // 逐词弹入的字幕动效（借鉴 kinetic typography 模板）：错帧 + 过冲 + 关键词着色
+      const full = spec.text ?? "";
+      const tokens = (full.match(/[\u4e00-\u9fa5]{1,4}|[A-Za-z0-9.%+]+/g) || []).slice(0, 24);
+      return (
+        <div
+          style={{
+            position: "absolute",
+            top: 1135,
+            left: 72,
+            right: 72,
+            zIndex: 45,
+            display: "flex",
+            flexWrap: "wrap",
+            justifyContent: "center",
+            gap: "6px 10px",
+          }}
+        >
+          {tokens.map((tok, i) => {
+            const d = clamp((frame - 4 - i * 3) / 9, 0, 1);
+            const e = d * d * (3 - 2 * d);
+            const over = 1 + 0.16 * Math.sin(Math.min(1, d) * Math.PI);
+            return (
+              <span
+                key={i}
+                style={{
+                  display: "inline-block",
+                  fontFamily: FONT_STACK,
+                  fontSize: 78,
+                  fontWeight: 900,
+                  lineHeight: 1.05,
+                  color: i % 3 === 1 ? accent : "#121A20",
+                  opacity: e,
+                  transform: `translateY(${(1 - e) * 46}px) scale(${0.62 + 0.38 * e * over})`,
+                  textShadow: "0 4px 0 rgba(255,255,255,0.55)",
+                }}
+              >
+                {tok}
+              </span>
+            );
+          })}
+          {spec.label && (
+            <div
+              style={{
+                width: "100%",
+                textAlign: "center",
+                marginTop: 14,
+                fontFamily: FONT_STACK,
+                fontSize: 30,
+                fontWeight: 700,
+                letterSpacing: 6,
+                color: "rgba(18,26,32,0.62)",
+                opacity: clamp((frame - 20) / 12, 0, 1),
+              }}
+            >
+              {spec.label}
+            </div>
+          )}
+        </div>
+      );
+    }
+    case "countup": {
+      // 数字冲击 + 拍点缩放（借鉴 count-up / beat punch 模板）
+      const target = spec.value ?? 100;
+      const p = clamp((frame - 4) / 36, 0, 1);
+      const e = 1 - Math.pow(1 - p, 2.4);
+      const v = target * e;
+      const beat = 16;
+      const age = ((frame % beat) + beat) % beat;
+      const punch = 1 + 0.12 * Math.pow(1 - age / beat, 3);
+      return (
+        <div
+          style={{
+            position: "absolute",
+            top: 1135,
+            left: 0,
+            right: 0,
+            zIndex: 45,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            opacity: clamp((frame - 2) / 8, 0, 1),
+          }}
+        >
+          <div
+            style={{
+              display: "inline-flex",
+              alignItems: "baseline",
+              gap: 10,
+              padding: "10px 34px",
+              borderRadius: 26,
+              background: "rgba(244,246,248,0.82)",
+              border: "1px solid rgba(18,26,32,0.10)",
+              transform: `scale(${punch})`,
+            }}
+          >
+            <span
+              style={{
+                fontFamily: FONT_STACK,
+                fontSize: 150,
+                fontWeight: 900,
+                letterSpacing: -4,
+                lineHeight: 1,
+                color: accent,
+              }}
+            >
+              {fmt(v)}
+            </span>
+            {spec.unit && (
+              <span style={{ fontFamily: FONT_STACK, fontSize: 52, fontWeight: 800, color: "#121A20" }}>
+                {spec.unit}
+              </span>
+            )}
+          </div>
+          {spec.label && (
+            <div
+              style={{
+                marginTop: 14,
+                fontFamily: FONT_STACK,
+                fontSize: 36,
+                fontWeight: 700,
+                color: "#121A20",
+                opacity: clamp((frame - 16) / 10, 0, 1),
+              }}
+            >
+              {spec.label}
+            </div>
+          )}
+        </div>
+      );
+    }
     default:
       return null;
   }

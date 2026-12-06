@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-delete-rewrite-07-tb",
+  "type": "hyperframes:component",
+  "title": "Text Delete Rewrite",
+  "description": "Efecto Tareabox: Text Delete Rewrite",
+  "tags": [
+    "text",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-delete-rewrite-07-tb.html",
+      "target": "compositions/components/text-delete-rewrite-07-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-delete-rewrite-07-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-delete-rewrite-07-tb.png"
+  }
+}

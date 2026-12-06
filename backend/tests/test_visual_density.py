@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""画面密度闸门：缺 visual / 长镜 / 连续同类型 / 开场无数字。"""
+"""画面密度闸门：缺 visual / 连续同类型 / 开场无数字；长镜不再拦（分镜点归 agent）。"""
 from __future__ import annotations
 
 from tools.check_visual_density import evaluate
@@ -14,7 +14,16 @@ def _script(*shots):
 
 
 def _plan(*shots):
-    return {"shots": [p for _, p in shots]}
+    """plan 镜头显式声明 lines（与 build_props 唯一入口一致）。"""
+    out = []
+    for i, (script_shot, item) in enumerate(shots):
+        out.append(
+            {
+                **item,
+                "lines": [f"s{i + 1:02d}_{li}" for li in range(len(script_shot["lines"]))],
+            }
+        )
+    return {"shots": out}
 
 
 def test_good_plan_passes():
@@ -36,10 +45,16 @@ def test_missing_visual_with_three_lines_is_error():
     assert any(e["code"] == "V106" for e in rep["errors"])
 
 
-def test_long_shot_is_error():
+def test_long_shot_is_no_longer_a_cut_gate():
+    # 分镜点归 agent：单镜 9s 不再触发 V102/V103，四条不同的画面载体照常通过
     a = _shot(["一句。"], {"visual": {"kind": "stat"}})
-    rep = evaluate(_script(a), _plan(a), durations={"s01_0": 9.0})
-    assert any(e["code"] == "V102" for e in rep["errors"])
+    b = _shot(["二句。"], {"visual": {"kind": "compare"}})
+    c = _shot(["三句。"], {"visual": {"kind": "chart"}})
+    d = _shot(["四句。"], {"visual": {"kind": "keyword"}})
+    rep = evaluate(_script(a, b, c, d), _plan(a, b, c, d), durations={"s01_0": 9.0}, strict=True)
+    assert rep["ok"], rep["errors"]
+    codes = {e["code"] for e in rep["errors"]} | {w["code"] for w in rep["warnings"]}
+    assert "V102" not in codes and "V103" not in codes
 
 
 def test_strict_promotes_missing_visual_to_error():
@@ -97,3 +112,19 @@ def test_repeated_target_is_warning_not_blocker():
     rep = evaluate(_script(*shots), _plan(*shots), strict=True)
     assert any(w["code"] == "V202" for w in rep["warnings"])
     assert not any(e["code"] == "V202" for e in rep["errors"])
+
+
+def test_plan_lines_merges_render_shots_and_uses_anchor_visual():
+    # 分镜点只由 plan.lines 决定：两幕合成一镜，画面跟随锚点镜
+    a = _shot(["第一句。"], {"visual": {"kind": "stat", "value": 9}})
+    b = _shot(["第二句。"], {"visual": {"kind": "quote"}})
+    plan = _plan(a, b)
+    plan["shots"][0]["lines"] = ["s01_0", "s02_0"]
+    plan["shots"].pop()
+    rep = evaluate(_script(a, b), plan)
+    assert len(rep["shots"]) == 1
+    assert rep["shots"][0]["shot"] == 1
+    assert rep["shots"][0]["anchor"] == 1
+    assert rep["coverage"]["mappedSentences"] == 2
+    # 第二幕的 quote 没有被分到这一镜，不参与渲染，也不该报缺出处
+    assert not any(w["code"] in ("V301", "V302") for w in rep["warnings"])

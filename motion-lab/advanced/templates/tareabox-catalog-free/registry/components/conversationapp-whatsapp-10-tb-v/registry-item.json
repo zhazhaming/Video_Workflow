@@ -1,0 +1,30 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "conversationapp-whatsapp-10-tb-v",
+  "type": "hyperframes:component",
+  "title": "Conversationapp WhatsApp (Vertical)",
+  "description": "Vertical 9:16 — Chat WhatsApp con iPhone frame, tails, stickers, typing indicator y mensajes viejos faded, en formato vertical 9:16",
+  "tags": [
+    "conversationapp",
+    "whatsapp",
+    "iphone",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "conversationapp-whatsapp-10-tb-v.html",
+      "target": "compositions/components/conversationapp-whatsapp-10-tb-v.html",
+      "type": "hyperframes:snippet"
+    },
+    {
+      "path": "tb-media/tb-tareabox-logo.png",
+      "target": "assets/tb-media/tb-tareabox-logo.png",
+      "type": "hyperframes:asset"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-whatsapp-10-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-whatsapp-10-tb-v.png"
+  }
+}

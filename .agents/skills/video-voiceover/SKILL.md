@@ -1,6 +1,6 @@
 ---
 name: video-voiceover
-description: 短视频配音。用户要配音、TTS、换音色、调语速、自带配音处理，或文案完成后要生成逐句音频时使用。产出 public/voice/projects/<pid>/ 逐句 wav + 实测时长。
+description: 短视频配音。用户要配音、TTS、换音色、调语速、自带配音处理，或文案完成后要生成逐句音频时使用。产出 public/voice/projects/{pid}/ 逐句 wav + 实测时长。
 ---
 
 # video-voiceover：配音
@@ -9,8 +9,8 @@ description: 短视频配音。用户要配音、TTS、换音色、调语速、�
 
 **默认音色（2026-11-15 用户选定）**：`loongbella_v2`（CosyVoice v2 预置·新闻播报女声，高能量资讯解说风）。
 配置在 `backend/.env`：`TTS_CLONE_VOICE=loongbella_v2` + `TTS_CLONE_MODEL=cosyvoice-v2`——
-`tts_gen.py` **不传 `--voice` 即自动用它**。语速默认 `--rate "+8%"`（≈6.2 字/秒，抖音资讯解说密度；
-healing 类可降回 +0%~+4%）。成本约 2 分钱/天（日更）。
+`tts_gen.py` **不传 `--voice` 即自动用它**。命令里显式传 `--rate "+8%"`（≈6.2 字/秒，抖音资讯解说密度；
+工具缺省读 `TTS_RATE`，默认 +6%）。healing 类可降回 +0%~+4%。成本约 2 分钱/天（日更）。
 
 **情绪起伏是硬要求**（用户明确要求音调情感顿挫，参考抖音 AI 资讯解说节奏）：
 1. **写稿层面**：钩子句用「！」、转折用「？」——工具按句尾标点自动微调音高（问句 +2%、感叹 +1%）。
@@ -74,3 +74,15 @@ python tools/clone_voice.py --try <voice_id>
 ## 完成后
 
 durations 交给 `video-production` 组 props；若全片节奏太慢/太快，优先调 `--rate`（±2% 一档）重跑，而不是改文案。
+
+## 多音字闸门
+
+配音前跑：
+
+```bash
+python -X utf8 backend/tools/check_pronunciation.py --script backend/storage/projects/<pid>/script.json --strict
+```
+
+词表在 `references/pronunciation.json`（塞/重/行/长/还/得/为/数/调…）。
+优先改文案（如「塞进去」→「放进去」、「重复」→「一遍遍」），不要把 SSML 音素硬塞进台词：
+edge-tts 与 CosyVoice 对注音标签支持都不稳定。

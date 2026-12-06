@@ -1,0 +1,902 @@
+{
+ "version": "3.0",
+ "updated": "2026-11-29",
+ "source": "regen-ai-efficiency",
+ "note": "频道 = 任何能用 AI 提效的工具/工作流；不做财经分析（研报/财报/行情/个股）。所有题必须过 AI 三问（ai_role 不为 none）。",
+ "topics": [
+  {
+   "id": "t01",
+   "series": "AI 实测",
+   "title": "让 AI 通宵改代码，早上直接验收",
+   "audience": "程序员/独立开发者",
+   "pain": "时间成本",
+   "hook": "结论前置：'你睡觉的 8 小时，它能改完 3 个需求'（提交数待实测）",
+   "numbers": "改完的提交数/节省小时数（待实测）",
+   "shot": "录屏：夜间任务→早上 git diff→验收",
+   "supply": "中",
+   "priority": "P0",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "Claude Code / Codex / Cursor Agent（编码 Agent）",
+   "background": "编码 Agent 已能连续跑长任务；开发者最痛的是'等它跑'而不是'会不会写'",
+   "ai_role": "native"
+  },
+  {
+   "id": "t02",
+   "series": "AI 实测",
+   "title": "手机发一句话，电脑自己把活干完",
+   "audience": "远程办公/自由职业",
+   "pain": "场景刚需",
+   "hook": "身份代入：'下班路上，我把明天的活干完了'",
+   "numbers": "1 句话→0 次远程桌面（任务成功率待实测）",
+   "shot": "手机录屏 + 电脑端结果对比",
+   "supply": "中",
+   "priority": "P0",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "手机端 Agent / 远程执行（如 Claude Code Web）",
+   "background": "Agent 从桌面走到手机，'不在电脑前也能干活'是新场景",
+   "ai_role": "native"
+  },
+  {
+   "id": "t03",
+   "series": "AI 实测",
+   "title": "让 AI 先读代码再改：重构 3000 行不翻车",
+   "audience": "后端/维护老项目的人",
+   "pain": "不敢让 AI 动大代码",
+   "hook": "对照：'直接让它改 vs 先让它画依赖图，返工差多少'（待实测）",
+   "numbers": "3000 行/人工画依赖图耗时 vs AI 耗时/返工次数/测试通过率（待实测）",
+   "shot": "依赖图 + diff + 测试结果",
+   "supply": "低",
+   "priority": "P0",
+   "pillar": "tool",
+   "recipe": "compare-proof",
+   "source": "regen-ai-efficiency",
+   "object": "Claude Code / Cursor（仓库级重构）",
+   "background": "大仓库是 Agent 的分水岭；'先读后改'是可复制的做法",
+   "ai_role": "leverage",
+   "card": {
+    "story": [
+     "直接让 AI 改大仓库，改了 A 崩了 B",
+     "先让它画依赖图、列影响面，再分步改",
+     "返工次数下降，测试全绿"
+    ],
+    "claim": "不是 AI 改不了大代码，是你没让它先读懂依赖。",
+    "steps": [
+     {
+      "title": "直接改的失败模式",
+      "evidence": "一次真实失败 diff + 测试红（待实测）",
+      "shot": "diff + 测试输出"
+     },
+     {
+      "title": "先读后改：要依赖图再动刀",
+      "evidence": "同仓库第二轮 diff 更小、测试绿（待实测）",
+      "shot": "两次 diff 同屏"
+     },
+     {
+      "title": "三步工单：读→列影响面→分步改+每步测试",
+      "evidence": "工单提示词 + 每步测试结果",
+      "shot": "提示词 + 测试面板"
+     }
+    ],
+    "evidence": [
+     {
+      "kind": "number",
+      "text": "3000 行（我们挑的模块规模）",
+      "status": "待确认"
+     },
+     {
+      "kind": "number",
+      "text": "人工画依赖图耗时 vs AI 耗时",
+      "status": "待实测"
+     },
+     {
+      "kind": "case",
+      "text": "我们自己的仓库一次真实重构",
+      "status": "待做"
+     },
+     {
+      "kind": "quote",
+      "text": "官方文档对读取整个仓库/多文件编辑的表述",
+      "status": "待取"
+     },
+     {
+      "kind": "anchor",
+      "text": "两次 diff 大小对照",
+      "status": "可现场做"
+     }
+    ],
+    "deliverable": [
+     "三步工单提示词",
+     "影响面清单模板",
+     "什么时候不该让 AI 改的判断"
+    ],
+    "cta": "下条讲「让 AI 先写测试再改」，导到合集「AI 改代码」",
+    "risks": [
+     "仓库差异不能外推",
+     "测试覆盖不足会假绿",
+     "AI 可能漏隐性依赖",
+     "不承诺零 bug"
+    ],
+    "acceptance": [
+     "前 3 秒出现 3000 行+返工对照",
+     "两次 diff 同屏",
+     "每步有测试结果",
+     "工单完整出镜",
+     "结尾有下条预告"
+    ],
+    "fit": {
+     "column": "ai干活",
+     "audience": "后端/独立开发者",
+     "deliverable": "三步工单 + 影响面清单",
+     "ai_role": "leverage"
+    }
+   }
+  },
+  {
+   "id": "t04",
+   "series": "AI 实测",
+   "title": "AI 当审稿人：3 轮改稿法，把错挑在发布前",
+   "audience": "写作者/运营",
+   "pain": "自己看不出自己的错",
+   "hook": "清单：'3 轮审稿，第 2 轮最容易被跳过'",
+   "numbers": "3 轮/挑错数/返工时间（待实测）",
+   "shot": "同一稿三轮审稿记录对比",
+   "supply": "中",
+   "priority": "P1",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "通用大模型（审稿提示词）",
+   "background": "审稿是高频重复劳动；AI 能当第一读者，但用法有讲究",
+   "ai_role": "leverage"
+  },
+  {
+   "id": "t05",
+   "series": "AI 实测",
+   "title": "一句话把 Markdown 变成能改的 PPT",
+   "audience": "职场汇报/讲师",
+   "pain": "做 PPT 耗时间",
+   "hook": "对比：'手搓 20 页 4 小时 vs 一句话 10 分钟'（待实测）",
+   "numbers": "20 页/耗时对比/可编辑率",
+   "shot": "提示词→生成→在 PPT 里改字",
+   "supply": "中",
+   "priority": "P0",
+   "pillar": "tool",
+   "recipe": "compare-proof",
+   "source": "regen-ai-efficiency",
+   "object": "AI PPT 工具（如 Gamma / 讯飞智文）",
+   "background": "职场刚需；关键是'生成后能改'，不是'能生成'",
+   "ai_role": "native"
+  },
+  {
+   "id": "t06",
+   "series": "AI 实测",
+   "title": "让 AI 记住公司 300 页文档，回答不再瞎编",
+   "audience": "企业知识库/客服",
+   "pain": "AI 回答不可信",
+   "hook": "对照：'不带文档 vs 带文档，瞎编率差多少'（待实测）",
+   "numbers": "300 页/命中率/瞎编率",
+   "shot": "同一问题两种回答对比 + 引用来源",
+   "supply": "低",
+   "priority": "P0",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "知识库/RAG 工具（如 Dify / 飞书知识库）",
+   "background": "企业最怕 AI 瞎编；带引用的 RAG 是可落地的解法",
+   "ai_role": "native",
+   "card": {
+    "story": [
+     "AI 不带文档回答，张口就编",
+     "把 300 页文档灌进知识库，回答必须带引用",
+     "同题两版对比，看瞎编率降多少"
+    ],
+    "claim": "不是 AI 记不住，是你没给它可引用的文档。",
+    "steps": [
+     {
+      "title": "直接问：编造率高",
+      "evidence": "同一问题不带文档的回答（待实测）",
+      "shot": "回答截图 + 标注假信息"
+     },
+     {
+      "title": "建库+引用：回答带出处",
+      "evidence": "同题带文档回答 + 引用链接",
+      "shot": "引用面板 + 原文对照"
+     },
+     {
+      "title": "可复制流程：切分→上传→追问→核对",
+      "evidence": "四步操作录屏",
+      "shot": "知识库后台录屏"
+     }
+    ],
+    "evidence": [
+     {
+      "kind": "number",
+      "text": "300 页文档",
+      "status": "待确认"
+     },
+     {
+      "kind": "number",
+      "text": "命中率/瞎编率对比",
+      "status": "待实测"
+     },
+     {
+      "kind": "case",
+      "text": "用我们自己的文档做测试",
+      "status": "待做"
+     },
+     {
+      "kind": "quote",
+      "text": "工具官方对引用/知识库机制的说明",
+      "status": "待取"
+     }
+    ],
+    "deliverable": [
+     "知识库搭建四步流程",
+     "提问模板（要求给引用）",
+     "核对清单"
+    ],
+    "cta": "下条讲「知识库怎么更新才不失效」",
+    "risks": [
+     "文档质量决定效果",
+     "权限与隐私要处理",
+     "引用也可能指错"
+    ],
+    "acceptance": [
+     "两版回答同屏",
+     "每条结论能点到原文",
+     "四步流程完整",
+     "结尾有下条"
+    ],
+    "fit": {
+     "column": "ai干活",
+     "audience": "企业知识库/客服",
+     "deliverable": "四步流程 + 提问模板",
+     "ai_role": "native"
+    }
+   }
+  },
+  {
+   "id": "t07",
+   "series": "AI 实测",
+   "title": "截图变可编辑 Excel：报销/对账不用手抄",
+   "audience": "财务/行政/运营",
+   "pain": "手抄表格",
+   "hook": "数量：'20 行报销单，手抄 30 分钟 vs AI 40 秒'（待实测）",
+   "numbers": "20 行/耗时/识别准确率",
+   "shot": "截图→表格→校对差异",
+   "supply": "中",
+   "priority": "P1",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "多模态模型 / 表格识别（如 豆包 / 讯飞）",
+   "background": "报销对账是所有人的低频高痛任务",
+   "ai_role": "native"
+  },
+  {
+   "id": "t08",
+   "series": "AI 实测",
+   "title": "2 小时会议录音变成可执行清单",
+   "audience": "项目经理/团队负责人",
+   "pain": "会后没人动",
+   "hook": "对比：'听 2 小时 vs 5 分钟拿到待办'",
+   "numbers": "2 小时/待办条数/遗漏率（待实测）",
+   "shot": "录音→转写→按人拆待办",
+   "supply": "中",
+   "priority": "P1",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "转写+总结（如 飞书妙记 / 通义听悟）",
+   "background": "会议是最大的时间黑洞，'转成待办'才知道 AI 值不值",
+   "ai_role": "leverage"
+  },
+  {
+   "id": "t09",
+   "series": "AI 实测",
+   "title": "一张产品图，生成 5 条不同风格带货视频",
+   "audience": "电商运营/小店主",
+   "pain": "素材少、拍不起",
+   "hook": "数量+对比：'1 张图 → 5 条风格，测哪条能跑量'",
+   "numbers": "5 条/4 种风格/单条成本（待实测）",
+   "shot": "五宫格并排 + 投放后台数据（打码）",
+   "supply": "低",
+   "priority": "P0",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "即梦 / 可灵（图生视频）",
+   "background": "图生视频已能保持商品外观；投放缺的是批量试风格的方法",
+   "ai_role": "native"
+  },
+  {
+   "id": "t10",
+   "series": "AI 实测",
+   "title": "同一段提示词，4 个视频模型出片对比",
+   "audience": "AI 视频从业者",
+   "pain": "不知道选哪个模型",
+   "hook": "对照：'同一句提示词，4 个模型 4 种画风，谁最像实拍'",
+   "numbers": "4 模型/生成时长/单条成本（待实测）",
+   "shot": "四宫格同题对比 + 参数截图",
+   "supply": "低",
+   "priority": "P0",
+   "pillar": "tool",
+   "recipe": "compare-proof",
+   "source": "regen-ai-efficiency",
+   "object": "可灵 / 即梦 / Runway / Veo",
+   "background": "模型迭代快，选型是刚需；一次对比可复用半年",
+   "ai_role": "native",
+   "card": {
+    "story": [
+     "同一句提示词，四个视频模型出四种画风",
+     "固定参数、同题材各出一版",
+     "按真实感/稳定性/成本给选型结论"
+    ],
+    "claim": "别问哪个模型最好，先问你这条片子要什么。",
+    "steps": [
+     {
+      "title": "同题四版，先看画风差异",
+      "evidence": "四个模型同提示词各一条",
+      "shot": "四宫格并排"
+     },
+     {
+      "title": "三个维度打分：真实感/稳定性/成本",
+      "evidence": "逐条打分表（待实测）",
+      "shot": "评分表+价目页"
+     },
+     {
+      "title": "按用途给结论：短剧/广告/口播选谁",
+      "evidence": "用途-模型对照表",
+      "shot": "决策表"
+     }
+    ],
+    "evidence": [
+     {
+      "kind": "number",
+      "text": "4 个模型/生成时长/单条成本",
+      "status": "待实测"
+     },
+     {
+      "kind": "quote",
+      "text": "官方定价与参数页",
+      "status": "待取"
+     },
+     {
+      "kind": "case",
+      "text": "同一段提示词四版出片",
+      "status": "待做"
+     },
+     {
+      "kind": "anchor",
+      "text": "四宫格对照",
+      "status": "可现场做"
+     }
+    ],
+    "deliverable": [
+     "同题四版原片",
+     "三维评分表",
+     "按用途的选型表"
+    ],
+    "cta": "下条讲「提示词怎么写才可控」",
+    "risks": [
+     "模型版本会变",
+     "单条样本不足",
+     "画风偏好主观"
+    ],
+    "acceptance": [
+     "四版同屏",
+     "每版标注参数与成本",
+     "给用途结论",
+     "结尾有下条"
+    ],
+    "fit": {
+     "column": "ai干活",
+     "audience": "AI 视频从业者",
+     "deliverable": "评分表+选型表",
+     "ai_role": "native"
+    }
+   }
+  },
+  {
+   "id": "t11",
+   "series": "AI 实测",
+   "title": "1 小时直播切成 10 条短视频：AI 找爆点",
+   "audience": "直播团队/知识主播",
+   "pain": "直播内容浪费，切片靠人找",
+   "hook": "数量：'1 条 1 小时直播 → 10 条能发的切片'",
+   "numbers": "10 条/找爆点耗时/人工对比（待实测）",
+   "shot": "切片前后对比 + AI 标注的爆点",
+   "supply": "中",
+   "priority": "P1",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "Opus Clip / 剪映（长转短）",
+   "background": "直播切片是低成本流量来源，人工找爆点很慢",
+   "ai_role": "leverage"
+  },
+  {
+   "id": "t12",
+   "series": "AI 实测",
+   "title": "10 分钟素材克隆我的声音，改词不用重录",
+   "audience": "口播创作者",
+   "pain": "改一句词要重录整条",
+   "hook": "对照：'重录 1 条 30 分钟 vs 克隆后 30 秒'（待实测）",
+   "numbers": "素材时长/重录耗时对比",
+   "shot": "录音→克隆→同一句对比",
+   "supply": "低",
+   "priority": "P0",
+   "pillar": "tool",
+   "recipe": "compare-proof",
+   "source": "regen-ai-efficiency",
+   "object": "ElevenLabs / 火山 / Fish Audio（声音克隆）",
+   "background": "口播返工是高频痛点；克隆能直接砍掉重录",
+   "ai_role": "native"
+  },
+  {
+   "id": "t13",
+   "series": "AI 实测",
+   "title": "数字人口播 3 个一眼假的坑",
+   "audience": "企业号/知识口播",
+   "pain": "数字人一看就假",
+   "hook": "清单：'3 个细节，第 2 个最致命'",
+   "numbers": "3 个坑/观众识别实验（待实测）",
+   "shot": "数字人片段 + 同事盲看反应",
+   "supply": "中",
+   "priority": "P0",
+   "pillar": "tool",
+   "recipe": "listicle-fast",
+   "source": "regen-ai-efficiency",
+   "object": "HeyGen / 硅基智能 / 闪剪",
+   "background": "数字人进入企业日常投放，但'假'是真问题",
+   "ai_role": "native"
+  },
+  {
+   "id": "t14",
+   "series": "AI 实测",
+   "title": "AI 做封面：点击率翻倍的 3 个公式",
+   "audience": "短视频运营",
+   "pain": "封面点击率低",
+   "hook": "清单：'3 个封面公式，第 1 个最容易抄'",
+   "numbers": "3 公式/点击率对比（待补后台数据）",
+   "shot": "封面 AB 对比 + 后台点击率",
+   "supply": "中",
+   "priority": "P1",
+   "pillar": "tool",
+   "recipe": "listicle-fast",
+   "source": "regen-ai-efficiency",
+   "object": "即梦/可图 + AI 文案（封面生成）",
+   "background": "封面决定点击，AI 让 AB 测试成本降到几乎为零",
+   "ai_role": "leverage"
+  },
+  {
+   "id": "t15",
+   "series": "AI 实测",
+   "title": "ComfyUI 一条工作流出 10 张分镜图，风格不跑",
+   "audience": "AI 绘画/分镜用户",
+   "pain": "分镜风格不统一",
+   "hook": "结论：'10 张分镜，一次排队，风格不跑'",
+   "numbers": "10 张/一致性/耗时（待实测）",
+   "shot": "节点图 + 10 张出图并排",
+   "supply": "低",
+   "priority": "P1",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "ComfyUI（工作流）",
+   "background": "分镜是视频前置环节，工作流化才能稳定复用",
+   "ai_role": "native"
+  },
+  {
+   "id": "t16",
+   "series": "AI 实测",
+   "title": "100 个镜头自动打标签、自动配 BGM",
+   "audience": "素材多的团队",
+   "pain": "素材找不到、配乐靠试",
+   "hook": "结论：'100 个镜头，AI 30 分钟标完'（待实测）",
+   "numbers": "100 镜/耗时/匹配准确率",
+   "shot": "素材库界面 + 标签结果 + 自动配乐",
+   "supply": "中",
+   "priority": "P2",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "AI 打标 + BGM 匹配（素材库）",
+   "background": "素材复用是产能瓶颈，标签是前置条件",
+   "ai_role": "leverage"
+  },
+  {
+   "id": "t17",
+   "series": "AI 实测",
+   "title": "让 AI 读 1000 条评论，找出用户真需求",
+   "audience": "产品/运营",
+   "pain": "评论看不过来",
+   "hook": "数量：'1000 条评论，AI 10 分钟归成 5 个需求'（待实测）",
+   "numbers": "1000 条/5 类需求/耗时",
+   "shot": "评论导入→聚类→需求卡",
+   "supply": "低",
+   "priority": "P0",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "大模型 + 表格（评论聚类）",
+   "background": "我们自己的需求线也要靠这个；先做给别人看",
+   "ai_role": "native"
+  },
+  {
+   "id": "t18",
+   "series": "AI 实测",
+   "title": "一条竞品爆款拆成 20 个指标，AI 10 分钟做完",
+   "audience": "内容运营",
+   "pain": "拆解靠感觉",
+   "hook": "数量：'1 条爆款 → 20 个可验证指标'",
+   "numbers": "20 指标/耗时/可复用结论",
+   "shot": "视频→分镜表→指标表",
+   "supply": "中",
+   "priority": "P1",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "多模态模型 + 表格（视频拆解）",
+   "background": "竞品拆解是内容团队每周动作，靠人看很慢",
+   "ai_role": "leverage"
+  },
+  {
+   "id": "t19",
+   "series": "AI 实测",
+   "title": "AI 读论文：3 小时文献 20 分钟读完",
+   "audience": "研究生/工程研究者",
+   "pain": "文献看不完、抓不住重点",
+   "hook": "对照：'3 小时 5 篇 vs 20 分钟 5 篇'（待实测）",
+   "numbers": "5 篇/耗时/关键结论提取准确率（待实测）",
+   "shot": "论文→摘要→回原文核对方法/结论",
+   "supply": "中",
+   "priority": "P1",
+   "pillar": "tool",
+   "recipe": "demo-steps",
+   "source": "regen-ai-efficiency",
+   "object": "长文档模型（Claude / Kimi / 豆包）",
+   "background": "查资料是研究和工程的高频场景；AI 能速读，但结论必须回原文核对",
+   "ai_role": "leverage"
+  },
+  {
+   "id": "t20",
+   "series": "生产线",
+   "title": "我一天做 5 条口播的流水线",
+   "audience": "想做号的人",
+   "pain": "产能上不去",
+   "hook": "身份自曝：'我一个人，一天 5 条'",
+   "numbers": "5 条/单条耗时/返工率",
+   "shot": "流水线屏幕录制 + 时间戳",
+   "supply": "低",
+   "priority": "P0",
+   "pillar": "line",
+   "recipe": "flow-explain",
+   "source": "regen-ai-efficiency",
+   "object": "我们的口播生产线（脚本/配音/字幕/成片）",
+   "background": "已验证与频道最搭的常设栏目；保留",
+   "ai_role": "leverage",
+   "card": {
+    "story": [
+     "我一个人一天出 5 条口播",
+     "选题/稿/配音/字幕/成片串成流水线",
+     "单条耗时和返工率公开"
+    ],
+    "claim": "产能不是靠更快的手，是靠不返工的流水线。",
+    "steps": [
+     {
+      "title": "一条片的 5 个环节",
+      "evidence": "每个环节录屏+计时",
+      "shot": "流水线时间轴"
+     },
+     {
+      "title": "最吃时间的环节是哪个",
+      "evidence": "5 条片的耗时统计（待实测）",
+      "shot": "耗时柱状图"
+     },
+     {
+      "title": "怎么压：模板/批量/自动化",
+      "evidence": "改造前后对比",
+      "shot": "改造前后同屏"
+     }
+    ],
+    "evidence": [
+     {
+      "kind": "number",
+      "text": "5 条/单条耗时",
+      "status": "待实测"
+     },
+     {
+      "kind": "number",
+      "text": "返工率",
+      "status": "待统计"
+     },
+     {
+      "kind": "case",
+      "text": "我们自己的流水线",
+      "status": "已有"
+     },
+     {
+      "kind": "anchor",
+      "text": "改造前后时间轴对照",
+      "status": "待做"
+     }
+    ],
+    "deliverable": [
+     "流水线分工表",
+     "每个环节的工具与耗时",
+     "可复制模板清单"
+    ],
+    "cta": "下条拆「配音环节怎么做到 30 秒一条」",
+    "risks": [
+     "我们的流程依赖工具栈",
+     "产量不等于质量"
+    ],
+    "acceptance": [
+     "5 条片全部出现",
+     "每环节有计时",
+     "改造前后对比",
+     "结尾有下条"
+    ],
+    "fit": {
+     "column": "生产线",
+     "audience": "想做号的人",
+     "deliverable": "分工表+工具清单",
+     "ai_role": "leverage"
+    }
+   }
+  },
+  {
+   "id": "t21",
+   "series": "生产线",
+   "title": "一条视频的真实成本：从 100 元到 3 元",
+   "audience": "内容创业者",
+   "pain": "算不清投入产出",
+   "hook": "数字：'同一条片，去年 100 块，今年 3 块'（待核）",
+   "numbers": "成本构成/降幅（账单截图）",
+   "shot": "账单 + 成片 + 耗时表",
+   "supply": "低",
+   "priority": "P0",
+   "pillar": "line",
+   "recipe": "flow-explain",
+   "source": "regen-ai-efficiency",
+   "object": "AI 内容生产链路（模型/配音/剪辑）",
+   "background": "成本下降是行业最大变化，但没人把账算给观众看",
+   "ai_role": "phenomenon"
+  },
+  {
+   "id": "t22",
+   "series": "生产线",
+   "title": "AI 每天自动收热点、写 5 条选题草稿",
+   "audience": "单人创作者/小团队",
+   "pain": "每天找选题",
+   "hook": "数量：'6 个热榜 → 5 条草稿，30 分钟'（待实测）",
+   "numbers": "6 源/5 条/耗时",
+   "shot": "工作流面板 + 草稿输出",
+   "supply": "低",
+   "priority": "P1",
+   "pillar": "line",
+   "recipe": "flow-explain",
+   "source": "regen-ai-efficiency",
+   "object": "热点抓取 + 大模型（选题流水线）",
+   "background": "我们刚在做的选题供给，正好可以拿自己的系统当案例",
+   "ai_role": "native"
+  },
+  {
+   "id": "t23",
+   "series": "AI 实测",
+   "title": "AI 工具怎么选：3 个问题一张表",
+   "audience": "刚入门的人",
+   "pain": "工具太多不会选",
+   "hook": "清单：'按 3 个问题选，不用再试错'",
+   "numbers": "3 问/6 个工具/决策表",
+   "shot": "决策表 + 实测片段",
+   "supply": "中",
+   "priority": "P1",
+   "pillar": "tool",
+   "recipe": "listicle-fast",
+   "source": "regen-ai-efficiency",
+   "object": "AI 工具选型（6 款同类）",
+   "background": "工具泛滥，选型内容收藏率高",
+   "ai_role": "native"
+  },
+  {
+   "id": "t24",
+   "series": "AI 实测",
+   "title": "把提示词写成分镜脚本：视频模型的工单写法",
+   "audience": "进阶创作者",
+   "pain": "提示词写了也不可控",
+   "hook": "对比：'大白话 vs 工单式，可用率差多少'（待实测）",
+   "numbers": "两版可用率/返工次数",
+   "shot": "提示词对照 + 出片对比",
+   "supply": "中",
+   "priority": "P1",
+   "pillar": "tool",
+   "recipe": "compare-proof",
+   "source": "regen-ai-efficiency",
+   "object": "视频模型提示词（通用）",
+   "background": "提示词是可控性的核心变量，方法论可复用",
+   "ai_role": "native"
+  },
+  {
+   "id": "t25",
+   "series": "生产线",
+   "title": "我用 AI 配音被限流 3 次：平台到底在查什么",
+   "audience": "口播创作者",
+   "pain": "不知道红线在哪",
+   "hook": "身份自曝：'我用 AI 配音，被限流 3 次'",
+   "numbers": "3 次/播放对比/申诉结果",
+   "shot": "后台通知（打码）+ 音频波形",
+   "supply": "低",
+   "priority": "P1",
+   "pillar": "line",
+   "recipe": "flow-explain",
+   "source": "regen-ai-efficiency",
+   "object": "AI 配音 + 平台限流规则",
+   "background": "AI 配音普遍，但红线没人讲清楚；用自己的翻车做证据",
+   "ai_role": "phenomenon"
+  },
+  {
+   "id": "t26",
+   "series": "公司大赏",
+   "title": "AI 广告片从 30 万降到 3000 块，谁失业了",
+   "audience": "广告/影视从业者",
+   "pain": "接单价格被 AI 打穿",
+   "hook": "事件+数字：'一条广告片从 30 万到 3000 块'（待核）",
+   "numbers": "报价区间/交付周期/岗位变化",
+   "shot": "数据卡 + 从业者访谈（或公开案例）",
+   "supply": "中",
+   "priority": "P0",
+   "pillar": "business",
+   "recipe": "event-hot",
+   "source": "regen-ai-efficiency",
+   "object": "AI 视频制作的价格体系",
+   "background": "AI 进商业交付是 2026 年主线事件；需要真实报价案例",
+   "ai_role": "phenomenon",
+   "card": {
+    "story": [
+     "一条广告片报价从 30 万掉到 3000 块",
+     "拆报价构成：脚本/拍摄/后期/授权",
+     "AI 吃掉哪一段，谁在失业"
+    ],
+    "claim": "AI 打穿的不是创意，是拍摄和后期那一段。",
+    "steps": [
+     {
+      "title": "先拆报价：钱花在哪",
+      "evidence": "真实报价单或公开案例（待取）",
+      "shot": "报价拆解数据卡"
+     },
+     {
+      "title": "AI 能替哪段：图/视频/配音/剪辑",
+      "evidence": "同一条 demo 用 AI 重做",
+      "shot": "原片 vs AI 版"
+     },
+     {
+      "title": "替不了哪段：客户沟通/合规/现场",
+      "evidence": "从业者访谈或公开说法",
+      "shot": "访谈片段"
+     }
+    ],
+    "evidence": [
+     {
+      "kind": "number",
+      "text": "30 万 vs 3000 块的报价区间",
+      "status": "待核"
+     },
+     {
+      "kind": "case",
+      "text": "1 个真实降价案例",
+      "status": "待找"
+     },
+     {
+      "kind": "quote",
+      "text": "从业者对价格变化的原话",
+      "status": "待采"
+     },
+     {
+      "kind": "anchor",
+      "text": "原片成本 vs AI 版成本表",
+      "status": "待做"
+     }
+    ],
+    "deliverable": [
+     "广告片成本拆解表",
+     "AI 能替/不能替清单"
+    ],
+    "cta": "下条讲「AI 广告片接单怎么报价」",
+    "risks": [
+     "报价因城市/客户差异大",
+     "不能把个案当行业均值"
+    ],
+    "acceptance": [
+     "报价构成清楚",
+     "AI 版同屏",
+     "谁受影响有依据",
+     "结尾有下条"
+    ],
+    "fit": {
+     "column": "公司大赏",
+     "audience": "广告/影视从业者",
+     "deliverable": "成本拆解表+替代清单",
+     "ai_role": "phenomenon"
+    }
+   }
+  },
+  {
+   "id": "t27",
+   "series": "公司大赏",
+   "title": "Vibe 知识大赏 30 亿播放，谁在赚钱",
+   "audience": "内容从业者",
+   "pain": "看不懂平台激励",
+   "hook": "事件+悬念：'30 亿播放，平台没花一分钱'",
+   "numbers": "30 亿/参与人数/分成（待取官方口径）",
+   "shot": "活动页 + 数据卡",
+   "supply": "低",
+   "priority": "P1",
+   "pillar": "business",
+   "recipe": "event-hot",
+   "source": "regen-ai-efficiency",
+   "object": "抖音 Vibe 知识大赏",
+   "background": "热榜事件，已有公开数据可引用",
+   "ai_role": "phenomenon"
+  },
+  {
+   "id": "t28",
+   "series": "公司大赏",
+   "title": "为什么大模型公司都在抢'入口'",
+   "audience": "科技/商业观察",
+   "pain": "看不懂大厂动作",
+   "hook": "结论前置：'模型不赚钱，入口才赚钱'",
+   "numbers": "DAU/入口形态/收费模式（待取公开数据）",
+   "shot": "产品对比 + 数据卡",
+   "supply": "中",
+   "priority": "P1",
+   "pillar": "business",
+   "recipe": "flow-explain",
+   "source": "regen-ai-efficiency",
+   "object": "大模型产品入口（豆包/元宝/ChatGPT）",
+   "background": "入口之争决定下一轮分发格局",
+   "ai_role": "phenomenon"
+  },
+  {
+   "id": "t29",
+   "series": "公司大赏",
+   "title": "AI 客服接手 70% 重复咨询，人干什么去了",
+   "audience": "客服/运营管理者",
+   "pain": "重复咨询吃掉人力",
+   "hook": "案例+数字：'70% 重复问题被 AI 接走，人还剩什么活'（待核）",
+   "numbers": "70% 占比/工单量变化/人员岗位变化（待取真实案例）",
+   "shot": "工单后台 + 客服工作台改造前后",
+   "supply": "中",
+   "priority": "P1",
+   "pillar": "business",
+   "recipe": "flow-explain",
+   "source": "regen-ai-efficiency",
+   "object": "AI 客服/工单分类（如 智齿 / 网易七鱼）",
+   "background": "客服是最早被 AI 重排的岗位之一，但'人还剩什么'没人讲清楚",
+   "ai_role": "phenomenon"
+  },
+  {
+   "id": "t30",
+   "series": "公司大赏",
+   "title": "平台给 AI 内容打标签，流量会掉吗",
+   "audience": "AI 内容创作者",
+   "pain": "怕被限流",
+   "hook": "事件：'同样一条片，打标 vs 不打标，播放差多少'（待实测）",
+   "numbers": "两组播放对比/完播",
+   "shot": "发布前后台 + 标识位置",
+   "supply": "低",
+   "priority": "P0",
+   "pillar": "business",
+   "recipe": "compare-proof",
+   "source": "regen-ai-efficiency",
+   "object": "抖音 AIGC 标识规则",
+   "background": "平台开始要求标识 AI 内容；创作者最关心流量影响",
+   "ai_role": "phenomenon"
+  }
+ ]
+}

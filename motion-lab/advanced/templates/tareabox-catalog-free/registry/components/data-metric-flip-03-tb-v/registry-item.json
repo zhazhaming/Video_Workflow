@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "data-metric-flip-03-tb-v",
+  "type": "hyperframes:component",
+  "title": "Data Metric Flip (Vertical)",
+  "description": "Tarjetas before/after apiladas con flip 3D y flecha hacia abajo, en formato vertical 9:16",
+  "tags": [
+    "data",
+    "metric",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "data-metric-flip-03-tb-v.html",
+      "target": "compositions/components/data-metric-flip-03-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-data-metric-flip-03-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-data-metric-flip-03-tb-v.png"
+  }
+}

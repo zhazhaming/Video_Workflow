@@ -24,6 +24,7 @@ import { HotspotRadar } from "./components/HotspotRadar";
 import { ModelSettings } from "./components/ModelSettings";
 import { PublishCenter } from "./components/PublishCenter";
 import { PublishPanel } from "./components/PublishPanel";
+import { WeeklyPlan } from "./components/WeeklyPlan";
 import type {
   ModelInfo,
   ProjectMeta,
@@ -32,9 +33,9 @@ import type {
 } from "./types";
 
 type View = { kind: "list" } | { kind: "detail"; pid: string };
-type ListTab = "projects" | "radar" | "music" | "pipeline" | "publish";
+type ListTab = "projects" | "radar" | "music" | "pipeline" | "weekly" | "publish";
 
-const LIST_TABS: ListTab[] = ["projects", "radar", "music", "pipeline", "publish"];
+const LIST_TABS: ListTab[] = ["projects", "radar", "music", "pipeline", "weekly", "publish"];
 /** 深链初始化：飞书卡片链接带 ?tab=pipeline 时直达流水线勾选页；?tab=publish&pid=x 直达发布中心 */
 const tabFromURL = (): ListTab => {
   const t = new URLSearchParams(window.location.search).get("tab");
@@ -516,6 +517,12 @@ export const App = () => {
               {pipelineBusy && <span className="tab-dot" title="流水线运行中" />}
             </button>
             <button
+              className={`tab ${listTab === "weekly" ? "tab-active" : ""}`}
+              onClick={() => setListTab("weekly")}
+            >
+              🗓 每周计划
+            </button>
+            <button
               className={`tab ${listTab === "publish" ? "tab-active" : ""}`}
               onClick={() => setListTab("publish")}
             >
@@ -612,6 +619,8 @@ export const App = () => {
             onAlertCount={setRadarAlerts}
             onGenerateScript={generateScriptFromTopic}
           />
+        ) : listTab === "weekly" ? (
+          <WeeklyPlan />
         ) : listTab === "pipeline" ? (
           <DailyPipeline onOpenProject={(pid) => openDetail(pid)} />
         ) : listTab === "publish" ? (

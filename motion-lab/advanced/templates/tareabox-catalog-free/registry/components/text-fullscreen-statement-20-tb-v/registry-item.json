@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-fullscreen-statement-20-tb-v",
+  "type": "hyperframes:component",
+  "title": "Text Fullscreen Statement (Vertical)",
+  "description": "Frase gigante con reveal cinematográfico scale-blur y flash de acento, en formato vertical 9:16",
+  "tags": [
+    "text",
+    "statement",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-fullscreen-statement-20-tb-v.html",
+      "target": "compositions/components/text-fullscreen-statement-20-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-fullscreen-statement-20-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-fullscreen-statement-20-tb-v.png"
+  }
+}

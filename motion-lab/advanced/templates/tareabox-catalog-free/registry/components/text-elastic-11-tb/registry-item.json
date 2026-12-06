@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-elastic-11-tb",
+  "type": "hyperframes:component",
+  "title": "Text Elastic",
+  "description": "Efecto Tareabox: Text Elastic",
+  "tags": [
+    "text",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-elastic-11-tb.html",
+      "target": "compositions/components/text-elastic-11-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-elastic-11-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-elastic-11-tb.png"
+  }
+}

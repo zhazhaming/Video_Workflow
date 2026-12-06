@@ -1,0 +1,25 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "layout-video-hero-01-tb-v",
+  "type": "hyperframes:component",
+  "title": "Layout Video Hero (Vertical)",
+  "description": "Vertical 9:16 — talking head full-bleed con titulo y subtitulo abajo",
+  "tags": [
+    "layout",
+    "video",
+    "hero",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "layout-video-hero-01-tb-v.html",
+      "target": "compositions/components/layout-video-hero-01-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-video-hero-01-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-video-hero-01-tb-v.png"
+  }
+}

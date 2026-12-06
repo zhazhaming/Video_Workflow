@@ -98,8 +98,12 @@ def _beats_cache_bpm(path: Path) -> float:
         return 0.0
 
 
-def list_tracks() -> list[dict]:
-    """曲库清单：文件扫描 + 元数据 + 已缓存的 BPM。"""
+def list_tracks(include_banned: bool = False) -> list[dict]:
+    """曲库清单：文件扫描 + 元数据 + 已缓存的 BPM。
+
+    banned=True 的曲目不返回（默认），选曲/自动匹配都拿不到它；
+    需要管理界面查看全部时传 include_banned=True。
+    """
     tracks: list[dict] = []
     if not BGM_DIR.exists():
         return tracks
@@ -109,6 +113,9 @@ def list_tracks() -> list[dict]:
             continue
         name = f.stem
         meta = meta_all.get(name, {})
+        banned = bool(meta.get("banned"))
+        if banned and not include_banned:
+            continue
         tracks.append(
             {
                 "name": name,
@@ -119,9 +126,29 @@ def list_tracks() -> list[dict]:
                 "bpm": _beats_cache_bpm(f),
                 "builtin": name in ("warm_piano", "tense_pad", "uplifting"),
                 "source": meta.get("source") or None,
+                "banned": banned,
+                "ban_reason": meta.get("ban_reason") if banned else None,
             }
         )
     return tracks
+
+
+def set_banned(name: str, banned: bool = True, reason: str = "") -> dict:
+    """拉黑/恢复一首曲子。黑名单落 bgm_library.json，选曲时自动过滤。"""
+    track_file(name)  # 不存在时抛 FileNotFoundError（与曲库其他接口一致）
+    meta = _load_meta_all()
+    item = meta.setdefault(name, {})
+    item["banned"] = bool(banned)
+    if banned:
+        item["ban_reason"] = (reason or "").strip() or "手动拉黑"
+        item["banned_at"] = time.strftime("%Y-%m-%d %H:%M:%S")
+    else:
+        item.pop("ban_reason", None)
+        item.pop("banned_at", None)
+    item.setdefault("title", name)
+    item.setdefault("tags", [])
+    _save_meta_all(meta)
+    return {"name": name, "banned": bool(banned), "reason": item.get("ban_reason")}
 
 
 # ---------- 导入 ----------
@@ -238,6 +265,11 @@ def main() -> int:
     sub.add_parser("list", help="列出曲库")
     p_an = sub.add_parser("analyze", help="强制重新分析节拍")
     p_an.add_argument("name")
+    p_ban = sub.add_parser("ban", help="拉黑一首曲子（选曲时不再出现）")
+    p_ban.add_argument("name")
+    p_ban.add_argument("--reason", default="", help="拉黑原因")
+    p_unban = sub.add_parser("unban", help="解除拉黑")
+    p_unban.add_argument("name")
     args = parser.parse_args()
 
     if args.cmd == "import":
@@ -247,6 +279,10 @@ def main() -> int:
         print(json.dumps(list_tracks(), ensure_ascii=False, indent=1))
     elif args.cmd == "analyze":
         print(json.dumps(force_reanalyze(args.name), ensure_ascii=False))
+    elif args.cmd == "ban":
+        print(json.dumps(set_banned(args.name, True, args.reason), ensure_ascii=False))
+    elif args.cmd == "unban":
+        print(json.dumps(set_banned(args.name, False), ensure_ascii=False))
     return 0
 
 

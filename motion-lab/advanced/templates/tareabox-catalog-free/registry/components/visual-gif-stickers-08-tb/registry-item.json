@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "visual-gif-stickers-08-tb",
+  "type": "hyperframes:component",
+  "title": "Visual Gif Stickers (Horizontal)",
+  "description": "Talking head con 3 GIFs como stickers que aparecen y se anclan en distintas posiciones, en formato horizontal 16:9",
+  "tags": [
+    "visual",
+    "gif",
+    "horizontal",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "visual-gif-stickers-08-tb.html",
+      "target": "compositions/components/visual-gif-stickers-08-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-gif-stickers-08-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-visual-gif-stickers-08-tb.png"
+  }
+}

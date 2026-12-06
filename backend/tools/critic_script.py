@@ -63,7 +63,7 @@ CRITIC_PROMPT = """你是本账号最挑剔的短视频审稿人：只认观众�
 输出严格 JSON（不要 markdown 代码块）：
 {{"scores": {{"specificity": n, "logic": n, "spoken": n, "value": n, "opening": n}},
  "total": 五维之和,
- "line_issues": [{{"line_id": "s01_0", "problem": "不超过20字", "fix": "不超过20字"}}],
+ "line_issues": [{{"line_id": "s01_0", "problem": "不超过40字", "fix": "不超过40字"}}],
  "directives": ["最重要的一条改法", "……最多 5 条"],
  "verdict": "一句话总评，不超过40字"}}
 

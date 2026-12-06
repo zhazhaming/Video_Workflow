@@ -60,7 +60,20 @@ def load_lines(script_path: Path, limit: int) -> list[str]:
     return lines
 
 
-def check(lines: list[str], window: int = 3) -> dict:
+def load_key_terms(script_path: Path) -> list[str]:
+    """读同目录 meta.json 的 key_terms（主题词）；没有就跳过主题词检查（向后兼容）。"""
+    meta = script_path.parent / "meta.json"
+    if not meta.exists():
+        return []
+    try:
+        data = json.loads(meta.read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        return []
+    terms = data.get("key_terms") or []
+    return [str(t).strip() for t in terms if str(t).strip()]
+
+
+def check(lines: list[str], window: int = 3, key_terms: list[str] | None = None) -> dict:
     """对开场句做三项硬校验 + 两项软提示。"""
     head = lines[:window]
     joined = "".join(head)
@@ -100,14 +113,36 @@ def check(lines: list[str], window: int = 3) -> dict:
             }
         )
 
-    # 软提示：单句过长（渲染会拆行，但开场越短越好）
-    soft_max = int(_OPENING.get("first_line_soft_max") or 24)
+    # 4) 主题可识别：前 3 句必须出现 meta.key_terms 里的至少一个词。
+    # 没有这一条，稿子可以"数字很漂亮但观众不知道在讲什么"（2026-12-01 token 片实测）。
+    # 2026-12-03：含拉丁字母的主题词按大小写不敏感比对——「Skill」和「skill」是同一个词，
+    # 事故：ai-skill-07ca92 v5 开头写「Skill 就是…」，key_terms 写「skill」，被误判没主题。
+    if key_terms:
+        head3 = "".join(lines[:3])
+        low3 = head3.lower()
+
+        def _has_term(term: str) -> bool:
+            if re.search(r"[A-Za-z]", term):
+                return term.lower() in low3
+            return term in head3
+
+        if not any(_has_term(term) for term in key_terms):
+            issues.append(
+                {
+                    "code": "no_subject",
+                    "msg": f"前 3 句没有出现主题词：{'、'.join(key_terms)}",
+                    "hint": "第 1 句就说清这条在讲什么（如「AI 读你的话，不是按字，是按 token」），再给数字/反差。",
+                }
+            )
+
+    # 软提示：首句接近/超过渲染硬上限（开场优先短，但完整因果优先）
+    soft_max = int(_OPENING.get("first_line_soft_max") or 28)
     if head and len(head[0]) > soft_max:
         warnings.append(
             {
                 "code": "first_line_long",
                 "msg": f"首句 {len(head[0])} 字，偏长",
-                "hint": f"首句压到 {soft_max} 字内，先给最硬的那个数字。",
+                "hint": f"首句优先给最硬的数字；{soft_max} 字内把反差/代价说完，不要为压字数拆散因果。",
             }
         )
 
@@ -142,8 +177,10 @@ def main() -> int:
         print(f"[check_opening] 读取失败：{e}")
         return 2
 
-    result = check(lines, window=max(1, args.lines))
+    key_terms = load_key_terms(path)
+    result = check(lines, window=max(1, args.lines), key_terms=key_terms)
     result["script"] = str(path)
+    result["key_terms"] = key_terms
     result["advisory"] = args.advisory
 
     if args.json:

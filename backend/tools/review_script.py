@@ -42,6 +42,24 @@ from judge_client import JudgeError, chat_json  # noqa: E402
 DIMS = ("hook", "clarity", "logic", "tone", "value")
 DIM_LABEL = {"hook": "开场5秒", "clarity": "讲清", "logic": "逻辑", "tone": "口语", "value": "价值"}
 DEFAULT_MIN_TOTAL = 18  # 25 分制
+SOFT_LINE_CHARS = 20  # 软目标，不是上限；20–28 正常，超过只提示
+HARD_LINE_CHARS = 28  # 渲染硬上限：超过必出框（Subtitle 56px×两行≈32 汉字），拦
+# ---- 立场维（P2-B5）：只进报告，不进总分、不进退出码 ----
+STANCE_FIELDS = ("thesis", "counterpoint", "why_now")
+STANCE_LABEL = {"thesis": "观点", "counterpoint": "反常识", "why_now": "时效"}
+STANCE_MAX = 5
+_FACT_VERBS = (
+    "发布", "推出", "上线", "宣布", "公布", "开源", "更新", "获批", "融资",
+    "完成", "达成", "获得", "收购", "合作", "涨", "跌",
+)
+_OPINION_MARKERS = (
+    "其实", "根本", "真正", "才是", "不该", "应该", "问题", "错觉", "误区",
+    "不是", "而是", "凭什么", "意味着", "说明", "代价", "关键", "我们",
+)
+_COUNTER_MARKERS = (
+    "以为", "其实", "并非", "并不是", "不是", "而是", "反而", "恰恰",
+    "误区", "看着", "表面", "真相", "真实",
+)
 DEFAULT_RUBRIC = (
     Path(__file__).resolve().parents[2]
     / ".agents" / "skills" / "video-script" / "references" / "review-rubric.md"
@@ -69,6 +87,70 @@ def load_json(path: Path) -> dict | None:
         return None
 
 
+# ---------- 立场维（P2-B5）：确定性判读，不调 LLM ----------
+
+
+def load_stance(script_path: Path) -> dict:
+    """读 script.json 顶层的立场三字段；老脚本没有这些键就是空串，不报错。"""
+    raw = load_json(script_path) or {}
+    return {k: str(raw.get(k) or "").strip() for k in STANCE_FIELDS}
+
+
+def _is_fact_restatement(text: str) -> bool:
+    """“谁发布了什么”这类信息播报没有判断，不算观点。"""
+    return _has_any(text, _FACT_VERBS) and not _has_any(text, _OPINION_MARKERS)
+
+
+def assess_stance(stance: dict | None) -> dict:
+    """立场维评分（0~5）：有观点 + 有反常识 + 交代 why_now。
+
+    **只进报告**：不参与 total（仍是五维 25 分），也不进 verdict 的退出码；
+    否则所有没写这三个字段的存量片子会被硬闸门一次全卡死。
+    """
+    stance = stance or {}
+    fields = {k: str(stance.get(k) or "").strip() for k in STANCE_FIELDS}
+    notes: list[str] = []
+    findings: list[dict] = []
+    score = 0
+    if not fields["thesis"]:
+        if fields["counterpoint"] or fields["why_now"]:
+            score = 1
+            notes.append("有反常识/时效，但缺一句话观点（thesis）")
+        findings.append({
+            "priority": "P1",
+            "line_id": "all",
+            "quote": "",
+            "severity": "low",  # 只报告：老脚本没这三个字段，不能升 high 拦渲染
+            "issue": "缺立场字段：稿子只能当信息播报，不能当观点输出",
+            "fix": "补 thesis（一句话观点）/ counterpoint（大家以为 X，其实 Y）/ why_now",
+        })
+    else:
+        score = 2
+        if _is_fact_restatement(fields["thesis"]):
+            notes.append("thesis 只是复述事实（谁发布了什么），最高 2 分")
+        else:
+            score += 1
+            notes.append("thesis 有判断，不是复述事实")
+        if fields["counterpoint"]:
+            if _has_any(fields["counterpoint"], _COUNTER_MARKERS):
+                score += 1
+            else:
+                notes.append("counterpoint 没写出“以为 X 其实 Y”的反差")
+        if fields["why_now"]:
+            score += 1
+    for key, cap in (("thesis", 60), ("counterpoint", 80), ("why_now", 60)):
+        if len(fields[key]) > cap:
+            notes.append(f"{key} 超过 {cap} 字（{len(fields[key])} 字）")
+    return {
+        "score": min(STANCE_MAX, score),
+        "max": STANCE_MAX,
+        "fields": fields,
+        "notes": notes,
+        "findings": findings,
+        "counted_in_total": False,  # 五维总分口径不变
+    }
+
+
 def measure(lines: list[dict], target_seconds: float | None = None) -> dict:
     """客观测量：只报数字，不做好坏判断。"""
     texts = [it["text"] for it in lines]
@@ -77,8 +159,8 @@ def measure(lines: list[dict], target_seconds: float | None = None) -> dict:
     est = sum(max(1.0, c / _EXPLAIN["estimate_chars_per_sec"]) + pause_after(t)
               for c, t in zip(core_lens, texts))
     head = texts[:3]
-    over_20 = [{"line_id": it["id"], "chars": len(_core(it["text"])), "text": it["text"]}
-               for it in lines if len(_core(it["text"])) > 20]
+    over_soft = [{"line_id": it["id"], "chars": len(_core(it["text"])), "text": it["text"]}
+                 for it in lines if len(_core(it["text"])) > SOFT_LINE_CHARS]
     banned = [w for w in _OPENING["banned_meta"] if any(w in t for t in head)]
     causal = [it["id"] for it in lines if _has_any(it["text"], _EXPLAIN["causal_words"])]
     evidence_tagged = sum(1 for it in lines if it.get("evidence"))
@@ -88,7 +170,7 @@ def measure(lines: list[dict], target_seconds: float | None = None) -> dict:
         "lines": len(lines),
         "chars": chars,
         "max_line_chars": max(core_lens) if core_lens else 0,
-        "over_20_chars": over_20,
+        "over_20_chars": over_soft,
         "estimated_seconds": round(est, 1),
         "target_seconds": target_seconds,
         "first_three": head,
@@ -195,10 +277,21 @@ def normalize(raw: dict, lines: list[dict]) -> dict:
     }
 
 
-def verdict(review: dict | None, retell: dict | None, min_total: int) -> tuple[bool | None, list[str]]:
+def verdict(review: dict | None, retell: dict | None, min_total: int,
+            measurements: dict | None = None) -> tuple[bool | None, list[str]]:
     reasons: list[str] = []
+    hard = [
+        x for x in ((measurements or {}).get("over_20_chars") or [])
+        if int(x.get("chars") or 0) > HARD_LINE_CHARS
+    ]
+    if hard:
+        ids = "、".join(f"{x['line_id']}({x['chars']}字)" for x in hard[:6])
+        reasons.append(
+            f"有 {len(hard)} 句超过 {HARD_LINE_CHARS} 字（渲染会出框，必须由模型按语义拆句，"
+            f"代码不代劳）：{ids}"
+        )
     if review is None:
-        return None, ["未评审（--offline 或未调用审稿人）"]
+        return (None if not hard else False), (reasons or ["未评审（--offline 或未调用审稿人）"])
     if review:
         if review["total"] < min_total:
             weak = "、".join(f"{DIM_LABEL[d]}{review['scores'][d]}" for d in DIMS if review["scores"][d] <= 2)
@@ -268,6 +361,7 @@ def main() -> int:
         "review": None,
         "retell": None,
         "min_total": args.min_total,
+        "stance": assess_stance(load_stance(script_path)),  # 只报告：不参与 pass
     }
 
     if not args.offline:
@@ -292,7 +386,8 @@ def main() -> int:
             except Exception as e:  # noqa: BLE001
                 result["retell"] = {"judge_pass": None, "note": f"复述测试异常：{type(e).__name__}: {e}"}
 
-    ok, reasons = verdict(result["review"], result["retell"], args.min_total)
+    ok, reasons = verdict(result["review"], result["retell"], args.min_total,
+                          result["measurements"])
     result["pass"] = ok
     result["reasons"] = reasons
 
@@ -305,9 +400,11 @@ def main() -> int:
         m = result["measurements"]
         print(f"[review] {title or script_path.name}（{m['shots']} 镜 {m['lines']} 句 {m['chars']} 字，"
               f"估算 {m['estimated_seconds']}s）")
+        hard_n = sum(1 for x in m["over_20_chars"] if int(x.get("chars") or 0) > HARD_LINE_CHARS)
         print(f"  测量：数字开场 {m['has_number_in_head']}｜5s 回报 {m['hook_signal_in_head']}｜"
               f"因果 {m['causal_rate']:.0%}｜尾问句 {m['ending_question']}｜"
-              f"超 20 字 {len(m['over_20_chars'])} 句")
+              f"软目标 {SOFT_LINE_CHARS} 字以上 {len(m['over_20_chars'])} 句"
+              f"（仅参考；超硬上限 {HARD_LINE_CHARS} 字 {hard_n} 句；20–28 正常，不拦）")
         r = result.get("review")
         if r:
             s = r["scores"]
@@ -325,6 +422,17 @@ def main() -> int:
         if rt:
             print(f"  复述测试：{'通过' if rt.get('judge_pass') else '不通过/未执行'}"
                   f"（{rt.get('step_coverage') or '—'}，置信度 {rt.get('confidence') or '—'}/5）")
+        st = result.get("stance") or {}
+        if st:
+            has = lambda k: "有" if st["fields"].get(k) else "缺"  # noqa: E731
+            print(f"  立场 {st['score']}/{st['max']}（只报告，不进总分）："
+                  f"{has('thesis')}{STANCE_LABEL['thesis']}｜"
+                  f"{has('counterpoint')}{STANCE_LABEL['counterpoint']}｜"
+                  f"{has('why_now')}{STANCE_LABEL['why_now']}")
+            for f in st["findings"]:
+                print(f"  [{f['priority']}][{f['severity']}] {f['issue']} → {f['fix']}")
+            for n in st["notes"]:
+                print(f"  · 立场：{n}")
         for x in reasons:
             print(f"  ✗ {x}")
         print("  结果：" + ("通过" if ok else ("未评审" if ok is None else "不通过——按 findings 改稿后重跑")))

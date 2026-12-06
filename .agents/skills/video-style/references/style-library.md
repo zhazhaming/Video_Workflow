@@ -7,6 +7,9 @@
 > 本库是"通用画风"提示词包，**不属于领域模板**：任何选题按总入口 ★规则判定仍走 `from_scratch`，
 > 画面用 gen 场景（`remotion-engine/src/gen/<pid>/SceneNN.tsx`）现场实现；结论照常落 `plan.json` 的 `template` 字段。
 
+> **要「杂志/高级/品牌感/不要纸感」时不要从本库选卡**，改走 C 路线 `EditorialVideo`：
+> 12 个逐镜素材见 [`editorial-motion-library.md`](editorial-motion-library.md)，画廊 `motion-lab/advanced/index.html`。
+
 ## 怎么用
 
 1. **选风格**：先按题材气质查 §选择决策表；用户已指定画风就直接取卡。

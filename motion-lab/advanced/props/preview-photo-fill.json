@@ -1,0 +1,25 @@
+{
+  "title": "NOIR EDITORIAL",
+  "accent": "#E23A2E",
+  "composition": "EditorialVideo",
+  "grain": 0.06,
+  "shots": [
+    {
+      "id": "s1",
+      "asset": "photo-fill",
+      "durationSec": 4,
+      "theme": "light",
+      "kicker": "品牌 / BRAND",
+      "title": "BYD",
+      "meta": [
+        "1995—2026",
+        "VERTICAL INTEGRATION"
+      ],
+      "caption": "03 / 12",
+      "image": "pic/projects/co-20261125-1/a3-byd-seal.jpg",
+      "title2": "从电池到整车，垂直整合二十年。",
+      "number": "03"
+    }
+  ],
+  "bgm": null
+}

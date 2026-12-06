@@ -1,0 +1,798 @@
+{
+ "project": "wk50-workflow-evidence",
+ "title": "我一天做 5 条口播的流水线",
+ "source": {
+  "script": "wk48-explain-sample",
+  "voice": "wk48-explain-sample"
+ },
+ "look": {
+  "mode": "dark",
+  "bg": "dark",
+  "accent": "#7CFFB2"
+ },
+ "bgm": {
+  "src": "bgm/hove.mp3",
+  "volume": 0.1
+ },
+ "shots": [
+  {
+   "id": "01-hook-result",
+   "recipe": "screen",
+   "variant": "hero",
+   "scriptShots": [
+    1
+   ],
+   "copy": {
+    "kicker": "结果",
+    "title": "一下午，5 条全部出完",
+    "items": [
+     "5 条 / 天",
+     "72 个项目",
+     "35–52 秒 / 条"
+    ]
+   },
+   "emphasis": [
+    "一下午",
+    "5 条"
+   ],
+   "enter": "cut",
+   "screen": {
+    "src": "screen/projects/wk50-workflow-evidence/01-hook-result.mp4",
+    "srcW": 1920,
+    "srcH": 1080,
+    "crop": [
+     0.025,
+     0.2481,
+     0.6323,
+     0.6389
+    ],
+    "label": "video-workflow / 项目列表",
+    "start": 0,
+    "end": 8.0,
+    "camera": [
+     {
+      "t": 0.0,
+      "zoom": 1.0,
+      "cx": 0.5,
+      "cy": 0.5
+     },
+     {
+      "t": 1.0,
+      "zoom": 1.11,
+      "cx": 0.247,
+      "cy": 0.293
+     },
+     {
+      "t": 4.6,
+      "zoom": 1.16,
+      "cx": 0.247,
+      "cy": 0.293
+     },
+     {
+      "t": 5.6,
+      "zoom": 1.04,
+      "cx": 0.5,
+      "cy": 0.5
+     }
+    ],
+    "focus": [
+     0.025,
+     0.2778,
+     0.3125,
+     0.3148
+    ],
+    "marks": [
+     {
+      "at": 0.8,
+      "dur": 3.8,
+      "type": "underline",
+      "rect": [
+       0.025,
+       0.2778,
+       0.3125,
+       0.3148
+      ]
+     },
+     {
+      "at": 1.05,
+      "dur": 3.1,
+      "type": "chip",
+      "rect": [
+       0.025,
+       0.2778,
+       0.3125,
+       0.3148
+      ],
+      "text": "已出片"
+     }
+    ]
+   }
+  },
+  {
+   "id": "02-pipeline",
+   "recipe": "screen",
+   "variant": "hero",
+   "scriptShots": [
+    2
+   ],
+   "copy": {
+    "kicker": "拆解",
+    "title": "工具六步，我只管三步",
+    "items": [
+     "六步流水线",
+     "锁稿",
+     "配音",
+     "剪辑"
+    ]
+   },
+   "emphasis": [
+    "三步"
+   ],
+   "enter": "cut",
+   "screen": {
+    "src": "screen/projects/wk50-workflow-evidence/02-pipeline.mp4",
+    "srcW": 1920,
+    "srcH": 1080,
+    "crop": [
+     0.025,
+     0.0963,
+     0.5625,
+     0.5556
+    ],
+    "label": "video-workflow / 六步流水线",
+    "start": 0,
+    "end": 8.0,
+    "camera": [
+     {
+      "t": 0.0,
+      "zoom": 1.0,
+      "cx": 0.5,
+      "cy": 0.5
+     },
+     {
+      "t": 1.0,
+      "zoom": 1.11,
+      "cx": 0.463,
+      "cy": 0.257
+     },
+     {
+      "t": 4.6,
+      "zoom": 1.16,
+      "cx": 0.463,
+      "cy": 0.257
+     },
+     {
+      "t": 5.6,
+      "zoom": 1.04,
+      "cx": 0.5,
+      "cy": 0.5
+     }
+    ],
+    "focus": [
+     0.025,
+     0.2056,
+     0.5208,
+     0.0667
+    ],
+    "marks": [
+     {
+      "at": 0.8,
+      "dur": 3.8,
+      "type": "underline",
+      "rect": [
+       0.025,
+       0.2056,
+       0.5208,
+       0.0667
+      ]
+     },
+     {
+      "at": 1.05,
+      "dur": 3.1,
+      "type": "chip",
+      "rect": [
+       0.025,
+       0.2056,
+       0.5208,
+       0.0667
+      ],
+      "text": "第 1 步 · 搜索"
+     }
+    ]
+   }
+  },
+  {
+   "id": "03-step-lock",
+   "recipe": "screen",
+   "variant": "hero",
+   "scriptShots": [
+    3
+   ],
+   "copy": {
+    "kicker": "第一步 / 锁稿",
+    "title": "5 个题目先写死",
+    "items": [
+     "5 条成片",
+     "8 个资料节点",
+     "改稿 = 重跑"
+    ]
+   },
+   "emphasis": [
+    "5 个题目"
+   ],
+   "enter": "cut",
+   "screen": {
+    "src": "screen/projects/wk50-workflow-evidence/03-step-lock.mp4",
+    "srcW": 1920,
+    "srcH": 1080,
+    "crop": [
+     0.025,
+     0.0593,
+     0.5625,
+     0.5741
+    ],
+    "label": "video-workflow / 第一步 · 锁稿",
+    "start": 0,
+    "end": 8.0,
+    "camera": [
+     {
+      "t": 0.0,
+      "zoom": 1.0,
+      "cx": 0.5,
+      "cy": 0.5
+     },
+     {
+      "t": 1.0,
+      "zoom": 1.11,
+      "cx": 0.484,
+      "cy": 0.342
+     },
+     {
+      "t": 4.6,
+      "zoom": 1.16,
+      "cx": 0.484,
+      "cy": 0.342
+     },
+     {
+      "t": 5.6,
+      "zoom": 1.04,
+      "cx": 0.5,
+      "cy": 0.5
+     }
+    ],
+    "focus": [
+     0.0427,
+     0.0907,
+     0.5094,
+     0.3296
+    ],
+    "marks": [
+     {
+      "at": 0.8,
+      "dur": 3.8,
+      "type": "underline",
+      "rect": [
+       0.0427,
+       0.0907,
+       0.5094,
+       0.3296
+      ]
+     },
+     {
+      "at": 1.05,
+      "dur": 3.1,
+      "type": "chip",
+      "rect": [
+       0.0427,
+       0.0907,
+       0.5094,
+       0.3296
+      ],
+      "text": "5 条成片"
+     }
+    ]
+   }
+  },
+  {
+   "id": "04-waveform",
+   "recipe": "screen",
+   "variant": "number",
+   "scriptShots": [
+    4
+   ],
+   "copy": {
+    "kicker": "第二步 / 配音",
+    "title": "机器念完，时长就定了",
+    "items": [
+     "12 句台词",
+     "2 分 13 秒",
+     "逐句可重跑"
+    ]
+   },
+   "emphasis": [
+    "12 句",
+    "2 分 13 秒"
+   ],
+   "enter": "cut",
+   "screen": {
+    "src": "screen/projects/wk50-workflow-evidence/04-waveform.mp4",
+    "srcW": 1920,
+    "srcH": 1080,
+    "crop": [
+     0.025,
+     0.0593,
+     0.5625,
+     0.5556
+    ],
+    "label": "video-workflow / 第二步 · 配音",
+    "start": 0,
+    "end": 8.0,
+    "camera": [
+     {
+      "t": 0.0,
+      "zoom": 1.0,
+      "cx": 0.5,
+      "cy": 0.5
+     },
+     {
+      "t": 1.0,
+      "zoom": 1.11,
+      "cx": 0.484,
+      "cy": 0.292
+     },
+     {
+      "t": 4.6,
+      "zoom": 1.16,
+      "cx": 0.484,
+      "cy": 0.292
+     },
+     {
+      "t": 5.6,
+      "zoom": 1.04,
+      "cx": 0.5,
+      "cy": 0.5
+     }
+    ],
+    "focus": [
+     0.0427,
+     0.05,
+     0.5094,
+     0.3426
+    ],
+    "marks": [
+     {
+      "at": 0.8,
+      "dur": 3.8,
+      "type": "underline",
+      "rect": [
+       0.0427,
+       0.05,
+       0.5094,
+       0.3426
+      ]
+     },
+     {
+      "at": 1.05,
+      "dur": 3.1,
+      "type": "chip",
+      "rect": [
+       0.0427,
+       0.05,
+       0.5094,
+       0.3426
+      ],
+      "text": "2 分 13 秒"
+     }
+    ]
+   }
+  },
+  {
+   "id": "05-timeline",
+   "recipe": "screen",
+   "variant": "hero",
+   "scriptShots": [
+    5
+   ],
+   "copy": {
+    "kicker": "第三步 / 剪辑",
+    "title": "画面跟着配音走",
+    "items": [
+     "5 个环节",
+     "顺序固定",
+     "不返工"
+    ]
+   },
+   "emphasis": [
+    "配音"
+   ],
+   "enter": "cut",
+   "screen": {
+    "src": "screen/projects/wk50-workflow-evidence/05-timeline.mp4",
+    "srcW": 1920,
+    "srcH": 1080,
+    "crop": [
+     0.025,
+     0.0593,
+     0.5625,
+     0.5556
+    ],
+    "label": "video-workflow / 第三步 · 剪辑",
+    "start": 0,
+    "end": 8.0,
+    "camera": [
+     {
+      "t": 0.0,
+      "zoom": 1.0,
+      "cx": 0.5,
+      "cy": 0.5
+     },
+     {
+      "t": 1.0,
+      "zoom": 1.11,
+      "cx": 0.484,
+      "cy": 0.277
+     },
+     {
+      "t": 4.6,
+      "zoom": 1.16,
+      "cx": 0.484,
+      "cy": 0.277
+     },
+     {
+      "t": 5.6,
+      "zoom": 1.04,
+      "cx": 0.5,
+      "cy": 0.5
+     }
+    ],
+    "focus": [
+     0.0427,
+     0.0602,
+     0.5094,
+     0.3056
+    ],
+    "marks": [
+     {
+      "at": 0.8,
+      "dur": 3.8,
+      "type": "underline",
+      "rect": [
+       0.0427,
+       0.0602,
+       0.5094,
+       0.3056
+      ]
+     },
+     {
+      "at": 1.05,
+      "dur": 3.1,
+      "type": "chip",
+      "rect": [
+       0.0427,
+       0.0602,
+       0.5094,
+       0.3056
+      ],
+      "text": "5 个环节"
+     }
+    ]
+   }
+  },
+  {
+   "id": "06-rework",
+   "recipe": "screen",
+   "variant": "number",
+   "scriptShots": [
+    6
+   ],
+   "copy": {
+    "kicker": "代价",
+    "title": "改一次稿，整条重录",
+    "items": [
+     "38.7 秒 / 条",
+     "时间全赔在返工",
+     "老办法"
+    ]
+   },
+   "emphasis": [
+    "重录",
+    "返工"
+   ],
+   "enter": "cut",
+   "screen": {
+    "src": "screen/projects/wk50-workflow-evidence/06-beforeafter.mp4",
+    "srcW": 1920,
+    "srcH": 1080,
+    "crop": [
+     0.025,
+     0.0537,
+     0.5625,
+     0.4444
+    ],
+    "label": "video-workflow / 渲染实测",
+    "start": 0,
+    "end": 8.0,
+    "camera": [
+     {
+      "t": 0.0,
+      "zoom": 1.0,
+      "cx": 0.5,
+      "cy": 0.5
+     },
+     {
+      "t": 1.0,
+      "zoom": 1.11,
+      "cx": 0.484,
+      "cy": 0.297
+     },
+     {
+      "t": 4.6,
+      "zoom": 1.16,
+      "cx": 0.484,
+      "cy": 0.297
+     },
+     {
+      "t": 5.6,
+      "zoom": 1.04,
+      "cx": 0.5,
+      "cy": 0.5
+     }
+    ],
+    "focus": [
+     0.0427,
+     0.0343,
+     0.5094,
+     0.3028
+    ],
+    "marks": [
+     {
+      "at": 0.8,
+      "dur": 3.8,
+      "type": "underline",
+      "rect": [
+       0.0427,
+       0.0343,
+       0.5094,
+       0.3028
+      ]
+     },
+     {
+      "at": 1.05,
+      "dur": 3.1,
+      "type": "chip",
+      "rect": [
+       0.0427,
+       0.0343,
+       0.5094,
+       0.3028
+      ],
+      "text": "38.7 秒 / 条"
+     }
+    ]
+   }
+  },
+  {
+   "id": "07-outputs",
+   "recipe": "screen",
+   "variant": "number",
+   "scriptShots": [
+    7
+   ],
+   "copy": {
+    "kicker": "新办法",
+    "title": "每步只做一次",
+    "items": [
+     "5 条 ≈ 2 分钟",
+     "已出片",
+     "同一套 props"
+    ]
+   },
+   "emphasis": [
+    "2 分钟",
+    "一次"
+   ],
+   "enter": "cut",
+   "screen": {
+    "src": "screen/projects/wk50-workflow-evidence/07-outputs.mp4",
+    "srcW": 1920,
+    "srcH": 1080,
+    "crop": [
+     0.025,
+     0.2315,
+     0.6323,
+     0.6481
+    ],
+    "label": "video-workflow / 已出片",
+    "start": 0,
+    "end": 8.0,
+    "camera": [
+     {
+      "t": 0.0,
+      "zoom": 1.0,
+      "cx": 0.5,
+      "cy": 0.5
+     },
+     {
+      "t": 1.0,
+      "zoom": 1.11,
+      "cx": 0.247,
+      "cy": 0.311
+     },
+     {
+      "t": 4.6,
+      "zoom": 1.16,
+      "cx": 0.247,
+      "cy": 0.311
+     },
+     {
+      "t": 5.6,
+      "zoom": 1.04,
+      "cx": 0.5,
+      "cy": 0.5
+     }
+    ],
+    "focus": [
+     0.025,
+     0.2759,
+     0.3125,
+     0.3148
+    ],
+    "marks": [
+     {
+      "at": 0.8,
+      "dur": 3.8,
+      "type": "underline",
+      "rect": [
+       0.025,
+       0.2759,
+       0.3125,
+       0.3148
+      ]
+     },
+     {
+      "at": 1.05,
+      "dur": 3.1,
+      "type": "chip",
+      "rect": [
+       0.025,
+       0.2759,
+       0.3125,
+       0.3148
+      ],
+      "text": "已出片"
+     }
+    ]
+   }
+  },
+  {
+   "id": "08-assembly",
+   "recipe": "screen",
+   "variant": "hero",
+   "scriptShots": [
+    8
+   ],
+   "copy": {
+    "kicker": "类比",
+    "title": "换产品，不换工序",
+    "items": [
+     "流水线换模",
+     "顺序固定",
+     "差的是顺序"
+    ]
+   },
+   "emphasis": [
+    "换产品",
+    "不换工序"
+   ],
+   "enter": "cut",
+   "screen": {
+    "src": "screen/projects/wk50-workflow-evidence/02-pipeline.mp4",
+    "srcW": 1920,
+    "srcH": 1080,
+    "crop": [
+     0.025,
+     0.1148,
+     0.5625,
+     0.2481
+    ],
+    "label": "video-workflow / 六步流水线",
+    "start": 2.4,
+    "end": 8.0,
+    "camera": [
+     {
+      "t": 0.0,
+      "zoom": 1.0,
+      "cx": 0.5,
+      "cy": 0.5
+     },
+     {
+      "t": 1.0,
+      "zoom": 1.11,
+      "cx": 0.668,
+      "cy": 0.134
+     },
+     {
+      "t": 4.6,
+      "zoom": 1.16,
+      "cx": 0.668,
+      "cy": 0.134
+     },
+     {
+      "t": 5.6,
+      "zoom": 1.04,
+      "cx": 0.5,
+      "cy": 0.5
+     }
+    ],
+    "focus": [
+     0.2182,
+     0.1269,
+     0.3651,
+     0.0426
+    ],
+    "marks": [
+     {
+      "at": 0.8,
+      "dur": 3.8,
+      "type": "underline",
+      "rect": [
+       0.2182,
+       0.1269,
+       0.3651,
+       0.0426
+      ]
+     },
+     {
+      "at": 1.05,
+      "dur": 3.1,
+      "type": "chip",
+      "rect": [
+       0.2182,
+       0.1269,
+       0.3651,
+       0.0426
+      ],
+      "text": "六步 · 顺序固定"
+     }
+    ]
+   }
+  },
+  {
+   "id": "09-recap",
+   "recipe": "screen",
+   "variant": "hero",
+   "scriptShots": [
+    9,
+    10
+   ],
+   "copy": {
+    "kicker": "收尾",
+    "title": "先锁稿，再配音，最后剪辑",
+    "items": [
+     "锁稿",
+     "配音",
+     "剪辑"
+    ]
+   },
+   "emphasis": [
+    "先锁稿",
+    "顺序别反"
+   ],
+   "enter": "cut",
+   "screen": {
+    "src": "screen/projects/wk50-workflow-evidence/08-recap.mp4",
+    "srcW": 1920,
+    "srcH": 1080,
+    "crop": [
+     0.025,
+     0.0593,
+     0.5625,
+     0.8148
+    ],
+    "label": "video-workflow / 步骤解锁",
+    "start": 0,
+    "end": 8.0
+   }
+  }
+ ]
+}

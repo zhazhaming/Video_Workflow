@@ -48,7 +48,7 @@ python -X utf8 backend/tools/check_dossier.py --research backend/storage/project
 
 ## 栏目闸门与开场数字（2026-11-13 起，硬规则）
 
-热点是原料，不是选题。每条候选必须同时过三关，过不了直接淘汰：
+热点是原料，不是选题。每条**定稿选题**必须同时过三关，过不了直接淘汰：
 
 1. **栏目归属**：只能归到 `ai干活` 或 `公司大赏`。归不进 → 淘汰（这就是"垂直"的机制保障）。
 2. **硬过滤**：行情预测/个股/纳指 A股 涨跌、彩票、医疗诊断、明星八卦、灾难事故 → 淘汰。
@@ -57,8 +57,10 @@ python -X utf8 backend/tools/check_dossier.py --research backend/storage/project
    热点**原料**标题可以暂时没有数字（`classify_column` 只做栏目归属，不因缺数字淘汰）；
    进入 `meta.json` 的定稿选题必须带 `opening_number`。
 
-后端已内置同一套规则（`hotspot.classify_column`），热点雷达与流水线候选会自动打标：
-`column` / `opening_number` / `reject_reason`。**淘汰项在前端禁用「生成脚本」**，不要绕过。
+后端分工：`hotspot.classify_column` 负责栏目归属 + 提取 `opening_number` + 给 `reject_reason`；
+**缺数字不会在 classify 阶段淘汰**，而是由 LLM 选题提示词（写不出数字 → 淘汰）和定稿 `meta.json` 把关。
+热点雷达与流水线候选会自动打标 `column` / `opening_number` / `reject_reason`。
+**淘汰项在前端禁用「生成脚本」**，不要绕过。
 每日热点配额：最多 2 条候选，其中至少 1 条来自 `ai干活`（`DAILY_HOTSPOT_QUOTA` / `DAILY_AI_COLUMN_QUOTA`）。
 
 ## 机制粒度闸门（科普/讲解类，2026-11-17 起，硬规则）
@@ -66,7 +68,7 @@ python -X utf8 backend/tools/check_dossier.py --research backend/storage/project
 科普/讲解类选题还要多过一关：**这个题能不能落成 1 个机制（3 步因果）？**
 
 - **先写机制卡再写词**：科普/讲解类在 `video-script` 阶段必须**第一件事**落
-  `backend/storage/projects/<pid>/mechanism.json`（模板见 `video-script/references/mechanism-card.md`），
+  `backend/storage/projects/<pid>/mechanism.json`（模板见 `../video-script/references/mechanism-card.md`），
   台词只引用卡里内容，最后过 `review_script.py`（rubric + 复述测试，`check_explain --advisory` 只做测量）；本阶段只负责确认"这个题能落成机制"。
 - 能写出「现象 → 为什么 → 怎么做 → 代价」四句，且 45~75 秒（硬上限 90）讲得完 → 过。
 - 要讲两个以上机制才能说清（如「光刻机制程」+「公司财务」）→ **拆成两条片子**，或砍到只剩一条主线。

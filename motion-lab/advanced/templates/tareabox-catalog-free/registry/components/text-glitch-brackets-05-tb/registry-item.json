@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-glitch-brackets-05-tb",
+  "type": "hyperframes:component",
+  "title": "Text Glitch Brackets",
+  "description": "Efecto Tareabox: Text Glitch Brackets",
+  "tags": [
+    "text",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-glitch-brackets-05-tb.html",
+      "target": "compositions/components/text-glitch-brackets-05-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-glitch-brackets-05-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-glitch-brackets-05-tb.png"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-vhs-16-tb-v",
+  "type": "hyperframes:component",
+  "title": "Text VHS (Vertical)",
+  "description": "Texto con separación RGB estilo VHS, scanlines y barra de ruido, en formato vertical 9:16",
+  "tags": [
+    "text",
+    "vhs",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-vhs-16-tb-v.html",
+      "target": "compositions/components/text-vhs-16-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-vhs-16-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-vhs-16-tb-v.png"
+  }
+}

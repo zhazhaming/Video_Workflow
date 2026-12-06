@@ -21,10 +21,12 @@ import { DVAtmosphere, DVGrain, DVProgress, DVVignette, DVFadeOut } from "./laye
 import { CameraWrap, TransitionIn, cameraForLine } from "./motion";
 import { DVSubtitle } from "./Subtitle";
 import { DVOverlay } from "./Overlays";
-import { DVVisual } from "./visual";
+import { DVVisual, FullEvidence } from "./visual";
+import { ShotTimeline } from "./ShotTimeline";
 import { DVHud } from "./hud";
 import { DVTitleCard } from "./TitleCard";
 import { GEN_SCENES } from "../gen/registry";
+import { buildGenSceneProps } from "./genSceneProps";
 
 const DEFAULT_ACCENT = "#FFD166";
 
@@ -57,20 +59,16 @@ const GenSceneView: React.FC<{
 }> = ({ kind, shot, progress, accent, marks, lines, layout }) => {
   const Comp = GEN_SCENES[kind];
   if (!Comp) return null;
-  const palette = shot.scene?.palette ?? shot.colors;
-  return (
-    <Comp
-      p={clamp(progress, 0, 1)}
-      c1={palette[0] ?? "#141b3a"}
-      c2={palette[1] ?? "#2a3a6a"}
-      accent={accent}
-      speed={clamp(shot.scene?.speed ?? 1, 0.5, 2)}
-      seed={hashStr(kind) % 9973}
-      marks={marks}
-      lines={lines}
-      layout={layout}
-    />
-  );
+  const sceneProps = buildGenSceneProps({
+    shot,
+    p: progress,
+    accent,
+    seed: hashStr(kind) % 9973,
+    marks,
+    lines,
+    layout,
+  });
+  return <Comp {...sceneProps} />;
 };
 
 const SceneBackdrop: React.FC<{
@@ -195,8 +193,18 @@ const SceneView: React.FC<{
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const scene = timeline.scenes[sceneIndex];
+  // 整屏证据（P1b）：这一镜由 FullEvidence 接管场景层——不缩安全画幅、不显示镜标签、
+  // 不吃纸色底，字幕仍然压在最上层。它是一等公民，不是“卡片放大”。
+  const visual = shot.visual;
+  const isFullEvidence = !!visual && visual.layout === "full";
   // 章节底色：light=纸感深墨，dark=暗场白字；缺省跟全局 look（旧项目零变化）。
-  const shotPaper = shot.surface === "dark" ? false : shot.surface === "light" ? true : paper;
+  const shotPaper = isFullEvidence
+    ? false
+    : shot.surface === "dark"
+      ? false
+      : shot.surface === "light"
+        ? true
+        : paper;
   const shotInk = shotPaper ? look?.ink || "#1B1B22" : "#FFFFFF";
   const shotLook: LookSpec | null =
     shotPaper === paper
@@ -225,14 +233,13 @@ const SceneView: React.FC<{
   const lineEase = lineT * lineT * (3 - 2 * lineT);
   const linePulse = pulseOn ? 1 + 0.008 * (1 - lineEase) : 1;
 
-  // 5 秒必变（硬规则）：即使一场戏里没有新字幕，也每 5 秒给一次 0.8% 的推近脉冲。
-  // 与 DVVisual 的卡片事件互补：卡片负责信息，脉冲负责节奏。
+  // 镜内节奏脉冲（可选，motionPulse 控制）：即使一场戏里没有新字幕，也每 5 秒给一次 0.8% 的推近。
+  // 它不是切镜规则——分镜点由 plan 决定；脉冲只负责镜头内的节奏。
   // P2：props.motionPulse=false 时完全关闭，交给 plan 的真实画面事件。
   const beatAge = frame % Math.max(1, Math.round(5 * fps));
   const beatPulse = pulseOn ? 1 + 0.008 * (1 - clamp(beatAge / 9, 0, 1)) : 1;
 
   // 画面事件卡（visual）：镜内 at/dur 决定出现窗口；缺省在镜头的 12% 处出现。
-  const visual = shot.visual;
   const visualAt = clamp(visual?.at ?? 0.12, 0, 0.9);
   const visualDur = clamp(
     visual?.dur ?? Math.min(4.2, Math.max(1.2, scene.dur * 0.55)),
@@ -290,14 +297,18 @@ const SceneView: React.FC<{
       }}
     >
       {/* 边框区域也吃一层同参数调色罩，避免安全画幅出现明暗接缝 */}
-      <AbsoluteFill
-        style={{
-          background: shot.colors[1],
-          mixBlendMode: "soft-light",
-          opacity: tintOpacity,
-        }}
-      />
-      <AbsoluteFill style={{ transform: `scale(${safe})`, transformOrigin: "50% 50%" }}>
+      {!isFullEvidence ? (
+        <AbsoluteFill
+          style={{
+            background: shot.colors[1],
+            mixBlendMode: "soft-light",
+            opacity: tintOpacity,
+          }}
+        />
+      ) : null}
+
+      {/* 整屏证据不缩安全画幅：它就是 1080×1920 的舞台；普通镜头仍按 safe 缩到中央 */}
+      <AbsoluteFill style={{ transform: `scale(${isFullEvidence ? 1 : safe})`, transformOrigin: "50% 50%" }}>
       <div
         style={{
           position: "absolute",
@@ -310,39 +321,53 @@ const SceneView: React.FC<{
           {/* 实底放在 TransitionIn 内部：dissolve 时跟着淡入（能看见上一镜），
               slide/zoom/whip 时不透明（盖住上一镜，避免双标题重影）。 */}
           <AbsoluteFill style={{ background: shotPaper ? shot.colors[0] : "#0B0E14" }} />
-          <CameraWrap camera={camera} progress={progress} intensity={intensity}>
-            <SceneBackdrop
-              shot={shot}
-              progress={progress}
+          {isFullEvidence && visual ? (
+            <FullEvidence
+              spec={visual}
               accent={accent}
-              paper={shotPaper}
-              paperBg={paperBg}
-              paperBg2={paperBg2}
-              marks={marks}
-              lines={genLines}
-              layout={genLayout}
+              paper={false}
+              font={bodyFont}
+              t={frame / fps}
+              shotDur={scene.dur}
             />
-          </CameraWrap>
-          {/* 调色罩 */}
-          <AbsoluteFill
-            style={{
-              background: shot.colors[1],
-              mixBlendMode: "soft-light",
-              opacity: tintOpacity,
-            }}
-          />
+          ) : (
+            <CameraWrap camera={camera} progress={progress} intensity={intensity}>
+              <SceneBackdrop
+                shot={shot}
+                progress={progress}
+                accent={accent}
+                paper={shotPaper}
+                paperBg={paperBg}
+                paperBg2={paperBg2}
+                marks={marks}
+                lines={genLines}
+                layout={genLayout}
+              />
+            </CameraWrap>
+          )}
+          {/* 调色罩：整屏证据是“屏幕”，不套纸色柔光 */}
+          {!isFullEvidence ? (
+            <AbsoluteFill
+              style={{
+                background: shot.colors[1],
+                mixBlendMode: "soft-light",
+                opacity: tintOpacity,
+              }}
+            />
+          ) : null}
         </TransitionIn>
       </div>
 
       {/* 暗场章节：压暗场景但保留字幕/标签的对比度（不改变场景组件源码） */}
-      {!shotPaper ? <AbsoluteFill style={{ background: "rgba(6,8,14,0.28)" }} /> : null}
+      {!shotPaper && !isFullEvidence ? <AbsoluteFill style={{ background: "rgba(6,8,14,0.28)" }} /> : null}
 
-      <DVAtmosphere spec={atmo} frame={frame} />
+      {/* 整屏证据自带舞台与压暗，不再叠氛围/浮层/旧镜标签，避免“两套标题打架” */}
+      {!isFullEvidence ? <DVAtmosphere spec={atmo} frame={frame} /> : null}
 
-      {shot.overlay && <DVOverlay spec={shot.overlay} accent={accent} />}
+      {!isFullEvidence && shot.overlay && <DVOverlay spec={shot.overlay} accent={accent} />}
 
       {/* 镜头标签（year / label）：图片镜头也显示——ComfyUI 插画无水印，label 有米白小板保证可读 */}
-      {(shot.year || shot.label) && (
+      {!isFullEvidence && (shot.year || shot.label) && (
         <div
           style={{
             position: "absolute",
@@ -396,7 +421,7 @@ const SceneView: React.FC<{
       )}
 
       {/* 画面事件卡：数据/对比/关键词，压在背景之上、字幕之下 */}
-      {visualActive && visual ? (
+      {visualActive && visual && visual.layout !== "full" ? (
         <DVVisual
           spec={visual}
           accent={accent}
@@ -409,23 +434,31 @@ const SceneView: React.FC<{
         />
       ) : null}
 
+      {/* 镜内编排层（P1-A2）：timeline 元素压在背景/事件卡之上、字幕之下；
+          shot.timeline 缺省时整层不渲染，老 props 行为零变化 */}
+      {shot.timeline?.length ? (
+        <ShotTimeline items={shot.timeline} frame={frame} fps={fps} shotStartFrame={0} />
+      ) : null}
+
       {/* 当前句字幕 */}
       {activeLine && (
-        <DVSubtitle
-          key={activeLine.line.id}
-          line={activeLine.line}
-          look={shotLook}
-          accent={accent}
-          font={bodyFont}
-          entering={interpolate(
-            frame,
-            [activeLine.startF, activeLine.startF + 7],
-            [0, 1],
-            { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-          )}
-          age={frame - activeLine.startF}
-          plate={!!shot.image && shotPaper}
-        />
+        <div style={{ position: "absolute", inset: 0, zIndex: 200, pointerEvents: "none" }}>
+          <DVSubtitle
+            key={activeLine.line.id}
+            line={activeLine.line}
+            look={shotLook}
+            accent={accent}
+            font={bodyFont}
+            entering={interpolate(
+              frame,
+              [activeLine.startF, activeLine.startF + 7],
+              [0, 1],
+              { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
+            )}
+            age={frame - activeLine.startF}
+            plate={!!shot.image && shotPaper}
+          />
+        </div>
       )}
       </AbsoluteFill>
     </AbsoluteFill>
@@ -463,6 +496,23 @@ export const DataVideo: React.FC<RenderProps> = () => {
   const now = frame / fps;
   const curChapter = (props.chapters ?? []).find((c) => now >= c.start && now < c.end);
   const hudPaper = curChapter?.surface ? curChapter.surface !== "dark" : paper;
+
+  // 整屏证据镜头：系列 HUD 让位（否则栏目名会压在证据标题上，两套标题打架）
+  const activeShotIndex = (() => {
+    let idx = -1;
+    props.shots.forEach((_, i) => {
+      const sc = timeline.scenes[i];
+      const from = Math.round((timeline.offset + sc.start) * FPS);
+      const to =
+        i + 1 < props.shots.length
+          ? Math.round((timeline.offset + timeline.scenes[i + 1].start) * FPS)
+          : durationInFrames;
+      if (frame >= from && frame < to) idx = i;
+    });
+    return idx;
+  })();
+  const hudHidden =
+    activeShotIndex >= 0 && props.shots[activeShotIndex]?.visual?.layout === "full";
 
   return (
     <AbsoluteFill style={{ background: paper ? paperBg : "#0b0b10", fontFamily: bodyFont }}>
@@ -514,7 +564,7 @@ export const DataVideo: React.FC<RenderProps> = () => {
           <Sequence from={0} durationInFrames={Math.round(fps * 2.0)}>
             <Audio src={staticFile("sfx/impact.wav")} volume={0.85} />
           </Sequence>
-          <Sequence from={2} durationInFrames={Math.round(fps * 2.0)}>
+          <Sequence from={Math.round(fps * 2.0)} durationInFrames={Math.round(fps * 2.0)}>
             <Audio src={staticFile("sfx/riser.wav")} volume={0.5} />
           </Sequence>
         </>
@@ -593,7 +643,7 @@ export const DataVideo: React.FC<RenderProps> = () => {
         : null}
 
       {/* 系列 HUD：栏目/集数 + 章节计数 + 顶部章节进度（plan.header 驱动） */}
-      {props.header ? (
+      {props.header && !hudHidden ? (
         <AbsoluteFill style={{ transform: `scale(${safe})`, transformOrigin: "50% 50%" }}>
           <DVHud
             header={props.header}

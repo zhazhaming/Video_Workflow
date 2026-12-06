@@ -16,6 +16,7 @@
  * 日志前缀：[batch] ...；Python 侧据此区分“基础设施失败→回退 CLI”与“场景失败”。
  */
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { bundle } from "@remotion/bundler";
 import {
@@ -24,6 +25,60 @@ import {
   renderStill,
   selectComposition,
 } from "@remotion/renderer";
+
+// ---------------------------------------------------------------------------
+// 临时产物清理：@remotion/bundler 的 bundle() 会用 mkdtemp 在系统临时目录建
+// `remotion-webpack-bundle-*`，调用方不删就永久残留（每次 0.5~2 GiB）。CLI 有
+// cleanup 回调，脚本直调没有，所以这里自己兜底：
+//   1) 正常结束 / 异常退出 / Ctrl+C 时删掉本次 bundle；
+//   2) 启动时顺手清掉 6 小时前的残留（进程被强杀时 finally 不会执行）。
+// ---------------------------------------------------------------------------
+const BUNDLE_PREFIX = "remotion-webpack-bundle-";
+const TMP_ROOT = path.resolve(os.tmpdir());
+
+const isTempBundleDir = (dir) => {
+  if (typeof dir !== "string" || !dir) return false;
+  const resolved = path.resolve(dir);
+  return (
+    path.dirname(resolved) === TMP_ROOT &&
+    path.basename(resolved).startsWith(BUNDLE_PREFIX)
+  );
+};
+
+const removeBundleDir = (dir, label = "bundle") => {
+  if (!isTempBundleDir(dir)) return false;
+  try {
+    fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+    log(`${label} 临时目录已清理：${path.basename(dir)}`);
+    return true;
+  } catch (err) {
+    console.warn(
+      `[batch] ${label} 临时目录清理失败（不影响渲染结果）：${err && err.message ? err.message : err}`,
+    );
+    return false;
+  }
+};
+
+const sweepStaleBundles = (maxAgeMs = 6 * 60 * 60 * 1000) => {
+  let removed = 0;
+  let entries = [];
+  try {
+    entries = fs.readdirSync(TMP_ROOT, { withFileTypes: true });
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    if (!entry.isDirectory() || !entry.name.startsWith(BUNDLE_PREFIX)) continue;
+    const full = path.join(TMP_ROOT, entry.name);
+    try {
+      if (Date.now() - fs.statSync(full).mtimeMs < maxAgeMs) continue;
+      if (removeBundleDir(full, "stale")) removed++;
+    } catch {
+      /* 单个目录异常不影响其它 */
+    }
+  }
+  if (removed > 0) log(`启动清理：移除 ${removed} 个过期 bundle 残留`);
+};
 
 const t0 = Date.now();
 const log = (...args) => console.log("[batch]", ...args);
@@ -64,6 +119,16 @@ let serveUrl = null;
 let browser = null;
 const compositionCache = new Map();
 const failures = [];
+
+// 清理上次被强杀留下的过期 bundle；本次 bundle 在 finally / 信号处理里删
+sweepStaleBundles();
+
+for (const signal of ["SIGINT", "SIGTERM"]) {
+  process.once(signal, () => {
+    removeBundleDir(serveUrl, "bundle");
+    process.exit(signal === "SIGINT" ? 130 : 143);
+  });
+}
 
 try {
   log(`bundling ${entryPoint}`);
@@ -157,6 +222,8 @@ try {
       /* 关闭失败不影响结果 */
     }
   }
+  // 渲染产物已落盘，bundle 目录不再需要：主动删除，避免占满 C 盘临时目录
+  removeBundleDir(serveUrl, "bundle");
 }
 
 console.log(

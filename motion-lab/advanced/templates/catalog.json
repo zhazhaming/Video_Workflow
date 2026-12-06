@@ -1,0 +1,74 @@
+[
+  {
+    "slug": "video-shotcraft",
+    "name": "video-shotcraft",
+    "repo": "https://github.com/Vincentwei1021/video-shotcraft",
+    "license": "Apache-2.0",
+    "size_mb": 12,
+    "files": 487,
+    "kept": ["references/", "demos/", "template/src/", "gallery/*.txt|html|json|js|css", "assets/lib/", "README*.md", "SKILL.md", "LICENSE"],
+    "skipped": ["gallery/media/（150 张预览图/视频）", "videos/", "shot-polish/", "workbench/", "发布与剪映导出目录"],
+    "read_first": ["references/aesthetic-rules.md", "gallery/llms.txt", "references/shots/opening/text-as-mask.md", "demos/opening/text-as-mask/TextAsMask.tsx"],
+    "note": "125 张中文镜头卡 + 对应 Remotion TSX（demos/<cat>/<name>/<Name>.tsx）；卡片自带参数表与已知坑。"
+  },
+  {
+    "slug": "hyperframes-motion-library",
+    "name": "hyperframes-motion-library",
+    "repo": "https://github.com/nutllwhy/hyperframes-motion-library",
+    "license": "MIT",
+    "size_mb": 3,
+    "files": 254,
+    "kept": ["templates/", "styles/", "references/", "catalog.json", "director-rules.json", "SYSTEM.md", "SKILL.md", "LICENSE", "renders/README.md"],
+    "skipped": ["renders/*.mp4|webm（样片）"],
+    "read_first": ["styles/catalog.json", "styles/README.md", "templates/chapter-title/design.md", "templates/top-rank-list/design.md", "SYSTEM.md"],
+    "note": "唯一成套 editorial 画风 token（paper-editorial）+ 逐模板 design.md（版式/字号/时间轴/竖屏改法/禁用项）。"
+  },
+  {
+    "slug": "hyperframes",
+    "name": "hyperframes",
+    "repo": "https://github.com/heygen-com/hyperframes",
+    "license": "Apache-2.0",
+    "size_mb": 12,
+    "files": 510,
+    "kept": ["docs/catalog/blocks/", "docs/catalog/components/", "docs/concepts/", "docs/contracts/", "docs/*.mdx", "examples/", "DESIGN.md", "LICENSE"],
+    "skipped": ["packages/（5000+ ts/tsx 源码）", "registry/（与 docs 内嵌源码重复）", "apps/", "docs 站点静态资源"],
+    "read_first": ["docs/catalog/components/paper-collage-reveal.mdx", "docs/catalog/components/halftone-dissolve.mdx", "docs/catalog/components/ordered-dither-pass.mdx", "docs/catalog/components/comparison-split.mdx", "docs/catalog/blocks/editorial-flash-overlay.mdx"],
+    "note": "210 block + 238 component 的 mdx，内嵌完整 HTML/GSAP 源码与参数；强制固定 IN + 弹性 HOLD + 确定性 seek。"
+  },
+  {
+    "slug": "openmotion",
+    "name": "openmotion",
+    "repo": "https://github.com/nexu-io/openmotion",
+    "license": "Apache-2.0",
+    "size_mb": 34,
+    "files": 2147,
+    "kept": ["docs/", "library/templates/catalog/**/{TEMPLATE.md,template.json,source/motion.md,source/manifest.json,source/style.json,source/timeline.json}", "examples/", "README*.md", "LICENSE"],
+    "skipped": ["模型与生成资源", "webp/html/js 预览资源", "desktop/、gateway/、app/ 应用代码"],
+    "read_first": ["library/templates/catalog/*/source/motion.md", "docs/design-system.md", "docs/fonts.md", "docs/brand-kits.md"],
+    "note": "287 条中文 motion 指南（构图/运动/时长），写分镜时找措辞与结构用；偏产品 UI，不直接产出版式。"
+  },
+  {
+    "slug": "motion-anything",
+    "name": "motion-anything",
+    "repo": "https://github.com/nexu-io/motion-anything",
+    "license": "Apache-2.0",
+    "size_mb": 24,
+    "files": 1250,
+    "kept": ["recipes/", "docs/", "skills/", "MOTION-SPEC.md", "SOURCES.md", "ATTRIBUTION.md", "预览 GIF（docs/assets/effects）", "LICENSE"],
+    "skipped": ["*.glb 模型", "app/ 应用代码", "大体积 demo 媒体"],
+    "read_first": ["recipes/web/liquid-chrome/liquid-chrome.js", "recipes/web/silk/silk.js", "recipes/web/electric-border/electric-border.css", "recipes/web/faulty-terminal/faulty-terminal.js"],
+    "note": "218 个 recipe，一个效果一个目录（yaml + SKILL.md + 单文件 css/js + preview.html），yaml 带 restraint/best_for/avoid_when。"
+  },
+  {
+    "slug": "tareabox-catalog-free",
+    "name": "tareabox-catalog-free",
+    "repo": "https://github.com/Tareabox/tareabox-catalog-free",
+    "license": "Tareabox Free Catalog License v1.0（非标准，商用前必读）",
+    "size_mb": 6,
+    "files": 426,
+    "kept": ["registry/（blocks + components，含 -v 竖屏变体）", "llms.txt", "README.md", "LICENSE"],
+    "skipped": ["tb-media/*.webm 演示抠像视频", "预览站静态资源"],
+    "read_first": ["llms.txt", "registry/registry.json", "registry/blocks/text-*/（fullscreen-statement、headline-highlight）"],
+    "note": "少数同时给 9:16 与 16:9 且竖屏重新排版的库，做版式对照；许可非标准，只借鉴不改写复制。"
+  }
+]

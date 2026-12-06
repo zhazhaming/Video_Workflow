@@ -25,21 +25,43 @@ class Line(BaseModel):
 LineLike = Annotated[Line, BeforeValidator(_line_from_str)]
 
 
+class TimelineItem(BaseModel):
+    """镜内编排项（P1-A2）：一个镜头内的单个元素，字段名与 TS 端 TimelineItem 一致。
+
+    字段名全是单词，camel/snake 同形，故不继承 _CamelModel（也不放在它后面定义，
+    避免 Shot 的循环前向引用）。缺省 timeline 时渲染行为与改动前完全一致。
+    """
+
+    el: str  # count|path|mask|cascade|parallax|depth（未知 el 渲染端返回 null）
+    at: float = 0.0  # 出场秒（镜内相对）
+    dur: float = 1.0  # 整段生命（含进场/离场）秒
+    props: Optional[dict] = None  # 原语自己的参数，原样透传
+    x: Optional[float] = None  # 左边界 px（缺省水平居中）
+    y: Optional[float] = None  # 上边界 px（缺省 32% 高度）
+    w: Optional[float] = None  # 宽度 px
+    ease: Optional[str] = None  # dv/ease.ts 的曲线名（缺省 softOut）
+
+
 class Shot(BaseModel):
     year: str = Field(default="", max_length=16)
     label: str = Field(default="", max_length=40)
     colors: tuple[str, str] = ("#F2EDE4", "#E6DCCB")
     lines: list[LineLike] = Field(min_length=1, max_length=8)
+    timeline: Optional[list[TimelineItem]] = None  # 镜内编排（缺省 None=老行为）
 
 
 class ScriptDraft(BaseModel):
     title: str = Field(min_length=1, max_length=60)
     shots: list[Shot] = Field(min_length=1, max_length=40)
+    # 立场三字段（P2-B5）：都缺省 None，老脚本（无这三个字段）照常通过校验
+    thesis: Optional[str] = Field(default=None, max_length=60)  # 一句话观点，不是复述事实
+    counterpoint: Optional[str] = Field(default=None, max_length=80)  # 反常识：大家以为 X，其实 Y
+    why_now: Optional[str] = Field(default=None, max_length=60)  # 为什么现在说
 
 
 class GenRequest(BaseModel):
     topic: str = Field(min_length=2, max_length=800)
-    style: str = Field(default="科普口播，结论先行，口语化，开场给数字与反差，结尾一句互动提问", max_length=500)
+    style: str = Field(default="科普口播，结论先行，像给朋友讲事一样口语化，开场给数字与反差，结尾给一个能带走的判断或动作", max_length=500)
     target_seconds: int = Field(default=60, ge=15, le=240)
     model_id: Optional[str] = None  # models.json 里的模型 id；空则用默认
     prompt: Optional[str] = Field(default=None, max_length=4000)  # 脚本生成提示词指引（模板或自定义）
@@ -391,12 +413,58 @@ class VisualStyleSpec(_CamelModel):
     max_items: Optional[int] = Field(default=None, ge=1, le=8)
 
 
+class ScreenMark(_CamelModel):
+    """录屏标注：坐标是源帧归一化 x/y/w/h，渲染时跟着相机走。"""
+
+    at: float
+    dur: Optional[float] = None
+    type: str  # highlight|spotlight|chip|underline
+    rect: Optional[tuple[float, float, float, float]] = None
+    text: Optional[str] = None
+    color: Optional[str] = None
+
+
+class ScreenCamera(_CamelModel):
+    """相机关键帧：t=镜内秒，cx/cy=相机中心在基础裁切框内的归一化位置。"""
+
+    t: float
+    zoom: Optional[float] = None
+    cx: Optional[float] = None
+    cy: Optional[float] = None
+
+
+class ScreenSpec(_CamelModel):
+    """真实录屏片段：crop 为归一化 x/y/w/h；start/end 为源视频秒。
+
+    srcW/srcH 是源视频像素尺寸（builder 用 ffprobe 填），缺省 1920×1080：
+    没有它，16:9 桌面录屏被裁一条竖窗时会被拉成正方形。
+    zoom 在裁切基础上围绕裁切中心再放大（1~3）。
+    camera 是镜头运动关键帧；marks 是跟随相机的标注（高亮/聚光/标签）。
+    """
+
+    src: str  # 相对 public/
+    crop: Optional[tuple[float, float, float, float]] = None
+    srcW: Optional[int] = None
+    srcH: Optional[int] = None
+    srcFps: Optional[float] = None  # 源视频帧率；start/end 按源帧换算
+    zoom: Optional[float] = None
+    start: Optional[float] = None
+    end: Optional[float] = None
+    speed: Optional[float] = None
+    fit: Optional[str] = None  # cover|contain
+    label: Optional[str] = None
+    camera: Optional[list[ScreenCamera]] = None
+    marks: Optional[list[ScreenMark]] = None
+    focus: Optional[tuple[float, float, float, float]] = None
+
+
 class VisualSpec(_CamelModel):
     """画面事件卡（A 路线）：与 check_visual_density 的 visual.kind 对齐。"""
 
-    kind: str  # stat|compare|chart|keyword|quote|cutaway
+    kind: str  # stat|compare|chart|keyword|quote|cutaway|tasks|pipeline|waveform|timeline|beforeafter|outputs|screen
+    variant: Optional[str] = None  # hero|screen|number（整屏证据版式）
     render: Optional[str] = None  # P2：gen:<pid>:cardNN 自定义卡组件
-    layout: Optional[str] = None  # card|poster|stack（P2）
+    layout: Optional[str] = None  # card|poster|stack|full（P2）
     style: Optional[VisualStyleSpec] = None  # P2：逐卡视觉覆盖
     title: Optional[str] = None
     label: Optional[str] = None
@@ -412,6 +480,7 @@ class VisualSpec(_CamelModel):
     image: Optional[str] = None  # 相对 public/ 的素材路径（来自 asset.json 的 file）
     source: Optional[str] = None  # 屏上出处角标文本（page_url 归一化，如「来源：官网定价页」）
     author: Optional[str] = None  # 引语说话人（quote）
+    screen: Optional[ScreenSpec] = None  # kind=screen：录屏 + 裁切
 
 
 class HeaderSpec(_CamelModel):
@@ -462,6 +531,7 @@ class RenderShot(_CamelModel):
     scene3d: Optional[Scene3DSpec] = None
     tool: Optional[ToolSpec] = None  # 开源工具卡片（MotionShow tools 版式）
     market: Optional[MarketShot] = None  # 行情图单镜配置（MotionShow market 版式）
+    timeline: Optional[list[TimelineItem]] = None  # 镜内元素编排（缺省不写字段=老行为）
 
 
 class BgmSpec(_CamelModel):

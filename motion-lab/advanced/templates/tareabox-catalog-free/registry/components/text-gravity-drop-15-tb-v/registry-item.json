@@ -1,0 +1,24 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-gravity-drop-15-tb-v",
+  "type": "hyperframes:component",
+  "title": "Text Gravity Drop (Vertical)",
+  "description": "Palabras caen desde arriba con gravedad snappy y rebote, con barra de impacto, en formato vertical 9:16",
+  "tags": [
+    "text",
+    "gravity",
+    "vertical",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-gravity-drop-15-tb-v.html",
+      "target": "compositions/components/text-gravity-drop-15-tb-v.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-gravity-drop-15-tb-v.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-gravity-drop-15-tb-v.png"
+  }
+}

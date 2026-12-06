@@ -2390,3 +2390,131 @@ a.btn { text-decoration: none; display: inline-block; }
   /* 项目卡标题避开右上角绝对定位的 ✕ 删除按钮 */
   .card h3 { padding-right: 34px; }
 }
+
+/* ===================== 每周计划（Format v1） ===================== */
+
+.weekly { display: flex; flex-direction: column; gap: 14px; }
+
+.weekly-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.weekly-head h2 { margin: 0; font-size: 18px; color: #e6edf3; }
+
+.weekly-rules {
+  color: #8b949e;
+  font-size: 12px;
+  line-height: 1.7;
+  background: #161b22;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+.weekly-meta { font-size: 13px; color: #c9d1d9; }
+
+.weekly-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 13px;
+  color: #e6edf3;
+}
+
+.weekly-table th,
+.weekly-table td {
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid #21262d;
+}
+
+.weekly-table thead th {
+  background: #161b22;
+  color: #c9d1d9;
+  font-weight: 600;
+  white-space: nowrap;
+  border-bottom: 1px solid #30363d;
+}
+
+.weekly-table tbody tr:last-child th,
+.weekly-table tbody tr:last-child td { border-bottom: none; }
+
+.weekly-table tbody tr:hover { background: #161b2288; }
+
+.weekly-day { font-weight: 600; color: #e6edf3; }
+.weekly-table .muted { color: #8b949e; font-size: 11px; }
+.weekly-title { font-weight: 600; color: #e6edf3; }
+.weekly-hook { color: #c9d1d9; max-width: 280px; }
+
+.weekly-card { margin-top: 6px; }
+.weekly-card summary { cursor: pointer; font-size: 11px; color: #8b949e; }
+.weekly-card summary.ok { color: #3fb950; }
+.weekly-card summary.error { color: #f85149; }
+.weekly-card-body {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border-left: 2px solid #30363d;
+  background: #0d111788;
+  font-size: 12px;
+  line-height: 1.7;
+  color: #c9d1d9;
+  max-width: 560px;
+}
+.weekly-card-body ol, .weekly-card-body ul { margin: 4px 0 4px 18px; padding: 0; }
+
+.weekly-code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 12px;
+  color: #f0883e;
+  background: #f0883e14;
+  border: 1px solid #f0883e33;
+  padding: 2px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.weekly-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  border: 1px solid;
+  white-space: nowrap;
+}
+.weekly-pill.planned   { color: #d29922; border-color: #d2992255; background: #d2992214; }
+.weekly-pill.confirmed { color: #3fb950; border-color: #3fb95055; background: #3fb95014; }
+.weekly-pill.done      { color: #58a6ff; border-color: #58a6ff55; background: #58a6ff14; }
+.weekly-pill.dropped   { color: #8b949e; border-color: #30363d; background: #21262d; }
+
+.weekly-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+.weekly-select {
+  background: #0d1117;
+  border: 1px solid #30363d;
+  border-radius: 6px;
+  color: #e6edf3;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-family: inherit;
+}
+.weekly-select.small { padding: 4px 8px; font-size: 12px; }
+
+.weekly-topics summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: #c9d1d9;
+  margin-bottom: 8px;
+}
+.weekly-topics table { margin-top: 8px; }
+
+@media (max-width: 720px) {
+  .weekly-table { display: block; overflow-x: auto; }
+}

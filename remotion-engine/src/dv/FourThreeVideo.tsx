@@ -21,12 +21,17 @@ import { splitEmphasis } from "./Subtitle";
 import { SAMPLE_DATAVIDEO } from "./sample";
 import { SCENE43_MAP as SCENE43_TENCENT } from "../gen/tencent-company-2026/fourthree/Scenes43";
 import { SCENE43_MAP as SCENE43_ALIBABA } from "../gen/alibaba-company-2026/fourthree/Scenes43";
+import { SCENE43_MAP as SCENE43_TOKEN } from "../gen/wk49-ai-token/fourthree/Scenes43";
+import { SCENE43_MAP as SCENE43_TRAINING } from "../gen/wk49-ai-training/fourthree/Scenes43";
 import type { GenSceneProps } from "../gen/types";
+import { buildGenSceneProps } from "./genSceneProps";
 
 /** 4:3 场景映射按 pid 选择（scene.kind = gen:<pid>:<NN>），新增项目在此登记。 */
 const SCENE43_MAPS: Record<string, Record<string, React.FC<GenSceneProps>>> = {
   "tencent-company-2026": SCENE43_TENCENT,
   "alibaba-company-2026": SCENE43_ALIBABA,
+  "wk49-ai-token": SCENE43_TOKEN,
+  "wk49-ai-training": SCENE43_TRAINING,
 };
 
 const scene43For = (kind: string | undefined): React.FC<GenSceneProps> | undefined => {
@@ -52,20 +57,33 @@ const Scene43View: React.FC<{
   const p = clamp(frame / durFrames, 0, 1);
   const overlap = TRACK_OVERLAP[scene.enter] ?? 16;
   const Scene = scene43For(shot.scene?.kind);
-  const palette = shot.scene?.palette ?? shot.colors;
   const marks = scene.lines.map((l) => ({
     start: l.start / Math.max(0.001, scene.dur),
     dur: l.dur / Math.max(0.001, scene.dur),
   }));
-  const sceneProps: GenSceneProps = {
+  const lines = scene.lines.map((l, lineIndex) => ({
+    text: l.text,
+    start: l.start,
+    dur: l.dur,
+    index: lineIndex,
+  }));
+  const sceneProps: GenSceneProps = buildGenSceneProps({
+    shot,
     p,
-    c1: palette[0] ?? "#F5EFE4",
-    c2: palette[1] ?? "#E5D8C4",
-    accent: shot.scene?.accent ?? accent,
-    speed: 1,
+    accent,
     seed: index * 17 + 3,
     marks,
-  };
+    lines,
+    layout: {
+      width: W,
+      height: H,
+      safe: { x: 64, y: 100, w: 1312, h: 760 },
+      subtitle: { top: 820, bottom: 1040 },
+      card: { upper: 160, lower: 620, height: 300 },
+      hud: { top: 80, left: 64 },
+    },
+  });
+  const palette = shot.scene?.palette ?? shot.colors;
 
   return (
     <AbsoluteFill style={{ background: palette[0] ?? "#F5EFE4" }}>

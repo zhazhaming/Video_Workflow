@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "text-gravity-drop-15-tb",
+  "type": "hyperframes:component",
+  "title": "Text Gravity Drop",
+  "description": "Efecto Tareabox: Text Gravity Drop",
+  "tags": [
+    "text",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "text-gravity-drop-15-tb.html",
+      "target": "compositions/components/text-gravity-drop-15-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-gravity-drop-15-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-text-gravity-drop-15-tb.png"
+  }
+}

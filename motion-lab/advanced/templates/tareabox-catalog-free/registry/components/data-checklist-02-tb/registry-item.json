@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "data-checklist-02-tb",
+  "type": "hyperframes:component",
+  "title": "Data Checklist",
+  "description": "Efecto Tareabox: Data Checklist",
+  "tags": [
+    "data",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "data-checklist-02-tb.html",
+      "target": "compositions/components/data-checklist-02-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-data-checklist-02-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-data-checklist-02-tb.png"
+  }
+}

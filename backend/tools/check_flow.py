@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """逻辑链闸门：查「句间承接、上下文连贯」——既有闸门的真空区。
 
-为什么存在：一屏 ≤20 字的原子化句子天然像清单，「思维跳跃/上下文不连贯」
-是观众中途划走的第二大原因。因果推进率（check_explain）只查「有没有因果词」，
+为什么存在：把句子机械切到 20 字以内的原子化写法天然像清单；完整因果句（20–28 字）更抗跳跃。
+「思维跳跃/上下文不连贯」是观众中途划走的第二大原因。因果推进率（check_explain）只查「有没有因果词」，
 查不了「这句是否真的承接上一句」；check_tone 的正则词表抓的是 AI 味用词。
 2026-11-22 起本闸门与 check_opening / check_tone / check_explain / facts_audit
 同级：科普/讲解类必过，退出码非 0 不许交付。
@@ -23,7 +23,8 @@
 用法：
     python -X utf8 backend/tools/check_flow.py --script backend/storage/projects/<pid>/script.json
     python -X utf8 backend/tools/check_flow.py --script ... --mechanism .../mechanism.json --out .../flow_check.json
-退出码：0 通过 ｜ 1 不通过 ｜ 2 输入错误
+    python -X utf8 backend/tools/check_flow.py --script ... --advisory   # 只报告，退出码恒 0
+退出码：0 通过（--advisory 时恒 0）｜ 1 不通过 ｜ 2 输入错误
 """
 from __future__ import annotations
 
@@ -67,9 +68,9 @@ FLOW_PROMPT = """你是严格的口播稿逻辑审稿人。下面是一支竖屏
 3. order_problems 顺序混乱：机制/因果步骤的先后顺序不合理{mech_note}。
 
 只报真实存在的问题，不要为凑数硬挑；没有问题就给高分。输出严格 JSON（不要 markdown）：
-{{"jumps": [{{"after": "s02_1", "severity": "high", "reason": "不超过20字"}}],
- "ungrounded": [{{"line": "s03_0", "concept": "EUV", "reason": "不超过20字"}}],
- "order_problems": ["不超过20字"],
+{{"jumps": [{{"after": "s02_1", "severity": "high", "reason": "不超过40字"}}],
+ "ungrounded": [{{"line": "s03_0", "concept": "EUV", "reason": "不超过40字"}}],
+ "order_problems": ["不超过40字"],
  "coherence_score": 1到5的整数（3=及格，4=连贯，5=环环相扣）}}
 
 {mech_block}
@@ -185,6 +186,7 @@ def main() -> int:
     ap.add_argument("--script", required=True, help="script.json 路径")
     ap.add_argument("--mechanism", default=None, help="mechanism.json 路径（可选，用于顺序比对）")
     ap.add_argument("--offline", action="store_true", help="跳过 LLM 判读（只跑确定性预检，调试用）")
+    ap.add_argument("--advisory", action="store_true", help="只报告不拦截（退出码恒 0，供审稿人参考）")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     ap.add_argument("--out", default=None, help="把结果写入指定 json 文件")
     args = ap.parse_args()
@@ -237,6 +239,7 @@ def main() -> int:
         "stats": {"lines": len(lines), "coherence_score": (judge_result or {}).get("coherence_score")},
         "script": str(script_path),
         "note": note,
+        "advisory": args.advisory,
     }
     if args.out:
         Path(args.out).write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -255,6 +258,8 @@ def main() -> int:
         if note:
             print(f"  {note}")
         print("  结果：" + ("通过" if result["pass"] else "不通过"))
+    if args.advisory:
+        return 0
     return 0 if result["pass"] else 1
 
 

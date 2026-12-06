@@ -255,7 +255,7 @@ def test_assemble_props_with_v2_plan():
         "kicker": "程序员的一天",
         "bgm": {"track": "uplifting", "volume": 0.7},
         "shots": [
-            {"hash": "a", "plan": {
+            {"hash": "a", "lines": ["s01_0", "s01_1"], "plan": {
                 "camera": "push", "cameraPerLine": ["push", "pan_left"], "intensity": 1.3,
                 "transition": "dissolve",
                 "grade": {"contrast": 1.2, "saturate": 0.8, "brightness": 1.0, "tintOpacity": 0.3},
@@ -264,7 +264,7 @@ def test_assemble_props_with_v2_plan():
                 "sfxMoment": "impact", "atmosphere": {"kind": "embers", "opacity": 0.4},
                 "emphasis": ["工作"],
             }},
-            {"hash": "b", "plan": {"camera": "pull"}},
+            {"hash": "b", "lines": ["s02_0"], "plan": {"camera": "pull"}},
         ],
     }
     props = assemble_props(SCRIPT, durations, [None, None], plan=plan, grain_opacity=0.08)
@@ -381,8 +381,8 @@ def test_assemble_props_scene():
     plan = {
         "v": 2,
         "shots": [
-            {"hash": "a", "plan": {"camera": "push", "scene": {"kind": "gen:demo:01", "accent": "#ff9a3d", "speed": 1.2}}},
-            {"hash": "b", "plan": {"camera": "pull"}},
+            {"hash": "a", "lines": ["s01_0", "s01_1"], "plan": {"camera": "push", "scene": {"kind": "gen:demo:01", "accent": "#ff9a3d", "speed": 1.2}}},
+            {"hash": "b", "lines": ["s02_0"], "plan": {"camera": "pull"}},
         ],
     }
     props = assemble_props(SCRIPT, durations, [None, None], plan=plan)

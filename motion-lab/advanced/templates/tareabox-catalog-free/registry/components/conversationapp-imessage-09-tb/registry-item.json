@@ -1,0 +1,22 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "conversationapp-imessage-09-tb",
+  "type": "hyperframes:component",
+  "title": "Conversationapp Imessage",
+  "description": "Efecto Tareabox: Conversationapp Imessage",
+  "tags": [
+    "conversationapp",
+    "tareabox"
+  ],
+  "files": [
+    {
+      "path": "conversationapp-imessage-09-tb.html",
+      "target": "compositions/components/conversationapp-imessage-09-tb.html",
+      "type": "hyperframes:snippet"
+    }
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-imessage-09-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-conversationapp-imessage-09-tb.png"
+  }
+}

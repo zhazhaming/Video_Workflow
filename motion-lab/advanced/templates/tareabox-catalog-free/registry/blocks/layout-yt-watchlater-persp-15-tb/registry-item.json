@@ -1,0 +1,17 @@
+{
+  "$schema": "https://hyperframes.heygen.com/schema/registry-item.json",
+  "name": "layout-yt-watchlater-persp-15-tb",
+  "type": "hyperframes:block",
+  "title": "YouTube Watch Later Perspective with PIP (Horizontal)",
+  "description": "YouTube Watch Later page in 3D perspective with scrolling video list and flat PIP overlay. Tilted screen shows sidebar, topbar, search bar, and real thumbnails from YouTube CDN. A flat talking-head PIP floats independently on the right.",
+  "tags": ["layout", "youtube", "watchlater", "perspective", "3d", "pip", "horizontal", "tareabox"],
+  "dimensions": {"width": 1920, "height": 1080},
+  "duration": 8.0,
+  "files": [
+    {"path": "layout-yt-watchlater-persp-15-tb.html", "target": "compositions/layout-yt-watchlater-persp-15-tb.html", "type": "hyperframes:composition"}
+  ],
+  "preview": {
+    "video": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-yt-watchlater-persp-15-tb.mp4",
+    "poster": "https://tareabox.com/hyperframes-catalog-free/previews/hf-cat-free-layout-yt-watchlater-persp-15-tb.png"
+  }
+}
