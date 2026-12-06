@@ -127,3 +127,35 @@ def test_sha1_of_missing_and_file(tmp_path):
     assert pr.sha1_of(f) == h1
     f.write_text('{"a":2}', encoding="utf-8")
     assert pr.sha1_of(f) != h1
+
+
+def test_manifest_directory_fingerprint_ignores_mtime_and_uses_relative_paths(tmp_path):
+    left = tmp_path / "left"
+    right = tmp_path / "right"
+    (left / "nested").mkdir(parents=True)
+    (right / "nested").mkdir(parents=True)
+    (left / "nested" / "same.txt").write_text("same", encoding="utf-8")
+    (right / "nested" / "same.txt").write_text("same", encoding="utf-8")
+    assert pr.path_fingerprint(left) == pr.path_fingerprint(right)
+    (right / "nested" / "same.txt").write_text("changed", encoding="utf-8")
+    assert pr.path_fingerprint(left) != pr.path_fingerprint(right)
+
+
+def test_required_missing_blocks_before_command(tmp_path):
+    required = tmp_path / "required.json"
+    stages = pr.build_stages("demo")
+    stage = next(s for s in stages if s.name == "gate_script")
+    assert stage.required_inputs == ["backend/storage/projects/demo/script.json"]
+    assert pr.required_missing([str(required)]) == [str(required)]
+    required.write_text("{}", encoding="utf-8")
+    assert pr.required_missing([str(required)]) == []
+
+
+def test_output_fingerprints_are_content_based(tmp_path):
+    output = tmp_path / "out.json"
+    output.write_text('{"ok": true}', encoding="utf-8")
+    first = pr.output_fingerprints([str(output)])
+    output.touch()
+    assert pr.output_fingerprints([str(output)]) == first
+    output.write_text('{"ok": false}', encoding="utf-8")
+    assert pr.output_fingerprints([str(output)]) != first

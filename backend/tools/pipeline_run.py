@@ -31,6 +31,19 @@ from pathlib import Path
 from typing import Callable
 
 try:
+    from pipeline_manifest import (
+        missing_required_artifacts,
+        path_fingerprint,
+        write_json_atomic,
+    )
+except ModuleNotFoundError:  # imported as backend.tools.pipeline_run in tests
+    from tools.pipeline_manifest import (
+        missing_required_artifacts,
+        path_fingerprint,
+        write_json_atomic,
+    )
+
+try:
     sys.stdout.reconfigure(encoding="utf-8")
 except Exception:
     pass
@@ -59,6 +72,8 @@ class Stage:
     cmd_fn: Callable[[], list[str]] | None = None
     # agent 阶段的完成判据
     needs: str = ""
+    # 必须在阶段开始前存在的输入；inputs 中可以保留仅用于失效判断的可选输入
+    required_inputs: list[str] = field(default_factory=list)
     # 失败策略（A2）：cli 阶段的瞬时失败重试次数；闸门失败是"改稿"，不是重试
     retry: int = 0
     on_fail: str = "abort"  # abort | repair
@@ -68,41 +83,48 @@ def build_stages(pid: str) -> list[Stage]:
     proj = f"backend/storage/projects/{pid}"
     rend = f"backend/storage/renders/{pid}"
     voice = f"remotion-engine/public/voice/projects/{pid}"
-    return [
+    stages = [
         Stage("research", "agent", "调研：research.json（8+ 节点，check_dossier）",
               outputs=[f"{proj}/research.json"], needs="video-topic skill"),
         Stage("script", "agent", "写稿：script.json（六道闸门）",
-              inputs=[f"{proj}/research.json"], outputs=[f"{proj}/script.json"], needs="video-script skill"),
+              inputs=[f"{proj}/research.json"], required_inputs=[f"{proj}/research.json"],
+              outputs=[f"{proj}/script.json"], needs="video-script skill"),
         Stage("plan", "agent", "分镜：plan.json（look + 逐镜编排）",
-              inputs=[f"{proj}/script.json"], outputs=[f"{proj}/plan.json"], needs="video-style skill"),
+              inputs=[f"{proj}/script.json"], required_inputs=[f"{proj}/script.json"],
+              outputs=[f"{proj}/plan.json"], needs="video-style skill"),
         Stage("gate_plan", "cli", "闸门：切镜语义（切在句中 = 拦）", on_fail="repair",
-              inputs=[f"{proj}/plan.json", f"{proj}/script.json"], outputs=[],
+              inputs=[f"{proj}/plan.json", f"{proj}/script.json"],
+              required_inputs=[f"{proj}/plan.json", f"{proj}/script.json"], outputs=[],
               cmd=[sys.executable, "-X", "utf8", "backend/tools/check_shot_boundary.py",
                    "--project", pid, "--strict"]),
         Stage("tts", "cli", "配音：逐句 wav + 实测时长",
-              inputs=[f"{proj}/script.json"], outputs=[f"{voice}"],
+              inputs=[f"{proj}/script.json"], required_inputs=[f"{proj}/script.json"],
+              outputs=[f"{voice}"],
               cmd=[sys.executable, "-X", "utf8", "backend/tools/tts_gen.py",
                    "--pid", pid, "--script", f"{proj}/script.json"]),
         Stage("gate_script", "cli", "闸门：单句时长（>6s 拦、>4.5s 提示）", on_fail="repair",
-              inputs=[f"{proj}/script.json", f"{proj}/durations.json"], outputs=[],
+              inputs=[f"{proj}/script.json", f"{proj}/durations.json"],
+              required_inputs=[f"{proj}/script.json"], outputs=[],
               cmd=[sys.executable, "-X", "utf8", "backend/tools/check_sentence_length.py",
                    "--project", pid, "--strict"]),
         Stage("gate_copy", "cli", "闸门：开场承诺 / 术语 / 结尾可带走", on_fail="repair",
-              inputs=[f"{proj}/script.json"], outputs=[],
+              inputs=[f"{proj}/script.json"], required_inputs=[f"{proj}/script.json"], outputs=[],
               cmd=[sys.executable, "-X", "utf8", "backend/tools/check_copy_rules.py",
                    "--script", f"{proj}/script.json", "--strict"]),
         Stage("score_copy", "cli", "文案分数（0~100，记录趋势）",
-              inputs=[f"{proj}/script.json"], outputs=[],
+              inputs=[f"{proj}/script.json"], required_inputs=[f"{proj}/script.json"], outputs=[],
               cmd=[sys.executable, "-X", "utf8", "backend/tools/copy_score.py",
                    "--script", f"{proj}/script.json", "--save"]),
         Stage("timeline", "cli", "镜内编排：timeline.proposal.json（每镜 2~3 个元素）",
               inputs=[f"{proj}/script.json", f"{proj}/plan.json", f"{proj}/durations.json"],
+              required_inputs=[f"{proj}/script.json", f"{proj}/plan.json"],
               outputs=[f"{proj}/timeline.proposal.json"],
               cmd=[sys.executable, "-X", "utf8", "backend/tools/gen_timeline.py",
                    "--project", pid, "--durations", f"{proj}/durations.json"]),
         Stage("props", "cli", "施工单：props.json",
               inputs=[f"{proj}/script.json", f"{proj}/plan.json", f"{proj}/build_config.json",
                       f"{proj}/timeline.proposal.json"],
+              required_inputs=[f"{proj}/script.json", f"{proj}/plan.json"],
               outputs=[f"{rend}/props.json"],
               # 显式给 --out：build_props 的 pid 优先取 build_config.json，显式输出路径避免串项目
               cmd_fn=lambda: [
@@ -112,14 +134,19 @@ def build_stages(pid: str) -> list[Stage]:
                     if (ROOT / f"{proj}/timeline.proposal.json").is_file() else []),
               ]),
         Stage("premix", "cli", "预混：整轨音轨写回 props",
-              inputs=[f"{rend}/props.json"], outputs=[f"{rend}/props.json"],
+              inputs=[f"{rend}/props.json"], required_inputs=[f"{rend}/props.json"],
+              outputs=[f"{rend}/props.json"],
               cmd=[sys.executable, "-X", "utf8", "backend/tools/premix_track.py",
                    "--pid", pid, "--props", f"{rend}/props.json"]),
         Stage("render", "cli", "渲染：final.mp4", retry=1,
-              inputs=[f"{rend}/props.json"], outputs=[f"{rend}/final.mp4"],
+              inputs=[f"{rend}/props.json"], required_inputs=[f"{rend}/props.json"],
+              outputs=[f"{rend}/final.mp4"],
               cmd=[sys.executable, "-X", "utf8", "backend/tools/render_video.py",
                    "--props", f"{rend}/props.json", "--out", f"{rend}/final.mp4", "--comp", "auto"]),
     ]
+    # `inputs` also includes optional/fallback inputs used for freshness checks.
+    # Keep required_inputs explicit so this P0 layer cannot change old fallback behavior.
+    return stages
 
 
 # ---------------------------------------------------------------- 工具函数
@@ -146,6 +173,14 @@ def exists_all(paths: list[str]) -> bool:
     return all((ROOT / p).exists() for p in paths)
 
 
+def required_missing(paths: list[str]) -> list[str]:
+    return missing_required_artifacts(ROOT / p for p in paths)
+
+
+def output_fingerprints(paths: list[str]) -> dict[str, str]:
+    return {p: path_fingerprint(ROOT / p) for p in paths}
+
+
 def load_run(pid: str) -> dict:
     path = PROJECTS / pid / "run.json"
     if path.is_file():
@@ -160,7 +195,7 @@ def save_run(pid: str, data: dict) -> None:
     path = PROJECTS / pid / "run.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     data["updated_at"] = datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S")
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    write_json_atomic(path, data)
 
 
 # 闸门失败时给 agent 的修复指令（写进 repair_request.json）
@@ -276,7 +311,10 @@ def main() -> int:
             rec = run["stages"].get(st.name) or {}
             exist = exists_all(st.outputs) if st.outputs else rec.get("status") == "done"
             fresh = rec.get("inputs") == inputs_hash(st.inputs)
-            if st.kind == "agent":
+            missing = required_missing(st.required_inputs)
+            if missing:
+                state = "blocked(required-input)"
+            elif st.kind == "agent":
                 state = "done(agent)" if exist else "need-agent"
             elif not rec:
                 state = "untracked" if exist else "pending"
@@ -334,10 +372,31 @@ def main() -> int:
         st = next(s for s in stages if s.name == name)
         rec = run["stages"].get(name) or {}
         cur_hash = inputs_hash(st.inputs)
+        missing_required = required_missing(st.required_inputs)
+        if missing_required:
+            run["stages"][name] = {
+                **rec,
+                "status": "blocked",
+                "required_inputs": st.required_inputs,
+                "missing_required": missing_required,
+                "inputs": cur_hash,
+                "outputs": st.outputs,
+                "output_fingerprints": output_fingerprints(st.outputs),
+            }
+            save_run(pid, run)
+            print(f"[blocked] {name:<9} 缺少 required input：{', '.join(missing_required)}")
+            return 1
 
+        current_output_fingerprints = output_fingerprints(st.outputs)
+        recorded_output_fingerprints = rec.get("output_fingerprints")
+        outputs_unchanged = (
+            recorded_output_fingerprints is None
+            or recorded_output_fingerprints == current_output_fingerprints
+        )
         up_to_date = (
             not args.force
             and exists_all(st.outputs)
+            and outputs_unchanged
             and rec.get("inputs") == cur_hash
             and rec.get("status") == "done"
         )
@@ -392,6 +451,8 @@ def main() -> int:
                 "attempts": attempts,
                 "inputs": cur_hash,
                 "outputs": st.outputs,
+                "output_fingerprints": output_fingerprints(st.outputs),
+                "required_inputs": st.required_inputs,
             }
             save_run(pid, run)
 
