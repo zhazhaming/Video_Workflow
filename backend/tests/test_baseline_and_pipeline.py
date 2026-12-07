@@ -116,7 +116,7 @@ def test_stage_table_shape():
     assert "--out" in (props.cmd_fn() if props.cmd_fn else props.cmd)
     deps = {s.name: s.deps for s in stages}
     assert deps["script"] == ["research"]
-    assert deps["timeline"] == ["script", "plan", "tts"]
+    assert deps["timeline"] == ["script", "plan", "tts", "gate_plan", "gate_script", "gate_copy"]
     assert deps["render"] == ["premix", "props"]
 
 
