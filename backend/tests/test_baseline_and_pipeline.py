@@ -114,6 +114,19 @@ def test_stage_table_shape():
     # props 阶段必须显式给 --out，避免与 build_config.json 里的 pid 串项目
     props = next(s for s in stages if s.name == "props")
     assert "--out" in (props.cmd_fn() if props.cmd_fn else props.cmd)
+    deps = {s.name: s.deps for s in stages}
+    assert deps["script"] == ["research"]
+    assert deps["timeline"] == ["script", "plan", "tts"]
+    assert deps["render"] == ["premix", "props"]
+
+
+def test_agent_record_stale_when_input_or_output_changes():
+    record = {"status": "done", "inputs": {"script": "a"},
+              "output_fingerprints": {"plan": "p1"}}
+    assert pr.record_matches_inputs(record, {"script": "a"}, {"plan": "p1"})
+    assert not pr.record_matches_inputs(record, {"script": "b"}, {"plan": "p1"})
+    assert not pr.record_matches_inputs(record, {"script": "a"}, {"plan": "p2"})
+    assert not pr.record_matches_inputs({"status": "failed"}, {"script": "a"}, {})
 
 
 def test_sha1_of_missing_and_file(tmp_path):

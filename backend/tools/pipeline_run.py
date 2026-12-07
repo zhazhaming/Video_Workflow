@@ -72,6 +72,8 @@ class Stage:
     cmd_fn: Callable[[], list[str]] | None = None
     # agent 阶段的完成判据
     needs: str = ""
+    # 显式声明已有阶段关系；仅用于可观测性，不改变固定顺序调度
+    deps: list[str] = field(default_factory=list)
     # 必须在阶段开始前存在的输入；inputs 中可以保留仅用于失效判断的可选输入
     required_inputs: list[str] = field(default_factory=list)
     # 失败策略（A2）：cli 阶段的瞬时失败重试次数；闸门失败是"改稿"，不是重试
@@ -146,6 +148,22 @@ def build_stages(pid: str) -> list[Stage]:
     ]
     # `inputs` also includes optional/fallback inputs used for freshness checks.
     # Keep required_inputs explicit so this P0 layer cannot change old fallback behavior.
+    deps = {
+        "research": [],
+        "script": ["research"],
+        "plan": ["script"],
+        "gate_plan": ["script", "plan"],
+        "tts": ["script"],
+        "gate_script": ["script", "tts"],
+        "gate_copy": ["script"],
+        "score_copy": ["script"],
+        "timeline": ["script", "plan", "tts"],
+        "props": ["script", "plan", "timeline"],
+        "premix": ["props", "tts"],
+        "render": ["premix", "props"],
+    }
+    for stage in stages:
+        stage.deps = list(deps[stage.name])
     return stages
 
 
@@ -179,6 +197,15 @@ def required_missing(paths: list[str]) -> list[str]:
 
 def output_fingerprints(paths: list[str]) -> dict[str, str]:
     return {p: path_fingerprint(ROOT / p) for p in paths}
+
+
+def record_matches_inputs(record: dict, input_hash: dict[str, str],
+                          output_hash: dict[str, str]) -> bool:
+    """Return whether a recorded stage result can be reused safely."""
+    if record.get("status") != "done" or record.get("inputs") != input_hash:
+        return False
+    recorded_outputs = record.get("output_fingerprints")
+    return not recorded_outputs or recorded_outputs == output_hash
 
 
 def load_run(pid: str) -> dict:
@@ -315,7 +342,15 @@ def main() -> int:
             if missing:
                 state = "blocked(required-input)"
             elif st.kind == "agent":
-                state = "done(agent)" if exist else "need-agent"
+                if not exist:
+                    state = "need-agent"
+                elif not rec:
+                    # Legacy output without a run record remains usable, but is visible.
+                    state = "untracked(agent)"
+                elif record_matches_inputs(rec, inputs_hash(st.inputs), output_fingerprints(st.outputs)):
+                    state = "done(agent)"
+                else:
+                    state = "stale(agent)"
             elif not rec:
                 state = "untracked" if exist else "pending"
             elif rec.get("status") == "done" and fresh and exist:
@@ -402,11 +437,21 @@ def main() -> int:
         )
 
         if st.kind == "agent":
-            if exists_all(st.outputs):
-                print(f"[skip] {name:<9} 产物已存在：{st.outputs[0]}")
+            if not exists_all(st.outputs):
+                print(f"[need] {name:<9} 需要 agent 完成（{st.needs}），产物：{st.outputs[0]}")
+                print(f"       做好后重跑本命令即可从这里继续。")
+                return 0
+            agent_fresh = (
+                not args.force
+                and record_matches_inputs(rec, cur_hash, current_output_fingerprints)
+            )
+            if agent_fresh:
+                print(f"[skip] {name:<9} agent 产物与输入指纹匹配")
                 continue
-            print(f"[need] {name:<9} 需要 agent 完成（{st.needs}），产物：{st.outputs[0]}")
-            print(f"       做好后重跑本命令即可从这里继续。")
+            if rec:
+                print(f"[stale] {name:<9} agent 产物已存在但输入或输出指纹过期")
+            else:
+                print(f"[need] {name:<9} agent 产物已存在但未登记，请 agent 复核后重跑")
             return 0
 
         if up_to_date:
