@@ -140,6 +140,21 @@ def test_stage_is_fresh_accepts_matching_record():
     assert pr.stage_is_fresh(stage, record)
 
 
+def test_selection_dependency_errors_reject_unready_partial_run():
+    stages = pr.build_stages("demo")
+    run = {"stages": {}}
+    assert pr.selection_dependency_errors(stages, ["props"], run) == ["script", "plan", "timeline"]
+
+
+def test_empty_output_directory_is_not_complete(tmp_path, monkeypatch):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    monkeypatch.setattr(pr, "ROOT", tmp_path)
+    assert not pr.exists_all(["empty"])
+    (empty / "voice.wav").write_bytes(b"ok")
+    assert pr.exists_all(["empty"])
+
+
 def test_sha1_of_missing_and_file(tmp_path):
     missing = tmp_path / "nope.json"
     assert pr.sha1_of(missing) == "missing"

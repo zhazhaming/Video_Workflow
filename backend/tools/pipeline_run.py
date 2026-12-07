@@ -157,7 +157,7 @@ def build_stages(pid: str) -> list[Stage]:
         "gate_script": ["script", "tts"],
         "gate_copy": ["script"],
         "score_copy": ["script"],
-        "timeline": ["script", "plan", "tts"],
+        "timeline": ["script", "plan", "tts", "gate_plan", "gate_script", "gate_copy"],
         "props": ["script", "plan", "timeline"],
         "premix": ["props", "tts"],
         "render": ["premix", "props"],
@@ -188,7 +188,17 @@ def inputs_hash(paths: list[str]) -> dict[str, str]:
 
 
 def exists_all(paths: list[str]) -> bool:
-    return all((ROOT / p).exists() for p in paths)
+    for relative in paths:
+        path = ROOT / relative
+        if path.is_file():
+            if path.stat().st_size <= 0:
+                return False
+        elif path.is_dir():
+            if not any(item.is_file() and item.stat().st_size > 0 for item in path.rglob("*")):
+                return False
+        else:
+            return False
+    return True
 
 
 def required_missing(paths: list[str]) -> list[str]:
@@ -213,6 +223,35 @@ def stage_is_fresh(stage: Stage, record: dict) -> bool:
     if required_missing(stage.required_inputs):
         return False
     return record_matches_inputs(record, inputs_hash(stage.inputs), output_fingerprints(stage.outputs))
+
+
+def selection_dependency_errors(stages: list[Stage], selected: list[str], run: dict) -> list[str]:
+    """Return dependencies a partial run would otherwise bypass."""
+    by_name = {stage.name: stage for stage in stages}
+    selected_at = {name: i for i, name in enumerate(selected)}
+    records = run.get("stages") or {}
+    errors: list[str] = []
+
+    def check(name: str, before_index: int, trail: frozenset[str] = frozenset()) -> None:
+        if name in trail:
+            errors.append(name)
+            return
+        trail = trail | {name}
+        selected_index = selected_at.get(name)
+        if selected_index is not None and selected_index < before_index:
+            return
+        stage = by_name[name]
+        record = records.get(name) or {}
+        if not stage_is_fresh(stage, record):
+            errors.append(name)
+            return
+        for dependency in stage.deps:
+            check(dependency, before_index, trail)
+
+    for index, name in enumerate(selected):
+        for dependency in by_name[name].deps:
+            check(dependency, index)
+    return sorted(set(errors), key=lambda item: next(i for i, stage in enumerate(stages) if stage.name == item))
 
 
 def load_run(pid: str) -> dict:
@@ -319,6 +358,8 @@ def main() -> int:
     ap.add_argument("--to", dest="to_stage", default=None, help="到哪个阶段结束（含）")
     ap.add_argument("--only", default=None, help="只跑这些阶段，逗号分隔，如 tts,props")
     ap.add_argument("--force", action="store_true", help="忽略 hash，强制重跑")
+    ap.add_argument("--adopt-agent", default=None,
+                    help="人工/agent 已复核后，登记该 agent 阶段现有产物（research/script/plan）")
     ap.add_argument("--dry-run", action="store_true", help="只打印计划，不执行")
     ap.add_argument("--list", action="store_true", help="列出阶段表")
     args = ap.parse_args()
@@ -338,6 +379,29 @@ def main() -> int:
         return 2
 
     stages = build_stages(pid)
+
+    if args.adopt_agent:
+        stage = next((item for item in stages if item.name == args.adopt_agent), None)
+        if stage is None or stage.kind != "agent":
+            print("[exit 2] --adopt-agent 只接受 research/script/plan", file=sys.stderr)
+            return 2
+        missing = required_missing(stage.required_inputs)
+        if missing or not exists_all(stage.outputs):
+            print(f"[blocked] agent 产物或 required input 缺失：{', '.join(missing or stage.outputs)}", file=sys.stderr)
+            return 1
+        run = load_run(pid)
+        run.setdefault("stages", {})[stage.name] = {
+            "status": "done",
+            "adopted": True,
+            "started": datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S"),
+            "inputs": inputs_hash(stage.inputs),
+            "outputs": stage.outputs,
+            "output_fingerprints": output_fingerprints(stage.outputs),
+            "required_inputs": stage.required_inputs,
+        }
+        save_run(pid, run)
+        print(f"[ ok ] 已登记 {stage.name} agent 产物；再次运行流水线继续。")
+        return 0
 
     if args.status:
         run = load_run(pid)
@@ -405,6 +469,11 @@ def main() -> int:
     if args.brief:
         run["brief"] = args.brief
     run.setdefault("stages", {})
+    dependency_errors = selection_dependency_errors(stages, selected, run)
+    if dependency_errors:
+        print(f"[blocked] 选定阶段依赖未就绪：{', '.join(dependency_errors)}", file=sys.stderr)
+        print("       先运行依赖阶段，或取消 --only/--from 让流水线按顺序补齐。", file=sys.stderr)
+        return 1
     save_run(pid, run)
 
     print(f"项目 {pid}｜阶段 {len(selected)} 个" + ("（dry-run）" if args.dry_run else ""))
@@ -452,6 +521,9 @@ def main() -> int:
                 not args.force
                 and record_matches_inputs(rec, cur_hash, current_output_fingerprints)
             )
+            if args.force or rec.get("status") in {"stale", "repair_required", "failed"}:
+                print(f"[need] {name:<9} agent 产物需重新复核/生成（依赖或状态已失效）")
+                return 0
             if agent_fresh:
                 print(f"[skip] {name:<9} agent 产物与输入指纹匹配")
                 continue
