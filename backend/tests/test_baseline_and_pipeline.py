@@ -129,6 +129,17 @@ def test_agent_record_stale_when_input_or_output_changes():
     assert not pr.record_matches_inputs({"status": "failed"}, {"script": "a"}, {})
 
 
+def test_stage_is_fresh_requires_required_inputs(tmp_path):
+    stage = pr.Stage("demo", "cli", "demo", required_inputs=["missing.json"], outputs=[])
+    assert not pr.stage_is_fresh(stage, {"status": "done", "inputs": {}, "output_fingerprints": {}})
+
+
+def test_stage_is_fresh_accepts_matching_record():
+    stage = pr.Stage("demo", "cli", "demo", inputs=[], required_inputs=[], outputs=[])
+    record = {"status": "done", "inputs": {}, "output_fingerprints": {}}
+    assert pr.stage_is_fresh(stage, record)
+
+
 def test_sha1_of_missing_and_file(tmp_path):
     missing = tmp_path / "nope.json"
     assert pr.sha1_of(missing) == "missing"

@@ -208,6 +208,13 @@ def record_matches_inputs(record: dict, input_hash: dict[str, str],
     return not recorded_outputs or recorded_outputs == output_hash
 
 
+def stage_is_fresh(stage: Stage, record: dict) -> bool:
+    """Check a stage record against current required inputs and outputs."""
+    if required_missing(stage.required_inputs):
+        return False
+    return record_matches_inputs(record, inputs_hash(stage.inputs), output_fingerprints(stage.outputs))
+
+
 def load_run(pid: str) -> dict:
     path = PROJECTS / pid / "run.json"
     if path.is_file():
@@ -347,7 +354,7 @@ def main() -> int:
                 elif not rec:
                     # Legacy output without a run record remains usable, but is visible.
                     state = "untracked(agent)"
-                elif record_matches_inputs(rec, inputs_hash(st.inputs), output_fingerprints(st.outputs)):
+                elif stage_is_fresh(st, rec):
                     state = "done(agent)"
                 else:
                     state = "stale(agent)"
